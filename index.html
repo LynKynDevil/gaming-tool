@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaming Tool</title>
+<meta name="claude:search" content="Planeador pessoal de jogos com rotação em blocos: um jogo principal durante vários dias jogados, depois o seguinte da fila, mais um jogo secundário opcional que só conta para estatística. Regista o que jogaste hoje com nota de onde ficaste, vê o calendário com previsão dos próximos blocos e estatísticas por jogo. Parecido com um backlog tracker ou diário de jogos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#cfd2d6;--ink:#111214;--mut:#3a3d42;--line:#8a8e95;--card:#eceef0;--soft:#e2e4e7;--hero:#0b0b0c;--acc:#d7090b;--acc2:#ff4d44;--hi:#ffffff;--sil:#d4d7db;--off:#3b3d42}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:46px;padding:0 20px;border-radius:4px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{min-height:46px;padding:8px 12px;border-radius:4px;border:1px solid var(--line);background:#fff;width:100%}
+textarea{min-height:72px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:700}
+.ghost{background:transparent}
+.small{min-height:36px;padding:0 12px;font-size:14px}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:12px max(5vw,16px,calc((100% - 1240px)/2));background:var(--hero);color:var(--hi);border-bottom:4px solid var(--acc)}
+header b{display:flex;align-items:center;gap:12px;font-family:"Barlow Condensed",sans-serif;font-size:26px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--sil);text-decoration:none;padding:10px 16px;border-radius:4px;font-weight:600}
+nav a:hover{color:#fff}
+nav a[aria-current=page]{background:var(--acc);color:#fff}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--hero);color:#fff;border-left:0;padding:12px 20px;border-radius:4px;box-shadow:0 0 0 2px var(--acc);font-weight:600;z-index:9;max-width:calc(100% - 32px)}
+#where{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:0 max(5vw,16px,calc((100% - 1240px)/2)) 40px;font-size:15px;color:var(--mut)}
+#where:empty{display:none}
+#where .lbl{flex:1 1 auto}
+#msg{display:none;padding:10px max(5vw,16px,calc((100% - 1240px)/2));background:var(--acc);color:#fff;font-weight:500}
+</style>
+<header><b><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="7" width="28" height="16" rx="8" fill="none" stroke="#d4d7db" stroke-width="2"/><path d="M8 15h6M11 12v6" stroke="#d4d7db" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="13.5" r="1.6" fill="#ff2a1f"/><circle cx="23" cy="16.5" r="1.6" fill="#ff2a1f"/></svg>Gaming Tool</b>
+<nav id="nav"><a href="#hoje">Hoje</a><a href="#fila">Fila</a><a href="#calendario">Calendário</a><a href="#estatisticas">Estatísticas</a></nav>
+</header>
+<div id="msg"></div>
+<div id="toast" role="status" hidden></div>
+<style>
+.hero{background:var(--hero);color:var(--hi)}
+.hero .kick{color:var(--acc2);opacity:1;font-weight:600}
+.hero .ghost{color:#fff;border-color:var(--sil)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.mainp{background:var(--hero);color:#e6e8eb;border-radius:6px;padding:clamp(20px,2.6vw,34px);display:flex;flex-direction:column;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.mainp form{display:flex;flex-direction:column;flex:1}
+#f-sec{display:flex;flex-direction:column;flex:1}
+.push{margin-top:auto!important;padding-top:14px}
+@media(max-width:820px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.kick{font-size:15px;margin:0 0 8px}
+.mainp .kick{color:var(--acc2);font-weight:600}
+.khead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.khead span{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;color:var(--sil)}
+.hero h1,.mainp .gname{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(40px,6vw,68px);line-height:1;color:#fff;margin:4px 0 16px;overflow-wrap:anywhere}
+.pips{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px;margin-bottom:4px}
+.pips i{height:8px;background:var(--off)}
+.pips i.on{background:var(--acc)}
+.resume{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;background:#18191c;border-radius:4px;padding:14px 18px;margin:16px 0}
+.resume small{display:block;font-size:14px;color:#a3a7ae}
+.resume p{margin:0}
+.mainp input,.mainp textarea{background:var(--bg);color:#0b0b0c;border-color:#4a4d53}
+.mainp label{color:#a3a7ae}
+.frow{display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr);gap:14px;margin-bottom:12px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.mainp .ghost{color:#fff;border-color:var(--sil)}
+.done{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:#18191c;border-radius:4px;padding:12px 16px;margin-top:12px}
+.done b{font-size:19px}
+.card{display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-radius:6px;padding:clamp(20px,2.6vw,34px);border-top:6px solid var(--hero)}
+.card h3{font-size:32px;margin-bottom:4px}
+.card .done{background:var(--soft)}
+.card .pri{background:var(--hero);border-color:var(--hero)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:16px}
+.step{display:flex;flex-direction:column;gap:10px;padding:18px 20px;border-radius:6px;background:var(--card)}
+.step span{font-size:14px;font-weight:600;color:var(--mut)}
+.step b{font-family:"Barlow Condensed",sans-serif;font-size:24px;line-height:1.1}
+.step .pips i{height:5px;background:#a3a7ae}
+.step.now{background:var(--hero);color:#fff}.step.now span{color:var(--acc2)}.step.now .pips i{background:var(--off)}.step.now .pips i.on{background:var(--acc)}
+.empty{max-width:640px}
+.btnl{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-weight:600;cursor:pointer}.imp{display:inline;color:inherit;margin:0;font-size:inherit}
+.idle{background:var(--acc);color:#fff;padding-block:14px}.idle b{font-size:18px}.idle a{color:#fff;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+</style>
+<main id="view"><section class="band"><div class="wrap"><p class="mut">A carregar os teus jogos…</p></div></section></main>
+<footer id="where"></footer>
+<style>
+.sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin:28px 0 10px}
+.sec-h h2{font-size:28px}
+.add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,110px) auto;gap:12px;align-items:end;background:var(--soft);padding:16px;border-radius:14px}
+
+.add.nolen{grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto}.nolen .len{display:none}
+@media(max-width:700px){.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.add .nm{grid-column:1/-1}}
+.row{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.sw{width:14px;height:36px;border-radius:4px;background:var(--c)}
+.row .bt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;background:var(--acc);color:#fff;margin-left:6px;vertical-align:2px}
+.edit{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;background:var(--soft);border-radius:12px;padding:16px}
+.edit .full{grid-column:1/-1}
+.danger{color:#c62828;border-color:#c62828}
+.cyc{background:var(--hero);color:#e6e8eb;border-radius:6px;padding:clamp(20px,2.6vw,32px);display:flex;flex-direction:column;gap:10px;margin-top:28px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.cyc .sec-h{margin:0 0 6px}.cyc h2{color:#fff;font-size:36px}.cyc .mut{color:#a3a7ae}
+.crow{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px 18px;align-items:center;padding:16px 18px;border-radius:4px;background:#151618;border:1px solid transparent}
+.crow.now{background:#1a0d0e;border-color:var(--acc)}
+.crow .num{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:48px;line-height:1;color:#8a8e95;text-align:center}
+.crow b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:27px;line-height:1.05;color:#fff}
+.crow .lbl{display:block;font-size:14px;font-weight:600;color:#a3a7ae}
+.crow.now .num,.crow.now .lbl{color:var(--acc2)}
+.crow .pips{max-width:320px;margin-top:8px}.crow .pips i{height:5px}
+.crow .bt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.crow .bt button,.crow .edit button:not(.pri){background:transparent;color:#fff;border-color:#8a8e95}
+.crow .edit{grid-column:1/-1;background:#1f2023}.crow .edit label{color:#a3a7ae}.crow .edit input,.crow .edit select,.crow .edit textarea{background:var(--bg);color:#0b0b0c;border-color:#4a4d53}
+.crow .edit .danger{color:#ff6b62!important;border-color:#ff6b62!important}
+.cgrid{display:flex;flex-wrap:wrap;gap:24px;align-items:stretch;margin-top:16px}
+.cal{flex:999 1 640px;min-width:0;background:var(--hero);color:#e6e8eb;border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:6px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.cdow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:4px}.cdow span{text-align:center;font-size:13px;color:#a3a7ae;padding:4px 0}
+.cweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:30px 34px 40px;column-gap:4px}
+.cday{grid-row:1 / 4;min-height:0;padding:0;background:#141518;border:1px solid #26272b;border-radius:4px;cursor:pointer}
+.cday.out{background:#0e0e10}.cday.today{border:2px solid var(--acc)}.cday.sel{outline:2px solid #d4d7db;outline-offset:-2px}
+.cnum{grid-row:1;padding:6px 8px 0;font-size:14px;font-weight:600;color:#d4d7db;pointer-events:none;white-space:nowrap;overflow:hidden}
+.cday.out+.cnum{color:#5d6067}.cday.today+.cnum{color:var(--acc2)}
+.csec{grid-row:3;align-self:end;margin:0 8px 8px;display:flex;align-items:center;gap:6px;font-size:13px;color:#a3a7ae;white-space:nowrap;overflow:hidden;pointer-events:none}
+.csec i,.legend .dot{width:8px;height:8px;border-radius:50%;background:#d4d7db;flex:none;display:inline-block}
+.cbar{grid-row:2;margin:4px;padding:3px 8px;border-radius:3px;background:var(--c);border:2px solid var(--c);color:#0b0b0c;font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.cbar.fut{background:transparent;border-style:dashed;color:#d4d7db}
+.cal .legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:10px;padding-top:12px;border-top:1px solid #2a2b30;font-size:14px;color:#d4d7db}
+.cal .legend span{display:inline-flex;align-items:center;gap:8px}.cal .legend i{width:14px;height:14px;border-radius:2px;display:inline-block}.cal .legend .dash{width:22px;height:12px;border:2px dashed #8a8e95}.cal .legend .dot{width:8px;height:8px;border-radius:50%}
+.cside{flex:1 1 300px;min-width:0;gap:16px}.cside h2{font-size:30px;margin-top:2px}
+.cside .lbl,.dcard .lbl,.msum .lbl{display:block;font-size:14px;font-weight:600;color:var(--mut)}
+.dcard{background:#fff;border-radius:4px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.dcard b{font-family:"Barlow Condensed",sans-serif;font-size:23px;line-height:1.1}
+.dcard.pr{background:var(--hero);color:#e6e8eb}.dcard.pr .lbl{color:var(--acc2)}.dcard.pr b{color:#fff}.dcard.pr .mut{color:#a3a7ae}
+.msum{margin-top:auto;border-top:1px solid #b9bdc2;padding-top:14px}.msum>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;margin-top:6px}.msum .top{grid-column:1/-1}.msum .top b{font-size:24px;line-height:1.1}
+.msum b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:36px;line-height:1}.msum span{font-size:14px;color:var(--mut)}
+@media(max-width:560px){.hj{display:none}.cweek{grid-template-rows:24px 14px 14px}.cbar{font-size:0;padding:0;margin:3px 2px;height:8px}.csec{font-size:0;margin:0 4px 4px}.cnum{font-size:12px;padding:3px 4px 0}.cal{padding:10px}}
+.shead span.mut{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:24px}
+.shead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:20px}.shead h1{font-size:clamp(36px,5vw,52px)}
+.per{display:flex;gap:4px}.per .on{background:var(--hero);color:#fff;border-color:var(--hero)}
+.kpis{background:var(--hero);color:#d4d7db;border-radius:6px;padding:clamp(20px,2.6vw,32px);display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.kpis>div{display:flex;flex-direction:column;gap:2px;min-width:0}.kpis b{font-family:"Barlow Condensed",sans-serif;font-size:64px;line-height:1;color:#fff}.kpis b.red{color:var(--acc2)}.kpis small{font-size:14px;color:#a3a7ae}
+.sgrid{display:flex;flex-wrap:wrap;gap:24px;align-items:stretch;margin-top:24px}
+.scol{flex:999 1 560px;min-width:0;display:flex;flex-direction:column}.spanel{gap:14px;border-top:0}.slast{flex:1 1 300px;min-width:0}.slast h2,.spanel h2,.heat h2{font-size:32px}
+.spanel .bar{grid-template-columns:minmax(0,190px) minmax(0,1fr) minmax(0,150px)}.spanel .bar b{font-family:"Barlow Condensed",sans-serif;font-size:21px;line-height:1.1}.spanel .bar>span{text-align:right;font-size:15px}.spanel .tr{height:22px;background:var(--soft)}
+.li{display:grid;grid-template-columns:10px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid #c9ccd1}.li>i{width:10px;height:10px;border-radius:2px;margin-top:8px}.li b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:20px}.li span{display:block;font-size:15px}.li .mut{font-size:14px}
+.heat{margin-top:24px;gap:12px;border-top:0}.hl{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}.hl i{width:14px;height:14px}
+.hwrap{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:center}.hg{display:grid;grid-template-columns:36px repeat(12,26px);grid-auto-rows:26px;gap:5px}.hsum{display:flex;flex-wrap:wrap;gap:20px 40px}.hsum b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:40px;line-height:1}.hsum span{font-size:14px;color:var(--mut)}
+@media(max-width:560px){.hg{grid-template-columns:30px repeat(12,minmax(0,1fr));grid-auto-rows:auto}}.hg span{grid-column:1;font-size:13px;color:var(--mut);align-self:center}.hg i{aspect-ratio:1}
+.heat i{border-radius:3px;display:inline-block}.h0{background:#dfe1e4}.h1{background:#f2b8b4}.h2{background:#ea6d66}.h3{background:var(--acc)}.hx{background:transparent}
+.loop{display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:14px;border-top:1px solid #2a2b30;color:#d4d7db}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.gcard{background:var(--card);border-radius:6px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.gcard b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:23px;line-height:1.1}
+.gcard.open{grid-column:1/-1}.gcard .edit{grid-column:1/-1;background:var(--soft)}
+@media(max-width:560px){.crow{grid-template-columns:40px minmax(0,1fr)}.crow .num{font-size:36px}.crow .bt{grid-column:1/-1;justify-content:flex-start}}
+
+</style>
+<style>
+.calnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.calnav h1{font-size:clamp(36px,5vw,52px);flex:1}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+.dow{font-size:13px;color:var(--mut);text-align:center;padding:4px 0}
+.day{min-height:84px;border-radius:10px;background:var(--soft);padding:6px;text-align:left;border:2px solid transparent;display:flex;flex-direction:column;gap:3px;font-weight:400;cursor:pointer}
+.day.out{opacity:.35}
+.day.today{border-color:var(--acc)}
+.day.sel{outline:2px solid var(--ink)}
+.day .n{font-size:13px;font-weight:600}
+.chip{font-size:12px;line-height:1.3;padding:2px 5px;border-radius:5px;background:color-mix(in srgb,var(--c) 30%,transparent);border-left:3px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.fut{background:transparent;border:1px dashed var(--c)}
+.chip.s{background:transparent;border-left-style:dotted}
+@media(max-width:560px){.day{min-height:58px;padding:4px}.chip{font-size:0;height:8px;padding:0}.day .n{font-size:12px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);margin-top:10px}
+.det{margin-top:16px;background:var(--soft);border-radius:14px;padding:16px}
+.det p{margin:4px 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fig{background:var(--soft);border-radius:14px;padding:16px}
+.fig b{display:block;font-family:"Chakra Petch",sans-serif;font-size:44px;line-height:1}
+.fig span{color:var(--mut);font-size:14px}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) minmax(0,90px);gap:12px;align-items:center}
+@media(max-width:560px){.bar{grid-template-columns:minmax(0,1fr) minmax(0,80px)}.bar .tr{grid-column:1/-1;order:3}}
+.tr{display:flex;height:18px;border-radius:5px;background:var(--soft);overflow:hidden}
+.tr i{display:block;height:100%}
+.log{display:grid;gap:8px}
+.log div{padding:10px 14px;border-left:4px solid var(--c);background:var(--soft);border-radius:8px}
+</style>
+<script>
+{
+const PAL=['#ff5a36','#14a3a3','#f0a500','#e0457b','#2d9cdb','#8e6cf0','#7cb518','#c0712f'];
+const KEY='gaming-tool-v1';
+const ST={games:{},sessions:{},cfg:{}};
+const FILE='gaming-data.json';
+let mode='loading',dir=null,dirH=null,wTimer=null,lastMod=0,editing=null,confirmDel=null,calM=null,selDay=null,pending=false;
+
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const T=()=>ymd(new Date());
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const col=g=>PAL[(g&&g.color||0)%PAL.length];
+const fmtD=s=>pd(s).toLocaleDateString('pt-PT',{weekday:'short',day:'numeric',month:'short'});
+const fmtMin=m=>m>=60?Math.floor(m/60)+' h '+(m%60?pad(m%60)+' min':''):m+' min';
+
+function msg(t){const m=document.getElementById('msg');m.textContent=t||'';m.style.display=t?'block':'none'}
+
+/* ---------- armazenamento ---------- */
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+function loadLocal(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');ST.games=o.games||{};ST.sessions=o.sessions||{};ST.cfg=o.cfg||{}}catch(e){}}
+let toastT=null;function toast(t){const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},3500)}
+function persist(){saveLocal();if(mode==='file'){clearTimeout(wTimer);wTimer=setTimeout(writeNow,300)}}
+function saveGame(g){ST.games[g.id]=g;persist()}
+function delGame(id){delete ST.games[id];persist()}
+function saveSes(s){ST.sessions[s.id]=s;persist()}
+function delSes(id){delete ST.sessions[id];persist()}
+function saveCfg(c){ST.cfg={...ST.cfg,...c};persist()}
+const dump=()=>JSON.stringify({app:'gaming-tool',version:1,saved:new Date().toISOString(),games:ST.games,sessions:ST.sessions,cfg:ST.cfg},null,2);
+function useData(o){ST.games=o.games||{};ST.sessions=o.sessions||{};ST.cfg=o.cfg||{}}
+async function writeNow(){
+  wTimer=null;if(!dir)return;
+  try{const fh=await dir.getFileHandle(FILE,{create:true}),wr=await fh.createWritable();await wr.write(dump());await wr.close();lastMod=(await fh.getFile()).lastModified;msg('')}
+  catch(e){msg('Não foi possível gravar em '+FILE+': '+(e&&e.message||e)+'. Volta a ligar a pasta.');mode='connect';render(true)}
+}
+async function openDir(h){
+  try{
+    const fh=await h.getFileHandle(FILE,{create:true}),f=await fh.getFile(),txt=(await f.text()).trim();
+    dir=h;lastMod=f.lastModified;
+    if(txt)useData(JSON.parse(txt));else{loadLocal();mode='file';await writeNow()}
+    mode='file';msg('');render(true);
+  }catch(e){msg('Não consegui ler a pasta: '+(e&&e.message||e));mode='connect';render(true)}
+}
+/* idb guarda a pasta escolhida, para não teres de a escolher sempre */
+function idb(){return new Promise((res,rej)=>{const q=indexedDB.open('gaming-tool',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function kvGet(k){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+async function kvSet(k,v){try{const d=await idb();d.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
+async function connect(){
+  try{
+    if(dirH&&(await dirH.requestPermission({mode:'readwrite'}))==='granted')return openDir(dirH);
+    await pick();
+  }catch(e){msg('Sem acesso à pasta: '+(e&&e.message||e))}
+}
+async function pick(){
+  try{const h=await window.showDirectoryPicker({id:'gaming-tool',mode:'readwrite'});dirH=h;await kvSet('dir',h);await openDir(h)}
+  catch(e){if(e&&e.name!=='AbortError')msg('Não foi possível usar essa pasta: '+(e.message||e))}
+}
+function exportCopy(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dump()],{type:'application/json'}));
+  a.download='gaming-data-copia-'+T()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+
+/* ---------- regras ---------- */
+const games=()=>Object.values(ST.games);
+const queue=()=>games().filter(g=>g.role==='principal'&&g.status==='ativo').sort((a,b)=>a.order-b.order);
+const pool=()=>games().filter(g=>g.role==='secundario'&&g.status==='ativo').sort((a,b)=>a.order-b.order);
+const PRESET={principal:['Call of Duty - Modern Warfare 4','Atomic Heart','Bioshock'],secundario:['Dune Awakening','Fortnite','League of Legends']};
+const findName=n=>games().find(g=>g.name.trim().toLowerCase()===n.toLowerCase());
+function idleBar(){
+  const ss=sesList().filter(x=>x.at);if(!ss.length)return '';
+  const last=ss.reduce((a,b)=>b.at>a.at?b:a),h=Math.floor((Date.now()-last.at)/3.6e6);
+  if(h<24)return '';
+  const g=ST.games[last.gameId],when=h>=48?Math.floor(h/24)+' dias':h+' horas';
+  return `<section class="band idle"><div class="wrap"><b>Já passaram ${when} sem jogar.</b> <span>Último registo: ${esc(g?g.name:'jogo removido')}, ${fmtD(last.date)}.</span>${view()!=='hoje'?' <a href="#hoje">Ir para Hoje</a>':''}</div></section>`;
+}
+const presetMissing=()=>[...PRESET.principal,...PRESET.secundario].some(n=>!findName(n));
+const presetBar=()=>presetMissing()?`<section class="band" style="background:var(--soft);padding-block:16px"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><span><b>A tua lista:</b> ${PRESET.principal.map(esc).join(', ')} como principais; ${PRESET.secundario.map(esc).join(', ')} como secundários.</span><button class="pri" data-a="preset">Adicionar por esta ordem</button></div></section>`:'';
+const sesList=()=>Object.values(ST.sessions);
+const curGame=()=>{const g=ST.games[ST.cfg.currentId];return g&&g.role==='principal'&&g.status==='ativo'?g:null};
+function dayNow(g){const d=blockDays(g),s=ST.sessions[T()+'_'+g.id];return Math.min(d+(s?0:1),g.len)}
+function blockDays(g){if(!g)return 0;const bs=ST.cfg.blockStart||'0000';return sesList().filter(s=>s.gameId===g.id&&s.kind==='principal'&&s.date>=bs).length}
+
+function rotate(force){
+  const q=queue(),t=T();
+  if(!q.length){if(ST.cfg.currentId)saveCfg({currentId:null,blockStart:null});return}
+  const cur=curGame();
+  if(!cur){saveCfg({currentId:q[0].id,blockStart:t});return}
+  const done=blockDays(cur),today=!!ST.sessions[t+'_'+cur.id];
+  if(force||(done>=cur.len&&!today)){
+    if(q.length>1){
+      const max=Math.max(...q.map(g=>g.order));
+      saveGame({...cur,order:max+1});
+      const next=q.find(g=>g.id!==cur.id);
+      saveCfg({currentId:next.id,blockStart:t});
+    }else if(done>=cur.len){saveCfg({blockStart:t})}
+  }
+}
+function canRule(){return mode==='local'||mode==='file'}
+
+/* previsão: data -> jogo principal, assumindo que jogas todos os dias */
+function forecast(days){
+  const out={},cur=curGame();if(!cur)return out;
+  const t=T();let d=ST.sessions[t+'_'+cur.id]?addD(t,1):t;
+  let rem=Math.max(cur.len-blockDays(cur),0);
+  const others=queue().filter(g=>g.id!==cur.id);
+  const order=[cur,...others];let i=0,guard=0;
+  while(guard++<days){
+    if(rem<=0){i=(i+1)%order.length;rem=order[i].len}
+    out[d]={id:order[i].id,n:order[i].len-rem+1};d=addD(d,1);rem--;
+  }
+  return out;
+}
+function nextBlocks(){
+  const cur=curGame();if(!cur)return[];
+  return [cur,...queue().filter(g=>g.id!==cur.id)];
+}
+
+/* ---------- vistas ---------- */
+const view=()=>{const h=location.hash.slice(1);return['hoje','fila','calendario','estatisticas'].includes(h)?h:'hoje'};
+
+function render(force){
+  const a=document.activeElement;
+  if(!force&&a&&a.closest&&a.closest('#view')&&a.matches('input,textarea,select')){pending=true;return}
+  pending=false;
+  if(canRule())rotate(false);
+  const v=view();
+  for(const l of document.querySelectorAll('#nav a'))l.setAttribute('aria-current',l.hash==='#'+v?'page':'false');
+  const el=document.getElementById('view');
+  if(mode==='loading'){el.innerHTML='<section class="band"><div class="wrap"><p class="mut">A carregar os teus jogos…</p></div></section>';return}
+  const wh=document.getElementById('where');
+  wh.innerHTML=mode==='file'?`<span class="lbl">Dados em ${FILE}, na pasta “${esc(dir.name)}”.</span><button class="ghost small" data-a="export">Exportar cópia</button> <button class="ghost small" data-a="repick">Mudar de pasta</button>`:mode==='local'?`<button class="ghost small" data-a="export">Exportar cópia</button> <label class="imp"><span class="ghost small btnl">Importar cópia</span><input type="file" id="imp" accept=".json,application/json" hidden></label>`:'';
+  if(mode==='connect'){el.innerHTML=connectView();return}
+  el.innerHTML=idleBar()+(games().length&&v!=='calendario'&&v!=='estatisticas'?presetBar():'')+(v==='fila'?vFila():v==='calendario'?vCal():v==='estatisticas'?vStats():vHoje());
+}
+
+function connectView(){
+  return `<section class="band hero"><div class="wrap empty">
+  <p class="kick">Onde ficam os teus dados</p>
+  <h1>Liga a pasta Gaming Tool</h1>
+  <p>Os jogos e os registos ficam num ficheiro <b>${FILE}</b> dentro da pasta que escolheres. Escolhe a pasta <b>Gaming Tool</b> no OneDrive e o browser pede autorização para ler e gravar lá.</p>
+  <div class="acts">${dirH?`<button class="pri" data-a="connect">Voltar a ligar “${esc(dirH.name)}”</button><button class="ghost" data-a="repick">Escolher outra pasta</button>`:`<button class="pri" data-a="repick">Escolher pasta</button>`}</div>
+  </div></section>`;
+}
+function emptyState(){
+  return `<section class="band hero"><div class="wrap empty">
+  <p class="kick">Ainda sem jogos</p>
+  <h1>Monta a tua fila</h1>
+  <p>Cada jogo principal fica 4 dias jogados em foco e depois passa a vez ao seguinte, até o terminares. O jogo secundário é para quando te apetece outra coisa e só conta para as estatísticas.</p>
+  <div class="acts"><a href="#fila"><button class="pri" type="button" tabindex="-1">Adicionar jogos</button></a></div>
+  <p class="kick" style="margin-top:22px">Ou começa com os teus exemplos:</p>
+  <div class="chips"><button class="ghost" data-a="preset">Principais: Call of Duty - Modern Warfare 4, Atomic Heart, Bioshock · Secundários: Dune Awakening, Fortnite, League of Legends</button></div>
+  </div></section>`;
+}
+
+function vHoje(){
+  if(!games().length)return emptyState();
+  const t=T(),cur=curGame(),p=pool();
+  let main;
+  if(!cur){
+    main=`<p class="kick">Jogo principal</p><h2 class="gname">Fila vazia</h2><p>Adiciona um jogo principal na fila para começar um bloco.</p><div class="acts"><a href="#fila"><button class="pri" type="button" tabindex="-1">Ir para a fila</button></a></div>`;
+  }else{
+    const done=blockDays(cur),s=ST.sessions[t+'_'+cur.id];
+    const pips=Array.from({length:cur.len},(_,i)=>`<i class="${i<done?'on':''}"></i>`).join('');
+    const over=done>=cur.len;
+    const q=queue(),nx=q.find(g=>g.id!==cur.id);
+    const extra=`<button type="button" class="ghost" data-a="finish" data-id="${esc(cur.id)}">Terminei o jogo</button>${nx?`<button type="button" class="ghost" data-a="skip">Passar já para ${esc(nx.name)}</button>`:''}`;
+    main=`<div class="khead"><p class="kick" style="margin:0">Jogo principal · conta para a progressão</p><span>Dia ${dayNow(cur)} / ${cur.len}${over&&s?' · concluído':''}</span></div>
+    <h2 class="gname">${esc(cur.name)}</h2>
+    <div class="pips" style="--n:${cur.len}" aria-hidden="true">${pips}</div>
+    ${cur.note||cur.prog?`<div class="resume"><div><small>Progresso</small><p><b>${esc(cur.prog||'—')}</b></p></div><div><small>Onde ficaste</small><p>${esc(cur.note||'—')}</p></div></div>`:''}
+    ${s?`<div class="done"><b>✓ Jogado hoje</b><span>${s.min?fmtMin(s.min):''}</span><button class="ghost small" data-a="undo" data-id="${esc(s.id)}">Anular</button></div>
+      ${over?`<p>Amanhã passa para <b>${esc(nx?nx.name:cur.name)}</b>.</p>`:''}`
+    :`<form id="f-main" style="margin-top:16px">
+      <div class="frow"><div><label for="m-min">Minutos</label><input id="m-min" type="number" min="0" inputmode="numeric" placeholder="90"></div>
+      <div><label for="m-prog">Progresso</label><input id="m-prog" value="${esc(cur.prog||'')}" placeholder="Capítulo 3 · 40%"></div></div>
+      <label for="m-note">Nota de retoma (onde ficaste, o que fazer a seguir)</label>
+      <textarea id="m-note" placeholder="Ex.: parei antes do boss, ir ao ferreiro">${esc(cur.note||'')}</textarea>
+      <div class="acts push"><button class="pri" type="submit">Joguei hoje</button>${extra}</div></form>`}
+    ${s?`<div class="acts push">${extra}</div>`:''}`;
+  }
+  const ss=sesList().find(x=>x.date===t&&x.kind==='secundario');
+  let sec;
+  if(ss){const g=ST.games[ss.gameId];sec=`<div class="done"><b>✓ ${esc(g?g.name:'Jogo removido')}</b><span>${ss.min?fmtMin(ss.min):''}</span><button class="ghost small" data-a="undo" data-id="${esc(ss.id)}">Anular</button></div>${ss.note?`<p class="mut">${esc(ss.note)}</p>`:''}`}
+  else if(!p.length)sec=`<p class="mut">Ainda não tens jogos secundários. Adiciona um na fila com o tipo “Secundário”.</p>`;
+  else sec=`<form id="f-sec"><label for="s-g">Jogo</label><select id="s-g">${p.map(g=>`<option value="${esc(g.id)}"${g.id===ST.cfg.secId?' selected':''}>${esc(g.name)}</option>`).join('')}</select>
+    <div class="frow" style="margin-top:12px;grid-template-columns:minmax(0,1fr)"><div><label for="s-min">Minutos</label><input id="s-min" type="number" min="0" inputmode="numeric" placeholder="45"></div></div>
+    <label for="s-note">Nota (opcional)</label><input id="s-note" placeholder="Ex.: base nova no deserto">
+    <div class="acts push"><button type="submit" class="pri">Joguei hoje</button></div></form>`;
+  const nb=nextBlocks();
+  const hd=new Date().toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}),hdl=hd[0].toUpperCase()+hd.slice(1);
+  return `<section class="band"><div class="wrap"><div class="shead"><h1>Hoje</h1><span class="mut">${hdl}</span></div><div class="hgrid"><div class="mainp">${main}</div>
+  <aside class="card"><h3>Jogo secundário</h3><p class="mut" style="margin-top:0">Só conta para as estatísticas, não para os blocos.</p>${sec}</aside></div></div></section>
+  ${nb.length?`<section class="band"><div class="wrap"><h2 style="font-size:34px">Próximos blocos</h2><p class="mut" style="margin:4px 0 0">Os dias só avançam quando jogas o principal. Cada jogo volta ao ciclo até o terminares.</p>
+  <div class="steps">${nb.map((g,i)=>{const d=i?0:blockDays(g);return `<div class="step${i?'':' now'}"><span>${i?(i===1?'A seguir':'Depois')+' · '+g.len+' dias':'Agora · dia '+dayNow(g)+' de '+g.len}</span><b>${esc(g.name)}</b><div class="pips" style="--n:${g.len}" aria-hidden="true">${Array.from({length:g.len},(_,k)=>`<i class="${k<d?'on':''}"></i>`).join('')}</div></div>`}).join('')}</div></div></section>`:''}`;
+}
+
+const STN={ativo:'Ativo',pausa:'Em pausa',terminado:'Terminado',abandonado:'Abandonado'};
+function editForm(g,cur){
+  return `<form class="edit${g.role==='secundario'?' nolen':''}" id="f-edit" data-id="${esc(g.id)}">
+    <div class="full"><label for="e-name">Nome</label><input id="e-name" value="${esc(g.name)}" required></div>
+    <div><label for="e-role">Tipo</label><select id="e-role"><option value="principal"${g.role==='principal'?' selected':''}>Principal (ciclo)</option><option value="secundario"${g.role==='secundario'?' selected':''}>Secundário</option></select></div>
+    <div class="len"><label for="e-len">Dias por bloco</label><input id="e-len" type="number" min="1" max="30" value="${g.len}"></div>
+    <div><label for="e-st">Estado</label><select id="e-st">${Object.entries(STN).map(([k,v])=>`<option value="${k}"${g.status===k?' selected':''}>${v}</option>`).join('')}</select></div>
+    <div class="full"><label for="e-prog">Progresso</label><input id="e-prog" value="${esc(g.prog||'')}"></div>
+    <div class="full"><label for="e-note">Nota de retoma</label><textarea id="e-note">${esc(g.note||'')}</textarea></div>
+    <div class="full acts" style="margin-top:0"><button class="pri" type="submit">Guardar</button>
+    ${g.role==='principal'&&g.status==='ativo'&&!(cur&&cur.id===g.id)?`<button type="button" data-a="now" data-id="${esc(g.id)}">Jogar este agora</button>`:''}
+    <button type="button" class="danger" data-a="del" data-id="${esc(g.id)}">${confirmDel===g.id?'Confirmar: apagar jogo e registos':'Apagar'}</button></div>
+  </form>`;
+}
+function cycRow(g,i,cur){
+  const now=cur&&cur.id===g.id,ed=editing===g.id,d=now?blockDays(g):0;
+  const pips=now?`<div class="pips" style="--n:${g.len}" aria-hidden="true">${Array.from({length:g.len},(_,k)=>`<i class="${k<d?'on':''}"></i>`).join('')}</div>`:'';
+  return `<div class="crow${now?' now':''}"><span class="num">${i+1}</span>
+  <div>${now?`<span class="lbl">Agora · dia ${dayNow(g)} de ${g.len}</span>`:''}<b>${esc(g.name)}</b>${now?pips:`<span class="lbl">${g.len} dias por bloco${g.prog?' · '+esc(g.prog):''}</span>`}</div>
+  <div class="bt">${now?'':`<button class="small" data-a="up" data-id="${esc(g.id)}" aria-label="Subir">↑</button><button class="small" data-a="down" data-id="${esc(g.id)}" aria-label="Descer">↓</button>`}<button class="small" data-a="edit" data-id="${esc(g.id)}">${ed?'Fechar':'Editar'}</button></div>
+  ${ed?editForm(g,cur):''}</div>`;
+}
+function gCard(g,cur){
+  const ed=editing===g.id;
+  return `<div class="gcard${ed?' open':''}" style="--c:${col(g)}"><div><b>${esc(g.name)}</b><span class="mut" style="font-size:14px">${g.role==='principal'?g.len+' dias por bloco':'Secundário'}${g.status!=='ativo'?' · '+STN[g.status]:''}${g.prog?' · '+esc(g.prog):''}</span></div>
+  <button class="small ghost" data-a="edit" data-id="${esc(g.id)}">${ed?'Fechar':'Editar'}</button>${ed?editForm(g,cur):''}</div>`;
+}
+
+function vFila(){
+  const cur=curGame(),q=queue();
+  const qs=cur?[cur,...q.filter(g=>g.id!==cur.id)]:q;
+  const by=s=>games().filter(g=>g.status===s).sort((a,b)=>a.name.localeCompare(b.name));
+  const p=pool(),pa=by('pausa'),te=by('terminado'),ab=by('abandonado');
+  const group=(t,arr,hint)=>arr.length?`<div class="sec-h"><h2>${t}</h2>${hint?`<span class="mut">${hint}</span>`:''}</div><div class="cards">${arr.map(g=>gCard(g,cur)).join('')}</div>`:'';
+  const loop=qs.length>1?`<div class="loop"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ff4d44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Depois de ${esc(qs[qs.length-1].name)}, volta a ${esc(qs[0].name)}. Cada jogo fica no ciclo até o terminares.</span></div>`:'';
+  return `<section class="band"><div class="wrap">
+  <h1 style="font-size:clamp(36px,5vw,52px);margin-bottom:16px">Fila de jogos</h1>
+  <form class="add" id="f-add">
+    <div class="nm"><label for="a-name">Novo jogo</label><input id="a-name" placeholder="Nome do jogo" required></div>
+    <div><label for="a-role">Tipo</label><select id="a-role"><option value="principal">Principal (ciclo)</option><option value="secundario">Secundário</option></select></div>
+    <div class="len"><label for="a-len">Dias</label><input id="a-len" type="number" min="1" max="30" value="4"></div>
+    <button class="pri" type="submit">Adicionar</button>
+  </form>
+  <div class="cyc"><div class="sec-h"><h2>Ciclo principal</h2><span class="mut">Ordena com as setas. O primeiro é o que estás a jogar.</span></div>
+  ${qs.length?qs.map((g,i)=>cycRow(g,i,cur)).join(''):'<p class="mut" style="margin:0">Sem jogos principais ativos. Adiciona um acima com o tipo “Principal”.</p>'}
+  ${loop}</div>
+  ${group('Secundários',p,'Só contam para as estatísticas.')}
+  ${group('Em pausa',pa,'Fora do ciclo até voltares a pôr como ativo.')}
+  ${group('Terminados',te)}
+  ${group('Abandonados',ab)}
+  </div></section>`;
+}
+
+/* dia do bloco de cada sessão principal: conta as sessões seguidas do mesmo jogo */
+function playedIdx(){
+  const out={};let last=null,n=0;
+  for(const x of sesList().filter(x=>x.kind==='principal').sort((a,b)=>a.date.localeCompare(b.date))){
+    const g=ST.games[x.gameId],len=g?g.len:4;
+    n=x.gameId===last?n+1:1;last=x.gameId;out[x.date]={id:x.gameId,n:((n-1)%len)+1,s:x};
+  }
+  return out;
+}
+function vCal(){
+  const t=T();
+  if(!calM){const d=new Date();calM=new Date(d.getFullYear(),d.getMonth(),1)}
+  if(!selDay)selDay=t;
+  const y=calM.getFullYear(),m=calM.getMonth();
+  const first=new Date(y,m,1),off=(first.getDay()+6)%7,start=new Date(y,m,1-off);
+  const fc=forecast(90),pl=playedIdx();
+  const byDate={};for(const x of sesList())(byDate[x.date]=byDate[x.date]||[]).push(x);
+  const info=k=>pl[k]?{...pl[k],played:true}:(k>=t&&fc[k]?{...fc[k],played:false}:null);
+  const seen=new Set(),weeks=[];
+  for(let w=0;w<6;w++){
+    const days=[];for(let c=0;c<7;c++){const d=new Date(start);d.setDate(start.getDate()+w*7+c);days.push(d)}
+    if(w>=4&&days[0].getMonth()!==m)break;
+    let cells='',bars='';
+    days.forEach((d,c)=>{
+      const k=ymd(d),out=d.getMonth()!==m,sec=(byDate[k]||[]).find(x=>x.kind==='secundario'),sg=sec&&ST.games[sec.gameId];
+      cells+=`<button class="cday${out?' out':''}${k===t?' today':''}${k===selDay?' sel':''}" style="grid-column:${c+1}" data-a="day" data-id="${k}" aria-label="${fmtD(k)}"></button><span class="cnum" style="grid-column:${c+1}">${d.getDate()}${k===t?'<span class="hj"> · hoje</span>':''}</span>${sg?`<span class="csec" style="grid-column:${c+1}"><i></i>${esc(sg.name)}</span>`:''}`;
+    });
+    for(let c=0;c<7;){
+      const a=info(ymd(days[c]));if(!a||!ST.games[a.id]){c++;continue}
+      let e=c;while(e+1<7){const b=info(ymd(days[e+1]));if(b&&b.id===a.id&&b.played===a.played&&b.n===info(ymd(days[e])).n+1)e++;else break}
+      const g=ST.games[a.id],nEnd=info(ymd(days[e])).n;seen.add(g.id);
+      bars+=`<div class="cbar${a.played?'':' fut'}" style="grid-column:${c+1} / span ${e-c+1};--c:${col(g)}"><b>${esc(g.name)}</b> · ${a.n===nEnd?'dia '+a.n:'dias '+a.n+'–'+nEnd}</div>`;
+      c=e+1;
+    }
+    weeks.push(`<div class="cweek">${cells}${bars}</div>`);
+  }
+  /* detalhe do dia */
+  const ss=(byDate[selDay]||[]).slice().sort((a,b)=>a.kind<b.kind?-1:1),pi=pl[selDay],fi=selDay>=t?fc[selDay]:null;
+  let det=ss.map(x=>{const g=ST.games[x.gameId];const pr=x.kind==='principal';
+    return `<div class="dcard${pr?' pr':''}"><span class="lbl">${pr?'Principal · dia '+(pi?pi.n:'?')+' de '+(g?g.len:'?'):'Secundário'}${x.min?' · '+fmtMin(x.min):''}</span><b>${esc(g?g.name:'Jogo removido')}</b>${x.prog?`<span>${esc(x.prog)}</span>`:''}${x.note?`<span class="mut">${esc(x.note)}</span>`:''}</div>`}).join('');
+  if(!ss.length)det=fi&&ST.games[fi.id]?`<p class="mut" style="margin:0">Previsto: <b>${esc(ST.games[fi.id].name)}</b>, dia ${fi.n} de ${ST.games[fi.id].len}, se jogares todos os dias até lá.</p>`:'<p class="mut" style="margin:0">Nada registado neste dia.</p>';
+  /* resumo do mês */
+  const pre=y+'-'+pad(m+1)+'-',ms=sesList().filter(x=>x.date.startsWith(pre));
+  const mDays=new Set(ms.map(x=>x.date)).size;
+  const mBlocks=Object.entries(pl).filter(([k,v])=>k.startsWith(pre)&&ST.games[v.id]&&v.n===ST.games[v.id].len).length;
+  const cnt={};for(const x of ms)cnt[x.gameId]=(cnt[x.gameId]||0)+1;
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0],tg=top&&ST.games[top[0]];
+  const mn0=first.toLocaleDateString('pt-PT',{month:'long',year:'numeric'}),mn=mn0[0].toUpperCase()+mn0.slice(1);
+  const sd=pd(selDay).toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}),sdl=sd[0].toUpperCase()+sd.slice(1);
+  return `<section class="band"><div class="wrap">
+  <div class="calnav"><h1>${mn}</h1><button class="small" data-a="mprev" aria-label="Mês anterior">←</button><button class="small" data-a="mtoday">Hoje</button><button class="small" data-a="mnext" aria-label="Mês seguinte">→</button></div>
+  <div class="cgrid">
+  <section class="cal"><div class="cdow">${['seg','ter','qua','qui','sex','sáb','dom'].map(x=>`<span>${x}</span>`).join('')}</div>${weeks.join('')}
+  <div class="legend">${[...seen].map(id=>{const g=ST.games[id];return `<span><i style="background:${col(g)}"></i>${esc(g.name)}</span>`}).join('')}<span><i class="dash"></i>Previsto se jogares todos os dias</span><span><i class="dot"></i>Secundário</span></div></section>
+  <aside class="card cside"><div><span class="lbl" style="color:#a80000">Dia selecionado</span><h2>${sdl}</h2></div>${det}
+  <div class="msum"><span class="lbl">Este mês</span><div><div><b>${mDays}</b><span>dias com jogo</span></div><div><b>${mBlocks}</b><span>blocos concluídos</span></div>${tg?`<div class="top"><b>${esc(tg.name)}</b><span>o mais jogado · ${cnt[top[0]]} ${cnt[top[0]]===1?'dia':'dias'}</span></div>`:''}</div></div></aside>
+  </div></div></section>`;
+}
+
+let statsP='30';
+function vStats(){
+  const all=sesList(),t=T();
+  const head=`<div class="shead"><h1>Estatísticas</h1><div class="per">${[['30','30 dias'],['ano','Este ano'],['sempre','Sempre']].map(([k,l])=>`<button class="small${statsP===k?' on':''}" data-a="period" data-id="${k}">${l}</button>`).join('')}</div></div>`;
+  if(!all.length)return `<section class="band"><div class="wrap">${head}<p class="mut">Ainda sem registos. Marca o primeiro “Joguei hoje” e os números aparecem aqui.</p></div></section>`;
+  const from=statsP==='30'?addD(t,-29):statsP==='ano'?t.slice(0,4)+'-01-01':'0000';
+  const ss=all.filter(x=>x.date>=from&&x.date<=t);
+  const dates=new Set(ss.map(x=>x.date)),allD=new Set(all.map(x=>x.date));
+  let st=0,d=allD.has(t)?t:addD(t,-1);while(allD.has(d)){st++;d=addD(d,-1)}
+  let rec=0,run=0,prev=null;for(const x of [...allD].sort()){run=prev&&addD(prev,1)===x?run+1:1;rec=Math.max(rec,run);prev=x}
+  const mins=ss.reduce((a,x)=>a+(+x.min||0),0),hrs=(Math.round(mins/6)/10).toLocaleString('pt-PT');
+  const avg=dates.size?Math.round(mins/dates.size):0;
+  const fins=games().filter(g=>g.status==='terminado'&&(g.done||'')>=from).sort((a,b)=>(b.done||'').localeCompare(a.done||''));
+  const span=statsP==='30'?'de 30':statsP==='ano'?'este ano':'no total';
+  const per={};for(const x of ss){const q=per[x.gameId]=per[x.gameId]||{p:0,s:0,m:0};x.kind==='principal'?q.p++:q.s++;q.m+=+x.min||0}
+  const rows=Object.entries(per).map(([id,v])=>({g:ST.games[id],...v})).filter(r=>r.g).sort((a,b)=>(b.p+b.s)-(a.p+a.s));
+  const mx=Math.max(1,...rows.map(r=>r.p+r.s));
+  const last=all.slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.at||0)-(a.at||0)).slice(0,6);
+  const rel=k=>k===t?'Hoje':k===addD(t,-1)?'Ontem':fmtD(k);
+  /* atividade: 12 semanas, segunda a domingo */
+  const dm={};for(const x of all)dm[x.date]=(dm[x.date]||0)+(+x.min||0)+0.001;
+  const td=pd(t),mon=addD(t,-((td.getDay()+6)%7)),st0=addD(mon,-77);
+  let cells='';for(let w=0;w<12;w++)for(let k=0;k<7;k++){const day=addD(st0,w*7+k),v=dm[day];
+    const lv=day>t?'x':!v?0:v<30?1:v<90?2:3;
+    cells+=`<i class="h${lv}" style="grid-column:${w+2};grid-row:${k+1}" title="${fmtD(day)}${v?' · '+fmtMin(Math.round(v)):''}"></i>`}
+  const in12=Object.keys(dm).filter(k=>k>=st0&&k<=t),wd=[0,0,0,0,0,0,0];for(const k of in12)wd[(pd(k).getDay()+6)%7]++;
+  const wmax=Math.max(...wd),wbest=wmax?['segunda','terça','quarta','quinta','sexta','sábado','domingo'][wd.indexOf(wmax)]:'—';
+  const m12=in12.reduce((a,k)=>a+Math.round(dm[k]),0),avg12=in12.length?Math.round(m12/in12.length):0;
+  const lab=['seg','','qua','','sex','','dom'].map((x,k)=>`<span style="grid-row:${k+1}">${x}</span>`).join('');
+  return `<section class="band"><div class="wrap">${head}
+  <div class="kpis">
+   <div><b>${dates.size}</b><span>dias com jogo</span><small>${span}</small></div>
+   <div><b class="red">${st}</b><span>dias seguidos</span><small>recorde: ${rec}</small></div>
+   <div><b>${hrs}</b><span>horas registadas</span><small>${avg?'média '+fmtMin(avg)+' por dia':'sem minutos registados'}</small></div>
+   <div><b>${fins.length}</b><span>${fins.length===1?'jogo terminado':'jogos terminados'}</span><small>${fins[0]?esc(fins[0].name)+(fins[0].done?', a '+fmtD(fins[0].done):''):'ainda nenhum'}</small></div>
+  </div>
+  <div class="sgrid">
+   <div class="scol">
+   <section class="card spanel"><div class="sec-h" style="margin:0"><h2>Dias por jogo</h2><span class="mut">Cor cheia: principal · clara: secundário</span></div>
+   <div class="bars">${rows.length?rows.map(r=>`<div class="bar" style="--c:${col(r.g)}"><b>${esc(r.g.name)}</b><div class="tr"><i style="width:${r.p/mx*100}%;background:var(--c)"></i><i style="width:${r.s/mx*100}%;background:color-mix(in srgb,var(--c) 40%,transparent)"></i></div><span class="mut">${r.p+r.s} ${r.p+r.s===1?'dia':'dias'}${r.m?' · '+fmtMin(r.m):''}</span></div>`).join(''):'<p class="mut">Sem registos neste período.</p>'}</div></section>
+  <section class="card heat"><div class="sec-h" style="margin:0"><h2>Atividade · últimas 12 semanas</h2><span class="hl">Menos <i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i> Mais tempo</span></div>
+  <div class="hwrap"><div class="hg">${lab}${cells}</div><div class="hsum"><div><b>${in12.length}</b><span>dias com jogo em 12 semanas</span></div><div><b>${avg12?fmtMin(avg12):'—'}</b><span>em média, nos dias em que jogas</span></div><div><b>${wbest}</b><span>o dia da semana em que mais jogas</span></div></div></div></section>
+   </div>
+   <aside class="card slast"><h2>Últimas sessões</h2>${last.map(x=>{const g=ST.games[x.gameId];return `<div class="li"><i style="background:${col(g)}"></i><div><b>${esc(g?g.name:'Jogo removido')}</b><span class="mut">${rel(x.date)} · ${x.kind==='principal'?'principal':'secundário'}${x.min?' · '+fmtMin(x.min):''}</span>${x.prog||x.note?`<span>${esc(x.prog||x.note)}</span>`:''}</div></div>`}).join('')}</aside>
+  </div>
+
+  </div></section>`;
+}
+
+/* ---------- ações ---------- */
+function addGame(name,role,len){
+  name=name.trim();if(!name)return;
+  const all=games(),max=all.length?Math.max(...all.map(g=>g.order||0)):0;
+  saveGame({id:uid(),kind:'game',name,role,len:Math.max(1,Math.min(30,+len||4)),status:'ativo',order:max+1,color:all.length%PAL.length,note:'',prog:'',created:T()});
+}
+function moveQ(id,dir){
+  const cur=curGame(),q=queue().filter(g=>!cur||g.id!==cur.id),i=q.findIndex(g=>g.id===id),j=i+dir;
+  if(i<0||j<0||j>=q.length)return;
+  const a=q[i],b=q[j],oa=a.order,ob=b.order;
+  saveGame({...a,order:ob===oa?ob+dir:ob});saveGame({...b,order:oa});
+}
+const act={
+  connect:()=>{connect()},
+  repick:()=>{pick()},
+  export:()=>exportCopy(),
+  preset:()=>{
+    for(const role of ['principal','secundario'])PRESET[role].forEach((n,i)=>{
+      const g=findName(n),order=-100+i;
+      if(g)saveGame({...g,role,status:'ativo',order});
+      else{addGame(n,role,4);const ng=findName(n);saveGame({...ng,order})}
+    });
+    const cur=curGame(),first=findName(PRESET.principal[0]);
+    if(!cur||(cur.id!==first.id&&blockDays(cur)===0))saveCfg({currentId:first.id,blockStart:T()});
+    if(!ST.cfg.secId||!pool().some(g=>g.id===ST.cfg.secId))saveCfg({secId:findName(PRESET.secundario[0]).id});
+  },
+  undo:id=>delSes(id),
+  finish:id=>{const g=ST.games[id];if(g){saveGame({...g,status:'terminado',done:T()});rotate(false)}},
+  skip:()=>rotate(true),
+  up:id=>moveQ(id,-1),down:id=>moveQ(id,1),
+  edit:id=>{editing=editing===id?null:id;confirmDel=null},
+  now:id=>{const g=ST.games[id];if(!g)return;const cur=curGame();if(cur){const max=Math.max(...queue().map(x=>x.order));saveGame({...cur,order:max+1})}saveCfg({currentId:id,blockStart:T()});editing=null;location.hash='#hoje'},
+  del:id=>{if(confirmDel!==id){confirmDel=id;return}for(const s of sesList())if(s.gameId===id)delSes(s.id);delGame(id);editing=null;confirmDel=null},
+  day:id=>{selDay=selDay===id?null:id},
+  mprev:()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1)},
+  mnext:()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1)},
+  mtoday:()=>{calM=null;selDay=T()},
+  period:id=>{statsP=id}
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||mode==='loading')return;
+  e.preventDefault();act[b.dataset.a]&&act[b.dataset.a](b.dataset.id,b);render(true);
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();if(mode==='loading')return;
+  const f=e.target,v=id=>(document.getElementById(id)||{}).value||'',t=T();
+  if(f.id==='f-main'){const g=curGame();if(!g)return;
+    const prog=v('m-prog').trim(),note=v('m-note').trim();
+    saveSes({id:t+'_'+g.id,date:t,gameId:g.id,kind:'principal',min:+v('m-min')||0,prog,note,at:Date.now()});
+    saveGame({...g,prog,note});const n=blockDays(g);toast('Registado: '+g.name+' · dia '+Math.min(n,g.len)+' de '+g.len);}
+  if(f.id==='f-sec'){const gid=v('s-g');if(!ST.games[gid])return;
+    saveSes({id:t+'_'+gid,date:t,gameId:gid,kind:'secundario',min:+v('s-min')||0,note:v('s-note').trim(),at:Date.now()});
+    if(ST.cfg.secId!==gid)saveCfg({secId:gid});toast('Registado: '+ST.games[gid].name+' (secundário)');}
+  if(f.id==='f-add'){addGame(v('a-name'),v('a-role'),v('a-len'))}
+  if(f.id==='f-edit'){const g=ST.games[f.dataset.id];if(g){
+    const role=v('e-role');let order=g.order;
+    if(role==='principal'&&g.role!=='principal')order=Math.max(0,...games().map(x=>x.order||0))+1;
+    saveGame({...g,name:v('e-name').trim()||g.name,role,len:Math.max(1,Math.min(30,+v('e-len')||4)),status:v('e-st'),prog:v('e-prog').trim(),note:v('e-note').trim(),order});editing=null}}
+  if(document.activeElement)document.activeElement.blur();
+  render(true);
+});
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.id==='imp'&&t.files[0]){try{useData(JSON.parse(await t.files[0].text()));persist();toast('Cópia importada');render(true)}catch(err){msg('Esse ficheiro não é uma cópia válida.')}return}if(t.id==='a-role'||t.id==='e-role')t.form.classList.toggle('nolen',t.value==='secundario')});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},50));
+addEventListener('hashchange',()=>{editing=null;render(true);scrollTo(0,0)});
+setInterval(()=>render(),60000);
+
+/* ---------- arranque ---------- */
+addEventListener('focus',async()=>{
+  if(mode!=='file'||wTimer)return;
+  try{const f=await(await dir.getFileHandle(FILE)).getFile();if(f.lastModified>lastMod){lastMod=f.lastModified;useData(JSON.parse(await f.text()));render(true)}}catch(e){}
+});
+async function boot(){
+  const canFS=!!window.showDirectoryPicker&&window.top===window;
+  if(!canFS){mode='local';loadLocal();msg('Aqui os dados ficam só neste browser. Para gravar na pasta, abre o index.html da pasta Gaming Tool no Chrome ou no Edge.');render(true);return}
+  dirH=await kvGet('dir');
+  if(dirH){try{if((await dirH.queryPermission({mode:'readwrite'}))==='granted')return openDir(dirH)}catch(e){}}
+  mode='connect';render(true);
+}
+boot();
+}
+</script>
+</body>
+</html>
