@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gaming Tool</title>
-<meta name="claude:search" content="Planeador pessoal de jogos com rotação em blocos: um jogo principal durante vários dias jogados, depois o seguinte da fila, mais um jogo secundário opcional que só conta para estatística. Regista o que jogaste hoje com nota de onde ficaste, vê o calendário com previsão dos próximos blocos e estatísticas por jogo. Parecido com um backlog tracker ou diário de jogos.">
+<meta name="claude:search" content="Planeador pessoal de jogos com rotação em blocos: um jogo principal durante vários dias jogados, depois o seguinte da fila, mais um jogo secundário opcional que só conta para estatística. Regista o que jogaste hoje, vê o calendário com os blocos, estatísticas com mapa de atividade e uma página de ajuda. Visual preto, vermelho e prata; parecido com um backlog tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -43,7 +43,7 @@ nav a[aria-current=page]{background:var(--acc);color:#fff}
 #msg{display:none;padding:10px max(5vw,16px,calc((100% - 1240px)/2));background:var(--acc);color:#fff;font-weight:500}
 </style>
 <header><b><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="7" width="28" height="16" rx="8" fill="none" stroke="#d4d7db" stroke-width="2"/><path d="M8 15h6M11 12v6" stroke="#d4d7db" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="13.5" r="1.6" fill="#ff2a1f"/><circle cx="23" cy="16.5" r="1.6" fill="#ff2a1f"/></svg>Gaming Tool</b>
-<nav id="nav"><a href="#hoje">Hoje</a><a href="#fila">Fila</a><a href="#calendario">Calendário</a><a href="#estatisticas">Estatísticas</a></nav>
+<nav id="nav"><a href="#hoje">Hoje</a><a href="#fila">Fila</a><a href="#calendario">Calendário</a><a href="#estatisticas">Estatísticas</a><a href="#ajuda">Ajuda</a></nav>
 </header>
 <div id="msg"></div>
 <div id="toast" role="status" hidden></div>
@@ -154,6 +154,10 @@ nav a[aria-current=page]{background:var(--acc);color:#fff}
 .hwrap{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:center}.hg{display:grid;grid-template-columns:36px repeat(12,26px);grid-auto-rows:26px;gap:5px}.hsum{display:flex;flex-wrap:wrap;gap:20px 40px}.hsum b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:40px;line-height:1}.hsum span{font-size:14px;color:var(--mut)}
 @media(max-width:560px){.hg{grid-template-columns:30px repeat(12,minmax(0,1fr));grid-auto-rows:auto}}.hg span{grid-column:1;font-size:13px;color:var(--mut);align-self:center}.hg i{aspect-ratio:1}
 .heat i{border-radius:3px;display:inline-block}.h0{background:#dfe1e4}.h1{background:#f2b8b4}.h2{background:#ea6d66}.h3{background:var(--acc)}.hx{background:transparent}
+.ghf{display:grid;gap:12px;margin-top:18px}.ghf label{color:#d4d7db}.ghf input{background:var(--bg);color:#0b0b0c}
+.ghhelp{margin-top:20px;color:#d4d7db}.ghhelp summary{cursor:pointer;font-weight:600;color:#fff;padding:10px 0}.ghhelp a{color:#ff6b62}.ghhelp li{margin:6px 0}
+.hsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.hsteps>div{background:#151618;border-radius:4px;padding:16px 18px}.hsteps .num{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:44px;line-height:1;color:var(--acc2)}.hsteps b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:24px;color:#fff;margin-top:6px}.hsteps p{margin:4px 0 0;color:#d4d7db;font-size:16px}
+.hcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:24px}.hcards .card{border-top:6px solid var(--hero)}.hcards h3{font-size:26px}.hcards p{margin:6px 0 0}
 .loop{display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:14px;border-top:1px solid #2a2b30;color:#d4d7db}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .gcard{background:var(--card);border-radius:6px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
@@ -216,7 +220,52 @@ function msg(t){const m=document.getElementById('msg');m.textContent=t||'';m.sty
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
 function loadLocal(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');ST.games=o.games||{};ST.sessions=o.sessions||{};ST.cfg=o.cfg||{}}catch(e){}}
 let toastT=null;function toast(t){const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},3500)}
-function persist(){saveLocal();if(mode==='file'){clearTimeout(wTimer);wTimer=setTimeout(writeNow,300)}}
+function persist(){saveLocal();if(mode==='file'){clearTimeout(wTimer);wTimer=setTimeout(writeNow,300)}if(mode==='gh'){clearTimeout(wTimer);wTimer=setTimeout(ghWrite,800)}}
+/* ---------- GitHub: dados num repositório privado de cada pessoa ---------- */
+const GHK='gaming-tool-github';let gh=null,ghSha=null,ghErr='',ghBusy=false;
+function ghCfg(){try{return JSON.parse(localStorage.getItem(GHK)||'null')}catch(e){return null}}
+const b64e=t=>{const b=new TextEncoder().encode(t);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
+const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+function ghFetch(method,body){
+  return fetch(`https://api.github.com/repos/${gh.repo}/contents/${FILE}${method==='GET'?'?t='+Date.now():''}`,{method,cache:'no-store',
+    headers:{Authorization:'Bearer '+gh.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined});
+}
+async function ghRead(){
+  const res=await ghFetch('GET');
+  if(res.status===404){
+    const rr=await fetch(`https://api.github.com/repos/${gh.repo}`,{headers:{Authorization:'Bearer '+gh.token,Accept:'application/vnd.github+json'}});
+    if(!rr.ok)throw new Error(rr.status===404?'repositório não encontrado ou o token não tem acesso a ele':'erro '+rr.status);
+    return null;
+  }
+  if(res.status===401)throw new Error('o token não é válido ou expirou');
+  if(res.status===403)throw new Error('o token não tem permissão para este repositório');
+  if(!res.ok)throw new Error('erro '+res.status);
+  const j=await res.json();return {sha:j.sha,data:JSON.parse(b64d(j.content||'')||'{}')};
+}
+async function ghWrite(){
+  wTimer=null;if(mode!=='gh')return;
+  if(ghBusy){wTimer=setTimeout(ghWrite,500);return}
+  ghBusy=true;
+  try{
+    const res=await ghFetch('PUT',{message:'Gaming Tool · '+T(),content:b64e(dump()),...(ghSha?{sha:ghSha}:{})});
+    if(res.status===409||res.status===422){
+      const cur=await ghRead();if(cur){ghSha=cur.sha;useData(cur.data);saveLocal()}
+      msg('Os dados mudaram noutro dispositivo. Atualizei a página; repete a última ação.');render(true);
+    }else if(!res.ok){msg('Não foi possível gravar no GitHub (erro '+res.status+'). Tenta de novo.')}
+    else{ghSha=(await res.json()).content.sha;msg('')}
+  }catch(e){msg('Sem ligação ao GitHub: '+(e&&e.message||e)+'. As alterações ficam neste browser até voltares a gravar.')}
+  ghBusy=false;
+}
+async function ghOpen(cfg,fresh){
+  gh=cfg;mode='loading';render(true);
+  try{
+    const cur=await ghRead();
+    if(cur){ghSha=cur.sha;useData(cur.data)}else{ghSha=null;loadLocal()}
+    try{localStorage.setItem(GHK,JSON.stringify(cfg))}catch(e){}
+    mode='gh';ghErr='';msg('');saveLocal();if(!cur)await ghWrite();render(true);
+  }catch(e){gh=null;ghErr='Não consegui ligar: '+(e&&e.message||e)+'.';mode='connect';render(true)}
+}
+function ghLogout(){msg('');try{localStorage.removeItem(GHK);localStorage.removeItem(KEY)}catch(e){}gh=null;ghSha=null;useData({});mode='connect';render(true)}
 function saveGame(g){ST.games[g.id]=g;persist()}
 function delGame(id){delete ST.games[id];persist()}
 function saveSes(s){ST.sessions[s.id]=s;persist()}
@@ -312,7 +361,7 @@ function nextBlocks(){
 }
 
 /* ---------- vistas ---------- */
-const view=()=>{const h=location.hash.slice(1);return['hoje','fila','calendario','estatisticas'].includes(h)?h:'hoje'};
+const view=()=>{const h=location.hash.slice(1);return['hoje','fila','calendario','estatisticas','ajuda'].includes(h)?h:'hoje'};
 
 function render(force){
   const a=document.activeElement;
@@ -324,18 +373,53 @@ function render(force){
   const el=document.getElementById('view');
   if(mode==='loading'){el.innerHTML='<section class="band"><div class="wrap"><p class="mut">A carregar os teus jogos…</p></div></section>';return}
   const wh=document.getElementById('where');
-  wh.innerHTML=mode==='file'?`<span class="lbl">Dados em ${FILE}, na pasta “${esc(dir.name)}”.</span><button class="ghost small" data-a="export">Exportar cópia</button> <button class="ghost small" data-a="repick">Mudar de pasta</button>`:mode==='local'?`<button class="ghost small" data-a="export">Exportar cópia</button> <label class="imp"><span class="ghost small btnl">Importar cópia</span><input type="file" id="imp" accept=".json,application/json" hidden></label>`:'';
+  wh.innerHTML=mode==='gh'?`<span class="lbl">Dados no GitHub, em ${esc(gh.repo)}.</span><button class="ghost small" data-a="export">Exportar cópia</button> <label class="imp"><span class="ghost small btnl">Importar cópia</span><input type="file" id="imp" accept=".json,application/json" hidden></label> <button class="ghost small" data-a="logout">Sair</button>`:mode==='file'?`<span class="lbl">Dados em ${FILE}, na pasta “${esc(dir.name)}”.</span><button class="ghost small" data-a="export">Exportar cópia</button> <button class="ghost small" data-a="repick">Mudar de pasta</button>`:mode==='local'?`<button class="ghost small" data-a="export">Exportar cópia</button> <label class="imp"><span class="ghost small btnl">Importar cópia</span><input type="file" id="imp" accept=".json,application/json" hidden></label>`:'';
+  if(v==='ajuda'){el.innerHTML=vAjuda();return}
   if(mode==='connect'){el.innerHTML=connectView();return}
   el.innerHTML=idleBar()+(games().length&&v!=='calendario'&&v!=='estatisticas'?presetBar():'')+(v==='fila'?vFila():v==='calendario'?vCal():v==='estatisticas'?vStats():vHoje());
 }
 
-function connectView(){
-  return `<section class="band hero"><div class="wrap empty">
-  <p class="kick">Onde ficam os teus dados</p>
-  <h1>Liga a pasta Gaming Tool</h1>
-  <p>Os jogos e os registos ficam num ficheiro <b>${FILE}</b> dentro da pasta que escolheres. Escolhe a pasta <b>Gaming Tool</b> no OneDrive e o browser pede autorização para ler e gravar lá.</p>
-  <div class="acts">${dirH?`<button class="pri" data-a="connect">Voltar a ligar “${esc(dirH.name)}”</button><button class="ghost" data-a="repick">Escolher outra pasta</button>`:`<button class="pri" data-a="repick">Escolher pasta</button>`}</div>
+function vAjuda(){
+  const steps=[['1','Escolhes a ordem','Pões os jogos principais na Fila pela ordem em que os queres jogar.'],['2','Jogas um bloco','O primeiro da fila é o teu jogo durante 4 dias jogados (podes mudar o número por jogo).'],['3','Passa ao seguinte','Ao fim do bloco, o jogo vai para o fim da fila e entra o próximo.'],['4','Volta ao início','Cada jogo regressa ao ciclo até o marcares como terminado.']];
+  const cards=[
+   ['Hoje','Mostra o jogo principal do bloco, o dia em que estás e a nota de onde ficaste. Carrega em <b>Joguei hoje</b> no fim de cada sessão: podes registar os minutos, o progresso (ex.: “Missão 5 · 38%”) e uma nota de retoma para te lembrares do que fazer a seguir. Se te enganares, usa <b>Anular</b>.'],
+   ['Dias jogados, não dias de calendário','O bloco só avança nos dias em que registas o jogo principal. Se num dia não jogares, o bloco não perde esse dia: continua quando voltares.'],
+   ['Jogo secundário','Para quando te apetece outra coisa, como Dune Awakening ou Fortnite. Regista-se no cartão da direita, um por dia, e conta só para as estatísticas, nunca para os blocos.'],
+   ['Terminei o jogo e Passar já','<b>Terminei o jogo</b> tira-o do ciclo e passa ao seguinte. <b>Passar já para…</b> salta o resto do bloco sem terminar o jogo: ele volta mais tarde.'],
+   ['Fila','Adiciona jogos (principal ou secundário), muda a ordem com as setas e usa <b>Editar</b> para mudar o nome, os dias por bloco, o estado (ativo, em pausa, terminado, abandonado) ou para jogar um jogo já.'],
+   ['Calendário','Cada bloco aparece como uma barra na cor do jogo: cheia nos dias jogados, tracejada nos dias previstos se jogares todos os dias. O ponto prateado é o secundário. Clica num dia para ver o detalhe.'],
+   ['Estatísticas','Dias com jogo, dias seguidos e recorde, horas e jogos terminados, por período. O mapa de atividade mostra as últimas 12 semanas: quanto mais vermelho, mais tempo jogaste.'],
+   ['Aviso de 24 horas','Se passarem mais de 24 horas sem registares nenhum jogo, aparece um aviso no topo da página.'],
+   ['Os teus dados','Ficam no ficheiro gaming-data.json, num repositório privado teu no GitHub (ou numa pasta do PC). Só quem tem o teu token lhes chega, por isso cada pessoa vê apenas os seus jogos. No fundo da página tens <b>Exportar cópia</b>, <b>Importar cópia</b> e <b>Sair</b>, que apaga o token deste browser.']
+  ];
+  return `<section class="band"><div class="wrap">
+  <div class="shead"><h1>Ajuda</h1><span class="mut">Como funciona a Gaming Tool</span></div>
+  <div class="cyc"><div class="sec-h" style="margin:0 0 6px"><h2>O ciclo de jogos</h2><span class="mut">A ideia: foco num jogo de cada vez, sem largar nenhum.</span></div>
+  <div class="hsteps">${steps.map(([n,t,d])=>`<div><span class="num">${n}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div></div>
+  <div class="hcards">${cards.map(([t,d])=>`<div class="card"><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
   </div></section>`;
+}
+function connectView(){
+  const user=/\.github\.io$/.test(location.hostname)?location.hostname.split('.')[0]:'';
+  const canFS=!!window.showDirectoryPicker&&window.top===window;
+  return `<section class="band hero"><div class="wrap"><div style="max-width:720px">
+  <p class="kick">Onde ficam os teus dados</p>
+  <h1>Liga ao GitHub</h1>
+  <p>Os teus jogos e registos ficam no ficheiro <b>${FILE}</b>, num repositório <b>privado</b> teu. Só quem tem o token consegue ler ou gravar, por isso cada pessoa vê apenas os seus dados.</p>
+  ${ghErr?`<p style="background:var(--acc);color:#fff;padding:10px 14px;border-radius:4px;font-weight:600">${esc(ghErr)}</p>`:''}
+  <form id="f-gh" class="ghf">
+    <div><label for="g-repo">Repositório de dados</label><input id="g-repo" required placeholder="utilizador/gaming-data" value="${esc(user?user+'/gaming-data':'')}" autocomplete="off"></div>
+    <div><label for="g-tok">Token do GitHub</label><input id="g-tok" type="password" required placeholder="github_pat_…" autocomplete="off"></div>
+    <div class="acts" style="margin-top:4px"><button class="pri" type="submit">Ligar</button>${canFS?`<button type="button" class="ghost" data-a="${dirH?'connect':'repick'}">Usar uma pasta do PC</button>`:''}</div>
+  </form>
+  <details class="ghhelp"><summary>Como criar o repositório e o token</summary><ol>
+   <li>Em <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a> cria um repositório chamado <b>gaming-data</b>, <b>Private</b>, com “Add a README file” ligado.</li>
+   <li>Em <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained tokens › Generate new token</a> dá-lhe um nome e uma validade.</li>
+   <li>Em Repository access escolhe <b>Only select repositories</b> e seleciona só o <b>gaming-data</b>.</li>
+   <li>Em Permissions › Repository permissions põe <b>Contents</b> em <b>Read and write</b>. Não é preciso mais nada.</li>
+   <li>Gera o token, copia-o e cola-o acima. Em cada dispositivo só precisas de o colar uma vez.</li>
+  </ol></details>
+  </div></div></section>`;
 }
 function emptyState(){
   return `<section class="band hero"><div class="wrap empty">
@@ -567,6 +651,7 @@ const act={
   connect:()=>{connect()},
   repick:()=>{pick()},
   export:()=>exportCopy(),
+  logout:()=>ghLogout(),
   preset:()=>{
     for(const role of ['principal','secundario'])PRESET[role].forEach((n,i)=>{
       const g=findName(n),order=-100+i;
@@ -604,6 +689,7 @@ document.addEventListener('submit',e=>{
   if(f.id==='f-sec'){const gid=v('s-g');if(!ST.games[gid])return;
     saveSes({id:t+'_'+gid,date:t,gameId:gid,kind:'secundario',min:+v('s-min')||0,note:v('s-note').trim(),at:Date.now()});
     if(ST.cfg.secId!==gid)saveCfg({secId:gid});toast('Registado: '+ST.games[gid].name+' (secundário)');}
+  if(f.id==='f-gh'){const repo=v('g-repo').trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''),token=v('g-tok').trim();if(repo&&token)ghOpen({repo,token},true);return}
   if(f.id==='f-add'){addGame(v('a-name'),v('a-role'),v('a-len'))}
   if(f.id==='f-edit'){const g=ST.games[f.dataset.id];if(g){
     const role=v('e-role');let order=g.order;
@@ -620,11 +706,14 @@ setInterval(()=>render(),60000);
 
 /* ---------- arranque ---------- */
 addEventListener('focus',async()=>{
+  if(mode==='gh'&&!wTimer&&!ghBusy){try{const cur=await ghRead();if(cur&&cur.sha!==ghSha){ghSha=cur.sha;useData(cur.data);saveLocal();render(true)}}catch(e){}return}
   if(mode!=='file'||wTimer)return;
   try{const f=await(await dir.getFileHandle(FILE)).getFile();if(f.lastModified>lastMod){lastMod=f.lastModified;useData(JSON.parse(await f.text()));render(true)}}catch(e){}
 });
 async function boot(){
+  const cfg=ghCfg();if(cfg&&cfg.repo&&cfg.token)return ghOpen(cfg,false);
   const canFS=!!window.showDirectoryPicker&&window.top===window;
+  if(location.protocol==='https:'&&window.top===window){mode='connect';render(true);return}
   if(!canFS){mode='local';loadLocal();msg('Aqui os dados ficam só neste browser. Para gravar na pasta, abre o index.html da pasta Gaming Tool no Chrome ou no Edge.');render(true);return}
   dirH=await kvGet('dir');
   if(dirH){try{if((await dirH.queryPermission({mode:'readwrite'}))==='granted')return openDir(dirH)}catch(e){}}
