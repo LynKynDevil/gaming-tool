@@ -32,18 +32,24 @@ label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
 <style>
 header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:12px max(5vw,16px,calc((100% - 1240px)/2));background:var(--hero);color:var(--hi);border-bottom:4px solid var(--acc)}
 header b{display:flex;align-items:center;gap:12px;font-family:"Barlow Condensed",sans-serif;font-size:26px}
-nav{display:flex;gap:4px;flex-wrap:wrap}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.tools{display:flex;align-items:center;gap:12px}.hsep{width:1px;height:28px;background:#3b3d42}
+.lang{display:flex;gap:2px;padding:3px;border:1px solid #3b3d42;border-radius:5px}.lang button{min-height:36px;min-width:44px;padding:0 10px;border:0;border-radius:3px;background:transparent;color:var(--sil);font-weight:700;font-size:15px}.lang button[aria-pressed=true]{background:var(--sil);color:#0b0b0c}
+#gear{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:4px;color:var(--sil)}#gear:hover{color:#fff}#gear[aria-current=page]{background:var(--acc);color:#fff}
+header b svg{flex:none}
+@media(max-width:760px){header b{flex:1;white-space:nowrap}nav a{flex:none}.tools{order:2}.hsep{display:none}nav{order:3;width:100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto}nav a{white-space:nowrap}}
 nav a{color:var(--sil);text-decoration:none;padding:10px 16px;border-radius:4px;font-weight:600}
 nav a:hover{color:#fff}
 nav a[aria-current=page]{background:var(--acc);color:#fff}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--hero);color:#fff;border-left:0;padding:12px 20px;border-radius:4px;box-shadow:0 0 0 2px var(--acc);font-weight:600;z-index:9;max-width:calc(100% - 32px)}
 #where{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:28px max(5vw,16px,calc((100% - 1240px)/2)) 40px;font-size:15px;color:var(--mut)}
 #where:empty{display:none}
-#where .lbl{flex:1 1 auto}
+#where .lbl{flex:1 1 auto}#where a{color:var(--mut);font-weight:600}
 #msg{display:none;padding:10px max(5vw,16px,calc((100% - 1240px)/2));background:var(--acc);color:#fff;font-weight:500}
 </style>
 <header><b><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="7" width="28" height="16" rx="8" fill="none" stroke="#d4d7db" stroke-width="2"/><path d="M8 15h6M11 12v6" stroke="#d4d7db" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="13.5" r="1.6" fill="#ff2a1f"/><circle cx="23" cy="16.5" r="1.6" fill="#ff2a1f"/></svg>Gaming Tool</b>
-<nav id="nav"><a href="#hoje">Hoje</a><a href="#fila">Fila</a><a href="#calendario">Calendário</a><a href="#estatisticas">Estatísticas</a><a href="#ajuda">Ajuda</a></nav>
+<nav id="nav"></nav>
+<div class="tools"><span class="hsep"></span><div id="lang" class="lang" role="group"></div><a id="gear" href="#definicoes"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div>
 </header>
 <div id="msg"></div>
 <div id="toast" role="status" hidden></div>
@@ -90,7 +96,7 @@ nav a[aria-current=page]{background:var(--acc);color:#fff}
 .idle{background:var(--acc);color:#fff;padding-block:14px}.idle b{font-size:18px}.idle a{color:#fff;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 </style>
-<main id="view"><section class="band"><div class="wrap"><p class="mut">A carregar os teus jogos…</p></div></section></main>
+<main id="view"><section class="band"><div class="wrap"><p class="mut">…</p></div></section></main>
 <footer id="where"></footer>
 <style>
 .sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin:28px 0 10px}
@@ -158,6 +164,16 @@ nav a[aria-current=page]{background:var(--acc);color:#fff}
 .ghhelp{margin-top:20px;color:#d4d7db}.ghhelp summary{cursor:pointer;font-weight:600;color:#fff;padding:10px 0}.ghhelp a{color:#ff6b62}.ghhelp li{margin:6px 0}
 .hsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.hsteps>div{background:#151618;border-radius:4px;padding:16px 18px}.hsteps .num{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:44px;line-height:1;color:var(--acc2)}.hsteps b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:24px;color:#fff;margin-top:6px}.hsteps p{margin:4px 0 0;color:#d4d7db;font-size:16px}
 .hcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:24px}.hcards .card{border-top:6px solid var(--hero)}.hcards h3{font-size:26px}.hcards p{margin:6px 0 0}
+.lcards{display:flex;flex-wrap:wrap;gap:12px}.lcard{flex:1 1 220px;min-width:0;text-align:left;padding:18px 20px;border-radius:4px;border:2px solid #3b3d42;background:#151618;color:#fff;display:flex;align-items:center;gap:16px;min-height:76px}
+.lcard .code{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:40px;line-height:1;color:#8a8e95}.lcard b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:24px;line-height:1.1}.lcard small{display:block;font-size:14px;color:#a3a7ae;font-weight:400}
+.lcard[aria-pressed=true]{border-color:var(--acc);background:#1a0d0e}.lcard[aria-pressed=true] .code,.lcard em{color:var(--acc2)}.lcard em{margin-left:auto;font-style:normal;font-size:14px}
+.dpanel{flex:999 1 520px;min-width:0;gap:16px}.ppanel{flex:1 1 340px;min-width:0;gap:16px}.dpanel h2,.ppanel h2{font-size:32px}
+.dstat{display:flex;align-items:center;gap:14px;background:#fff;border-radius:4px;padding:16px 18px;flex-wrap:wrap}.dstat>div{flex:1;min-width:0}.dstat b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:22px}.dstat span{font-size:15px;color:var(--mut)}.dstat a{color:#a80000;font-weight:600;font-size:15px}
+.dbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.dbtns .btnl{min-height:46px;padding:0 20px;background:var(--card);color:var(--ink)}.dbtns .danger{color:#a80000;border-color:#a80000}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #c9ccd1}.prow:last-child{border:0;padding:0}.prow span{display:block;font-size:14px;color:var(--mut)}
+.stepper{display:flex;align-items:center;gap:4px;flex:none}.stepper button{width:44px;padding:0;background:#fff}.stepper output{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:28px;min-width:36px;text-align:center}
+.sw{width:56px;min-height:32px;height:32px;padding:0;border:0;border-radius:16px;background:#8a8e95;position:relative;flex:none}.sw i{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.sw[aria-checked=true]{background:var(--acc)}.sw[aria-checked=true] i{left:28px}
+button:disabled{opacity:.5;cursor:not-allowed}
 .loop{display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:14px;border-top:1px solid #2a2b30;color:#d4d7db}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .gcard{background:var(--card);border-radius:6px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
@@ -211,7 +227,16 @@ const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const col=g=>PAL[(g&&g.color||0)%PAL.length];
-const fmtD=s=>pd(s).toLocaleDateString('pt-PT',{weekday:'short',day:'numeric',month:'short'});
+const EN={"repositório não encontrado ou o token não tem acesso a ele": "repository not found, or the token has no access to it", "erro {0}": "error {0}", "o token não é válido ou expirou": "the token is invalid or has expired", "o token não tem permissão para este repositório": "the token has no permission for this repository", "Os dados mudaram noutro dispositivo. Atualizei a página; repete a última ação.": "Your data changed on another device. The page has been refreshed; please repeat your last action.", "Não foi possível gravar no GitHub (erro {0}). Tenta de novo.": "Could not save to GitHub (error {0}). Please try again.", "Sem ligação ao GitHub: {0}. As alterações ficam neste browser até voltares a gravar.": "No connection to GitHub: {0}. Your changes stay in this browser until the next save.", "Não consegui ligar: {0}.": "Could not connect: {0}.", "Não foi possível gravar em {0}: {1}. Volta a ligar a pasta.": "Could not save to {0}: {1}. Please reconnect the folder.", "Não consegui ler a pasta: {0}": "Could not read the folder: {0}", "Sem acesso à pasta: {0}": "No access to the folder: {0}", "Não foi possível usar essa pasta: {0}": "Could not use that folder: {0}", "gaming-data-copia": "gaming-data-backup", "{0} dias": "{0} days", "{0} horas": "{0} hours", "Já passaram {0} sem jogar.": "It's been {0} without playing.", "Último registo: {0}, {1}.": "Last entry: {0}, {1}.", "jogo removido": "removed game", "Ir para Hoje": "Go to Today", "Língua": "Language", "Definições": "Settings", "A carregar os teus jogos…": "Loading your games…", "Dados no GitHub, em {0}.": "Data on GitHub, in {0}.", "Dados em {0}, na pasta “{1}”.": "Data in {0}, in the “{1}” folder.", "Dados só neste browser.": "Data in this browser only.", "Ajuda": "Help", "Como funciona a Gaming Tool": "How Gaming Tool works", "O ciclo de jogos": "The game cycle", "A ideia: foco num jogo de cada vez, sem largar nenhum.": "The idea: focus on one game at a time, without dropping any.", "Onde ficam os teus dados": "Where your data lives", "Liga ao GitHub": "Connect to GitHub", "Os teus jogos e registos ficam no ficheiro \u003cb>{0}\u003c/b>, num repositório \u003cb>privado\u003c/b> teu. Só quem tem o token consegue ler ou gravar, por isso cada pessoa vê apenas os seus dados.": "Your games and entries are stored in \u003cb>{0}\u003c/b>, in a \u003cb>private\u003c/b> repository of yours. Only someone with the token can read or write it, so each person only sees their own data.", "Repositório de dados": "Data repository", "utilizador": "username", "Token do GitHub": "GitHub token", "Ligar": "Connect", "Usar uma pasta do PC": "Use a folder on this PC", "Como criar o repositório e o token": "How to create the repository and the token", "Em \u003ca href=\"https://github.com/new\" target=\"_blank\" rel=\"noopener\">github.com/new\u003c/a> cria um repositório chamado \u003cb>gaming-data\u003c/b>, \u003cb>Private\u003c/b>, com “Add a README file” ligado.": "At \u003ca href=\"https://github.com/new\" target=\"_blank\" rel=\"noopener\">github.com/new\u003c/a> create a repository named \u003cb>gaming-data\u003c/b>, \u003cb>Private\u003c/b>, with “Add a README file” turned on.", "Em \u003ca href=\"https://github.com/settings/personal-access-tokens/new\" target=\"_blank\" rel=\"noopener\">Fine-grained tokens › Generate new token\u003c/a> dá-lhe um nome e uma validade longa (por exemplo 1 ano).": "In \u003ca href=\"https://github.com/settings/personal-access-tokens/new\" target=\"_blank\" rel=\"noopener\">Fine-grained tokens › Generate new token\u003c/a> give it a name and a long expiration (for example 1 year).", "Em Repository access escolhe \u003cb>Only select repositories\u003c/b> e seleciona só o \u003cb>gaming-data\u003c/b>.": "Under Repository access choose \u003cb>Only select repositories\u003c/b> and select only \u003cb>gaming-data\u003c/b>.", "Em Permissions carrega em \u003cb>Add permissions\u003c/b>, escolhe \u003cb>Contents\u003c/b> e põe em \u003cb>Read and write\u003c/b>. Não é preciso mais nada.": "Under Permissions click \u003cb>Add permissions\u003c/b>, pick \u003cb>Contents\u003c/b> and set it to \u003cb>Read and write\u003c/b>. Nothing else is needed.", "Gera o token, copia-o e cola-o acima. Em cada dispositivo só precisas de o colar uma vez.": "Generate the token, copy it and paste it above. You only need to paste it once on each device.", "Ainda sem jogos": "No games yet", "Monta a tua fila": "Build your queue", "Cada jogo principal fica 4 dias jogados em foco e depois passa a vez ao seguinte, até o terminares. O jogo secundário é para quando te apetece outra coisa e só conta para as estatísticas.": "Each main game gets 4 played days of focus, then hands over to the next one, until you finish it. The side game is for when you feel like something else, and only counts towards your stats.", "Adicionar jogos": "Add games", "Ou começa com um exemplo:": "Or start with an example:", "Principais": "Main", "Secundários": "Side games", "Ativa": "Active", "Importar cópia": "Import backup", "Ligado ao GitHub": "Connected to GitHub", "última gravação {0}": "last saved {0}", "Ver histórico": "View history", "Exportar cópia": "Export backup", "Sair deste browser": "Sign out of this browser", "Pasta do PC": "Folder on this PC", "Mudar de pasta": "Change folder", "Só neste browser": "This browser only", "Os dados não saem deste browser. Faz cópias de segurança.": "Your data never leaves this browser. Make backups.", "Ainda não ligado": "Not connected yet", "Liga ao GitHub para guardares os teus jogos.": "Connect to GitHub to save your games.", "Ligar agora": "Connect now", "Ajusta a Gaming Tool ao teu jeito": "Make Gaming Tool yours", "Também podes mudar no topo de qualquer ecrã": "You can also switch it at the top of any screen", "Os nomes dos jogos e as tuas notas ficam como os escreveste; muda o texto da ferramenta e o formato das datas.": "Game names and your notes stay as you wrote them; only the tool's text and date format change.", "Dados": "Data", "Faz uma cópia de segurança de vez em quando ou passa os dados para outra conta.": "Make a backup now and then, or move your data to another account.", "Preferências": "Preferences", "Dias por bloco": "Days per block", "Valor inicial para jogos novos": "Starting value for new games", "Menos": "Less", "Mais": "More", "Aviso de 24 horas": "24-hour reminder", "Avisa no topo se passar um dia sem jogar": "Shows a banner if a day goes by without playing", "Jogo principal": "Main game", "Fila vazia": "Empty queue", "Adiciona um jogo principal na fila para começar um bloco.": "Add a main game to the queue to start a block.", "Ir para a fila": "Go to queue", "Terminei o jogo": "I finished the game", "Passar já para {0}": "Skip to {0} now", "Jogo principal · conta para a progressão": "Main game · counts towards progress", "Dia {0} / {1}": "Day {0} / {1}", "concluído": "done", "Progresso": "Progress", "Onde ficaste": "Where you left off", "Jogado hoje": "Played today", "Anular": "Undo", "Amanhã passa para \u003cb>{0}\u003c/b>.": "Tomorrow it moves on to \u003cb>{0}\u003c/b>.", "Minutos": "Minutes", "Capítulo 3 · 40%": "Chapter 3 · 40%", "Nota de retoma (onde ficaste, o que fazer a seguir)": "Resume note (where you stopped, what to do next)", "Ex.: parei antes do boss, ir ao ferreiro": "E.g. stopped before the boss, visit the blacksmith", "Joguei hoje": "Played today", "Jogo removido": "Removed game", "Ainda não tens jogos secundários. Adiciona um na fila com o tipo “Secundário”.": "You have no side games yet. Add one in the queue with the type “Side game”.", "Jogo": "Game", "Nota (opcional)": "Note (optional)", "Ex.: base nova no deserto": "E.g. new base in the desert", "Hoje": "Today", "Jogo secundário": "Side game", "Só conta para as estatísticas, não para os blocos.": "Only counts towards stats, not blocks.", "Próximos blocos": "Upcoming blocks", "Os dias só avançam quando jogas o principal. Cada jogo volta ao ciclo até o terminares.": "Days only move forward when you play the main game. Each game comes back around until you finish it.", "A seguir · {0} dias": "Up next · {0} days", "Depois · {0} dias": "After that · {0} days", "Agora · dia {0} de {1}": "Now · day {0} of {1}", "Nome": "Name", "Tipo": "Type", "Principal (ciclo)": "Main (cycle)", "Secundário": "Side game", "Estado": "Status", "Nota de retoma": "Resume note", "Guardar": "Save", "Jogar este agora": "Play this now", "Confirmar: apagar jogo e registos": "Confirm: delete game and entries", "Apagar": "Delete", "{0} dias por bloco": "{0} days per block", "Subir": "Move up", "Descer": "Move down", "Fechar": "Close", "Editar": "Edit", "Depois de {0}, volta a {1}. Cada jogo fica no ciclo até o terminares.": "After {0}, it goes back to {1}. Each game stays in the cycle until you finish it.", "Fila de jogos": "Game queue", "Novo jogo": "New game", "Nome do jogo": "Game name", "Dias": "Days", "Adicionar": "Add", "Ciclo principal": "Main cycle", "Ordena com as setas. O primeiro é o que estás a jogar.": "Reorder with the arrows. The first one is the game you're playing.", "Sem jogos principais ativos. Adiciona um acima com o tipo “Principal”.": "No active main games. Add one above with the type “Main”.", "Só contam para as estatísticas.": "Only count towards stats.", "Em pausa": "Paused", "Fora do ciclo até voltares a pôr como ativo.": "Out of the cycle until you set it back to active.", "Terminados": "Finished", "Abandonados": "Dropped", "hoje": "today", "dia {0}": "day {0}", "dias {0}–{1}": "days {0}–{1}", "Principal · dia {0} de {1}": "Main · day {0} of {1}", "Previsto: \u003cb>{0}\u003c/b>, dia {1} de {2}, se jogares todos os dias até lá.": "Planned: \u003cb>{0}\u003c/b>, day {1} of {2}, if you play every day until then.", "Nada registado neste dia.": "Nothing logged on this day.", "Mês anterior": "Previous month", "Mês seguinte": "Next month", "Previsto se jogares todos os dias": "Planned if you play every day", "Dia selecionado": "Selected day", "Este mês": "This month", "dias com jogo": "days played", "blocos concluídos": "blocks completed", "o mais jogado · {0} dia": "most played · {0} day", "o mais jogado · {0} dias": "most played · {0} days", "Estatísticas": "Stats", "Ainda sem registos. Marca o primeiro “Joguei hoje” e os números aparecem aqui.": "No entries yet. Log your first “Played today” and the numbers will show up here.", "de 30": "of 30", "este ano": "this year", "no total": "in total", "Ontem": "Yesterday", "dias seguidos": "day streak", "recorde: {0}": "best: {0}", "horas registadas": "hours logged", "média {0} por dia": "average {0} per day", "sem minutos registados": "no minutes logged", "jogo terminado": "game finished", "jogos terminados": "games finished", ", a {0}": ", on {0}", "ainda nenhum": "none yet", "Dias por jogo": "Days per game", "Cor cheia: principal · clara: secundário": "Solid: main · light: side game", "{0} dia": "{0} day", "Sem registos neste período.": "No entries in this period.", "Atividade · últimas 12 semanas": "Activity · last 12 weeks", "Mais tempo": "More time", "dias com jogo em 12 semanas": "days played in 12 weeks", "em média, nos dias em que jogas": "on average, on days you play", "o dia da semana em que mais jogas": "the weekday you play most", "Últimas sessões": "Recent sessions", "principal": "main", "secundário": "side game", "Registado: {0} · dia {1} de {2}": "Logged: {0} · day {1} of {2}", "Registado: {0} (secundário)": "Logged: {0} (side game)", "Cópia importada": "Backup imported", "Esse ficheiro não é uma cópia válida.": "That file isn't a valid backup.", "Aqui os dados ficam só neste browser. Para gravar na pasta, abre o index.html da pasta Gaming Tool no Chrome ou no Edge.": "Here your data stays in this browser only. To save to a folder, open index.html from the Gaming Tool folder in Chrome or Edge.", "Escolhes a ordem": "You pick the order", "Pões os jogos principais na Fila pela ordem em que os queres jogar.": "Put your main games in the Queue in the order you want to play them.", "Jogas um bloco": "You play a block", "O primeiro da fila é o teu jogo durante 4 dias jogados (podes mudar o número por jogo).": "The first game in the queue is yours for 4 played days (you can change this per game).", "Passa ao seguinte": "It moves on", "Ao fim do bloco, o jogo vai para o fim da fila e entra o próximo.": "At the end of the block, the game goes to the back of the queue and the next one starts.", "Volta ao início": "Back to the start", "Cada jogo regressa ao ciclo até o marcares como terminado.": "Each game comes back around until you mark it as finished.", "Mostra o jogo principal do bloco, o dia em que estás e a nota de onde ficaste. Carrega em \u003cb>Joguei hoje\u003c/b> no fim de cada sessão: podes registar os minutos, o progresso (ex.: “Missão 5 · 38%”) e uma nota de retoma para te lembrares do que fazer a seguir. Se te enganares, usa \u003cb>Anular\u003c/b>.": "Shows the block's main game, which day you're on and your note on where you left off. Tap \u003cb>Played today\u003c/b> at the end of each session: you can log the minutes, your progress (e.g. “Mission 5 · 38%”) and a resume note so you remember what to do next. If you make a mistake, use \u003cb>Undo\u003c/b>.", "Dias jogados, não dias de calendário": "Played days, not calendar days", "O bloco só avança nos dias em que registas o jogo principal. Se num dia não jogares, o bloco não perde esse dia: continua quando voltares.": "A block only moves forward on days you log the main game. If you skip a day, the block doesn't lose it: it picks up when you come back.", "Para quando te apetece outra coisa, como Dune Awakening ou Fortnite. Regista-se no cartão da direita, um por dia, e conta só para as estatísticas, nunca para os blocos.": "For when you feel like something else, like Dune Awakening or Fortnite. Log it in the card on the right, one per day; it only counts towards stats, never towards blocks.", "Terminei o jogo e Passar já": "Finished and Skip now", "\u003cb>Terminei o jogo\u003c/b> tira-o do ciclo e passa ao seguinte. \u003cb>Passar já para…\u003c/b> salta o resto do bloco sem terminar o jogo: ele volta mais tarde.": "\u003cb>I finished the game\u003c/b> takes it out of the cycle and moves to the next one. \u003cb>Skip to… now\u003c/b> skips the rest of the block without finishing the game: it comes back later.", "Fila": "Queue", "Adiciona jogos (principal ou secundário), muda a ordem com as setas e usa \u003cb>Editar\u003c/b> para mudar o nome, os dias por bloco, o estado (ativo, em pausa, terminado, abandonado) ou para jogar um jogo já.": "Add games (main or side), change the order with the arrows and use \u003cb>Edit\u003c/b> to change the name, days per block, status (active, paused, finished, dropped) or to play a game right away.", "Calendário": "Calendar", "Cada bloco aparece como uma barra na cor do jogo: cheia nos dias jogados, tracejada nos dias previstos se jogares todos os dias. O ponto prateado é o secundário. Clica num dia para ver o detalhe.": "Each block shows as a bar in the game's colour: solid on played days, dashed on planned days if you play every day. The silver dot is the side game. Click a day to see the details.", "Dias com jogo, dias seguidos e recorde, horas e jogos terminados, por período. O mapa de atividade mostra as últimas 12 semanas: quanto mais vermelho, mais tempo jogaste.": "Days played, streak and best, hours and finished games, by period. The activity map shows the last 12 weeks: the redder, the longer you played.", "Se passarem mais de 24 horas sem registares nenhum jogo, aparece um aviso no topo da página. Podes desligá-lo nas Definições.": "If more than 24 hours go by without logging a game, a banner appears at the top of the page. You can turn it off in Settings.", "Língua e Definições": "Language and Settings", "Muda entre PT e EN no topo de qualquer ecrã. A roda dentada abre as Definições: língua, dados e preferências como os dias por bloco para jogos novos.": "Switch between PT and EN at the top of any screen. The gear opens Settings: language, data and preferences such as days per block for new games.", "Os teus dados": "Your data", "Ficam no ficheiro gaming-data.json, num repositório privado teu no GitHub (ou numa pasta do PC). Só quem tem o teu token lhes chega, por isso cada pessoa vê apenas os seus jogos. Nas Definições tens \u003cb>Exportar cópia\u003c/b>, \u003cb>Importar cópia\u003c/b> e \u003cb>Sair\u003c/b>, que apaga o token deste browser.": "It lives in gaming-data.json, in a private repository of yours on GitHub (or in a folder on your PC). Only someone with your token can reach it, so each person only sees their own games. In Settings you have \u003cb>Export backup\u003c/b>, \u003cb>Import backup\u003c/b> and \u003cb>Sign out\u003c/b>, which removes the token from this browser.", "30 dias": "30 days", "Este ano": "This year", "Sempre": "All time", "Ativo": "Active", "Terminado": "Finished", "Abandonado": "Dropped", "Português de Portugal": "Portuguese (Portugal)", "Inglês": "English"};
+const LK='gaming-tool-lang';
+let LANG=(()=>{try{const v=localStorage.getItem(LK);if(v==='pt'||v==='en')return v}catch(e){}return /^pt/i.test(navigator.language||'')?'pt':'en'})();
+let LOC=LANG==='en'?'en-GB':'pt-PT';
+const tr=(k,...a)=>((LANG==='en'&&EN[k])||k).replace(/\{(\d)\}/g,(m,i)=>a[i]);
+const cap=x=>x?x[0].toUpperCase()+x.slice(1):x;
+function setLang(l){LANG=l;LOC=l==='en'?'en-GB':'pt-PT';try{localStorage.setItem(LK,l)}catch(e){}document.documentElement.lang=l==='en'?'en':'pt-PT'}
+/* dias da semana a começar à segunda: 2024-01-01 foi segunda */
+const wdName=(i,f)=>new Date(2024,0,1+i).toLocaleDateString(LOC,{weekday:f}).replace(/\.$/,'').replace(/-feira$/,'');
+const fmtD=s=>pd(s).toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'});
 const fmtMin=m=>m>=60?Math.floor(m/60)+' h '+(m%60?pad(m%60)+' min':''):m+' min';
 
 function msg(t){const m=document.getElementById('msg');m.textContent=t||'';m.style.display=t?'block':'none'}
@@ -234,12 +259,12 @@ async function ghRead(){
   const res=await ghFetch('GET');
   if(res.status===404){
     const rr=await fetch(`https://api.github.com/repos/${gh.repo}`,{headers:{Authorization:'Bearer '+gh.token,Accept:'application/vnd.github+json'}});
-    if(!rr.ok)throw new Error(rr.status===404?'repositório não encontrado ou o token não tem acesso a ele':'erro '+rr.status);
+    if(!rr.ok)throw new Error(rr.status===404?tr('repositório não encontrado ou o token não tem acesso a ele'):tr('erro {0}',rr.status));
     return null;
   }
-  if(res.status===401)throw new Error('o token não é válido ou expirou');
-  if(res.status===403)throw new Error('o token não tem permissão para este repositório');
-  if(!res.ok)throw new Error('erro '+res.status);
+  if(res.status===401)throw new Error(tr('o token não é válido ou expirou'));
+  if(res.status===403)throw new Error(tr('o token não tem permissão para este repositório'));
+  if(!res.ok)throw new Error(tr('erro {0}',res.status));
   const j=await res.json();return {sha:j.sha,data:JSON.parse(b64d(j.content||'')||'{}')};
 }
 async function ghWrite(){
@@ -250,10 +275,10 @@ async function ghWrite(){
     const res=await ghFetch('PUT',{message:'Gaming Tool · '+T(),content:b64e(dump()),...(ghSha?{sha:ghSha}:{})});
     if(res.status===409||res.status===422){
       const cur=await ghRead();if(cur){ghSha=cur.sha;useData(cur.data);saveLocal()}
-      msg('Os dados mudaram noutro dispositivo. Atualizei a página; repete a última ação.');render(true);
-    }else if(!res.ok){msg('Não foi possível gravar no GitHub (erro '+res.status+'). Tenta de novo.')}
-    else{ghSha=(await res.json()).content.sha;msg('')}
-  }catch(e){msg('Sem ligação ao GitHub: '+(e&&e.message||e)+'. As alterações ficam neste browser até voltares a gravar.')}
+      msg(tr('Os dados mudaram noutro dispositivo. Atualizei a página; repete a última ação.'));render(true);
+    }else if(!res.ok){msg(tr('Não foi possível gravar no GitHub (erro {0}). Tenta de novo.',res.status))}
+    else{ghSha=(await res.json()).content.sha;ST.cfg._saved=Date.now();msg('')}
+  }catch(e){msg(tr('Sem ligação ao GitHub: {0}. As alterações ficam neste browser até voltares a gravar.',e&&e.message||e))}
   ghBusy=false;
 }
 async function ghOpen(cfg,fresh){
@@ -263,7 +288,7 @@ async function ghOpen(cfg,fresh){
     if(cur){ghSha=cur.sha;useData(cur.data)}else{ghSha=null;loadLocal()}
     try{localStorage.setItem(GHK,JSON.stringify(cfg))}catch(e){}
     mode='gh';ghErr='';msg('');saveLocal();if(!cur)await ghWrite();render(true);
-  }catch(e){gh=null;ghErr='Não consegui ligar: '+(e&&e.message||e)+'.';mode='connect';render(true)}
+  }catch(e){gh=null;ghErr=tr('Não consegui ligar: {0}.',e&&e.message||e);mode='connect';render(true)}
 }
 function ghLogout(){msg('');try{localStorage.removeItem(GHK);localStorage.removeItem(KEY)}catch(e){}gh=null;ghSha=null;useData({});mode='connect';render(true)}
 function saveGame(g){ST.games[g.id]=g;persist()}
@@ -276,7 +301,7 @@ function useData(o){ST.games=o.games||{};ST.sessions=o.sessions||{};ST.cfg=o.cfg
 async function writeNow(){
   wTimer=null;if(!dir)return;
   try{const fh=await dir.getFileHandle(FILE,{create:true}),wr=await fh.createWritable();await wr.write(dump());await wr.close();lastMod=(await fh.getFile()).lastModified;msg('')}
-  catch(e){msg('Não foi possível gravar em '+FILE+': '+(e&&e.message||e)+'. Volta a ligar a pasta.');mode='connect';render(true)}
+  catch(e){msg(tr('Não foi possível gravar em {0}: {1}. Volta a ligar a pasta.',FILE,e&&e.message||e));mode='connect';render(true)}
 }
 async function openDir(h){
   try{
@@ -284,7 +309,7 @@ async function openDir(h){
     dir=h;lastMod=f.lastModified;
     if(txt)useData(JSON.parse(txt));else{loadLocal();mode='file';await writeNow()}
     mode='file';msg('');render(true);
-  }catch(e){msg('Não consegui ler a pasta: '+(e&&e.message||e));mode='connect';render(true)}
+  }catch(e){msg(tr('Não consegui ler a pasta: {0}',e&&e.message||e));mode='connect';render(true)}
 }
 /* idb guarda a pasta escolhida, para não teres de a escolher sempre */
 function idb(){return new Promise((res,rej)=>{const q=indexedDB.open('gaming-tool',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
@@ -294,15 +319,15 @@ async function connect(){
   try{
     if(dirH&&(await dirH.requestPermission({mode:'readwrite'}))==='granted')return openDir(dirH);
     await pick();
-  }catch(e){msg('Sem acesso à pasta: '+(e&&e.message||e))}
+  }catch(e){msg(tr('Sem acesso à pasta: {0}',e&&e.message||e))}
 }
 async function pick(){
   try{const h=await window.showDirectoryPicker({id:'gaming-tool',mode:'readwrite'});dirH=h;await kvSet('dir',h);await openDir(h)}
-  catch(e){if(e&&e.name!=='AbortError')msg('Não foi possível usar essa pasta: '+(e.message||e))}
+  catch(e){if(e&&e.name!=='AbortError')msg(tr('Não foi possível usar essa pasta: {0}',e.message||e))}
 }
 function exportCopy(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dump()],{type:'application/json'}));
-  a.download='gaming-data-copia-'+T()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  a.download=tr('gaming-data-copia')+'-'+T()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
 }
 
 /* ---------- regras ---------- */
@@ -312,11 +337,12 @@ const pool=()=>games().filter(g=>g.role==='secundario'&&g.status==='ativo').sort
 const PRESET={principal:['Call of Duty - Modern Warfare 4','Atomic Heart','Bioshock'],secundario:['Dune Awakening','Fortnite','League of Legends']};
 const findName=n=>games().find(g=>g.name.trim().toLowerCase()===n.toLowerCase());
 function idleBar(){
+  if(ST.cfg.alert===false)return '';
   const ss=sesList().filter(x=>x.at);if(!ss.length)return '';
   const last=ss.reduce((a,b)=>b.at>a.at?b:a),h=Math.floor((Date.now()-last.at)/3.6e6);
   if(h<24)return '';
-  const g=ST.games[last.gameId],when=h>=48?Math.floor(h/24)+' dias':h+' horas';
-  return `<section class="band idle"><div class="wrap"><b>Já passaram ${when} sem jogar.</b> <span>Último registo: ${esc(g?g.name:'jogo removido')}, ${fmtD(last.date)}.</span>${view()!=='hoje'?' <a href="#hoje">Ir para Hoje</a>':''}</div></section>`;
+  const g=ST.games[last.gameId],when=h>=48?tr('{0} dias',Math.floor(h/24)):tr('{0} horas',h);
+  return `<section class="band idle"><div class="wrap"><b>${tr('Já passaram {0} sem jogar.',when)}</b> <span>${tr('Último registo: {0}, {1}.',esc(g?g.name:tr('jogo removido')),fmtD(last.date))}</span>${view()!=='hoje'?' <a href="#hoje">'+tr('Ir para Hoje')+'</a>':''}</div></section>`;
 }
 const presetMissing=()=>[...PRESET.principal,...PRESET.secundario].some(n=>!findName(n));
 const presetBar=()=>presetMissing()?`<section class="band" style="background:var(--soft);padding-block:16px"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><span><b>A tua lista:</b> ${PRESET.principal.map(esc).join(', ')} como principais; ${PRESET.secundario.map(esc).join(', ')} como secundários.</span><button class="pri" data-a="preset">Adicionar por esta ordem</button></div></section>`:'';
@@ -340,7 +366,7 @@ function rotate(force){
     }else if(done>=cur.len){saveCfg({blockStart:t})}
   }
 }
-function canRule(){return mode==='local'||mode==='file'}
+function canRule(){return mode==='local'||mode==='file'||mode==='gh'}
 
 /* previsão: data -> jogo principal, assumindo que jogas todos os dias */
 function forecast(days){
@@ -361,7 +387,8 @@ function nextBlocks(){
 }
 
 /* ---------- vistas ---------- */
-const view=()=>{const h=location.hash.slice(1);return['hoje','fila','calendario','estatisticas','ajuda'].includes(h)?h:'hoje'};
+const VIEWS=['hoje','fila','calendario','estatisticas','ajuda','definicoes'];
+const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'hoje'};
 
 function render(force){
   const a=document.activeElement;
@@ -369,14 +396,18 @@ function render(force){
   pending=false;
   if(canRule())rotate(false);
   const v=view();
-  for(const l of document.querySelectorAll('#nav a'))l.setAttribute('aria-current',l.hash==='#'+v?'page':'false');
+  document.getElementById('nav').innerHTML=[['hoje','Hoje'],['fila','Fila'],['calendario','Calendário'],['estatisticas','Estatísticas'],['ajuda','Ajuda']].map(([k,l])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${tr(l)}</a>`).join('');
+  document.getElementById('lang').setAttribute('aria-label',tr('Língua'));
+  document.getElementById('lang').innerHTML=['pt','en'].map(l=>`<button type="button" data-a="lang" data-id="${l}" aria-pressed="${LANG===l}">${l.toUpperCase()}</button>`).join('');
+  const gr=document.getElementById('gear');gr.setAttribute('aria-label',tr('Definições'));gr.title=tr('Definições');if(v==='definicoes')gr.setAttribute('aria-current','page');else gr.removeAttribute('aria-current');
   const el=document.getElementById('view');
-  if(mode==='loading'){el.innerHTML='<section class="band"><div class="wrap"><p class="mut">A carregar os teus jogos…</p></div></section>';return}
+  if(mode==='loading'){el.innerHTML=`<section class="band"><div class="wrap"><p class="mut">${tr('A carregar os teus jogos…')}</p></div></section>`;return}
   const wh=document.getElementById('where');
-  wh.innerHTML=mode==='gh'?`<span class="lbl">Dados no GitHub, em ${esc(gh.repo)}.</span><button class="ghost small" data-a="export">Exportar cópia</button> <label class="imp"><span class="ghost small btnl">Importar cópia</span><input type="file" id="imp" accept=".json,application/json" hidden></label> <button class="ghost small" data-a="logout">Sair</button>`:mode==='file'?`<span class="lbl">Dados em ${FILE}, na pasta “${esc(dir.name)}”.</span><button class="ghost small" data-a="export">Exportar cópia</button> <button class="ghost small" data-a="repick">Mudar de pasta</button>`:mode==='local'?`<button class="ghost small" data-a="export">Exportar cópia</button> <label class="imp"><span class="ghost small btnl">Importar cópia</span><input type="file" id="imp" accept=".json,application/json" hidden></label>`:'';
+  wh.innerHTML=mode==='gh'?`<span class="lbl">${tr('Dados no GitHub, em {0}.',esc(gh.repo))}</span><a href="#definicoes">${tr('Definições')}</a>`:mode==='file'?`<span class="lbl">${tr('Dados em {0}, na pasta “{1}”.',FILE,esc(dir.name))}</span><a href="#definicoes">${tr('Definições')}</a>`:mode==='local'?`<span class="lbl">${tr('Dados só neste browser.')}</span><a href="#definicoes">${tr('Definições')}</a>`:'';
   if(v==='ajuda'){el.innerHTML=vAjuda();return}
+  if(v==='definicoes'){el.innerHTML=vDef();return}
   if(mode==='connect'){el.innerHTML=connectView();return}
-  el.innerHTML=idleBar()+(games().length&&v!=='calendario'&&v!=='estatisticas'?presetBar():'')+(v==='fila'?vFila():v==='calendario'?vCal():v==='estatisticas'?vStats():vHoje());
+  el.innerHTML=idleBar()+(v==='fila'?vFila():v==='calendario'?vCal():v==='estatisticas'?vStats():vHoje());
 }
 
 function vAjuda(){
@@ -389,46 +420,71 @@ function vAjuda(){
    ['Fila','Adiciona jogos (principal ou secundário), muda a ordem com as setas e usa <b>Editar</b> para mudar o nome, os dias por bloco, o estado (ativo, em pausa, terminado, abandonado) ou para jogar um jogo já.'],
    ['Calendário','Cada bloco aparece como uma barra na cor do jogo: cheia nos dias jogados, tracejada nos dias previstos se jogares todos os dias. O ponto prateado é o secundário. Clica num dia para ver o detalhe.'],
    ['Estatísticas','Dias com jogo, dias seguidos e recorde, horas e jogos terminados, por período. O mapa de atividade mostra as últimas 12 semanas: quanto mais vermelho, mais tempo jogaste.'],
-   ['Aviso de 24 horas','Se passarem mais de 24 horas sem registares nenhum jogo, aparece um aviso no topo da página.'],
-   ['Os teus dados','Ficam no ficheiro gaming-data.json, num repositório privado teu no GitHub (ou numa pasta do PC). Só quem tem o teu token lhes chega, por isso cada pessoa vê apenas os seus jogos. No fundo da página tens <b>Exportar cópia</b>, <b>Importar cópia</b> e <b>Sair</b>, que apaga o token deste browser.']
+   ['Aviso de 24 horas','Se passarem mais de 24 horas sem registares nenhum jogo, aparece um aviso no topo da página. Podes desligá-lo nas Definições.'],
+   ['Língua e Definições','Muda entre PT e EN no topo de qualquer ecrã. A roda dentada abre as Definições: língua, dados e preferências como os dias por bloco para jogos novos.'],
+   ['Os teus dados','Ficam no ficheiro gaming-data.json, num repositório privado teu no GitHub (ou numa pasta do PC). Só quem tem o teu token lhes chega, por isso cada pessoa vê apenas os seus jogos. Nas Definições tens <b>Exportar cópia</b>, <b>Importar cópia</b> e <b>Sair</b>, que apaga o token deste browser.']
   ];
   return `<section class="band"><div class="wrap">
-  <div class="shead"><h1>Ajuda</h1><span class="mut">Como funciona a Gaming Tool</span></div>
-  <div class="cyc"><div class="sec-h" style="margin:0 0 6px"><h2>O ciclo de jogos</h2><span class="mut">A ideia: foco num jogo de cada vez, sem largar nenhum.</span></div>
-  <div class="hsteps">${steps.map(([n,t,d])=>`<div><span class="num">${n}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div></div>
-  <div class="hcards">${cards.map(([t,d])=>`<div class="card"><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
+  <div class="shead"><h1>${tr('Ajuda')}</h1><span class="mut">${tr('Como funciona a Gaming Tool')}</span></div>
+  <div class="cyc"><div class="sec-h" style="margin:0 0 6px"><h2>${tr('O ciclo de jogos')}</h2><span class="mut">${tr('A ideia: foco num jogo de cada vez, sem largar nenhum.')}</span></div>
+  <div class="hsteps">${steps.map(([n,t,d])=>`<div><span class="num">${n}</span><b>${tr(t)}</b><p>${tr(d)}</p></div>`).join('')}</div></div>
+  <div class="hcards">${cards.map(([t,d])=>`<div class="card"><h3>${tr(t)}</h3><p>${tr(d)}</p></div>`).join('')}</div>
   </div></section>`;
 }
 function connectView(){
   const user=/\.github\.io$/.test(location.hostname)?location.hostname.split('.')[0]:'';
   const canFS=!!window.showDirectoryPicker&&window.top===window;
   return `<section class="band hero"><div class="wrap"><div style="max-width:720px">
-  <p class="kick">Onde ficam os teus dados</p>
-  <h1>Liga ao GitHub</h1>
-  <p>Os teus jogos e registos ficam no ficheiro <b>${FILE}</b>, num repositório <b>privado</b> teu. Só quem tem o token consegue ler ou gravar, por isso cada pessoa vê apenas os seus dados.</p>
+  <p class="kick">${tr('Onde ficam os teus dados')}</p>
+  <h1>${tr('Liga ao GitHub')}</h1>
+  <p>${tr('Os teus jogos e registos ficam no ficheiro <b>{0}</b>, num repositório <b>privado</b> teu. Só quem tem o token consegue ler ou gravar, por isso cada pessoa vê apenas os seus dados.',FILE)}</p>
   ${ghErr?`<p style="background:var(--acc);color:#fff;padding:10px 14px;border-radius:4px;font-weight:600">${esc(ghErr)}</p>`:''}
   <form id="f-gh" class="ghf">
-    <div><label for="g-repo">Repositório de dados</label><input id="g-repo" required placeholder="utilizador/gaming-data" value="${esc(user?user+'/gaming-data':'')}" autocomplete="off"></div>
-    <div><label for="g-tok">Token do GitHub</label><input id="g-tok" type="password" required placeholder="github_pat_…" autocomplete="off"></div>
-    <div class="acts" style="margin-top:4px"><button class="pri" type="submit">Ligar</button>${canFS?`<button type="button" class="ghost" data-a="${dirH?'connect':'repick'}">Usar uma pasta do PC</button>`:''}</div>
+    <div><label for="g-repo">${tr('Repositório de dados')}</label><input id="g-repo" required placeholder="${tr('utilizador')}/gaming-data" value="${esc(user?user+'/gaming-data':'')}" autocomplete="off"></div>
+    <div><label for="g-tok">${tr('Token do GitHub')}</label><input id="g-tok" type="password" required placeholder="github_pat_…" autocomplete="off"></div>
+    <div class="acts" style="margin-top:4px"><button class="pri" type="submit">${tr('Ligar')}</button>${canFS?`<button type="button" class="ghost" data-a="${dirH?'connect':'repick'}">${tr('Usar uma pasta do PC')}</button>`:''}</div>
   </form>
-  <details class="ghhelp"><summary>Como criar o repositório e o token</summary><ol>
-   <li>Em <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a> cria um repositório chamado <b>gaming-data</b>, <b>Private</b>, com “Add a README file” ligado.</li>
-   <li>Em <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained tokens › Generate new token</a> dá-lhe um nome e uma validade.</li>
-   <li>Em Repository access escolhe <b>Only select repositories</b> e seleciona só o <b>gaming-data</b>.</li>
-   <li>Em Permissions › Repository permissions põe <b>Contents</b> em <b>Read and write</b>. Não é preciso mais nada.</li>
-   <li>Gera o token, copia-o e cola-o acima. Em cada dispositivo só precisas de o colar uma vez.</li>
+  <details class="ghhelp"><summary>${tr('Como criar o repositório e o token')}</summary><ol>
+   <li>${tr('Em <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a> cria um repositório chamado <b>gaming-data</b>, <b>Private</b>, com “Add a README file” ligado.')}</li>
+   <li>${tr('Em <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained tokens › Generate new token</a> dá-lhe um nome e uma validade longa (por exemplo 1 ano).')}</li>
+   <li>${tr('Em Repository access escolhe <b>Only select repositories</b> e seleciona só o <b>gaming-data</b>.')}</li>
+   <li>${tr('Em Permissions carrega em <b>Add permissions</b>, escolhe <b>Contents</b> e põe em <b>Read and write</b>. Não é preciso mais nada.')}</li>
+   <li>${tr('Gera o token, copia-o e cola-o acima. Em cada dispositivo só precisas de o colar uma vez.')}</li>
   </ol></details>
   </div></div></section>`;
 }
 function emptyState(){
   return `<section class="band hero"><div class="wrap"><div style="max-width:720px">
-  <p class="kick">Ainda sem jogos</p>
-  <h1>Monta a tua fila</h1>
-  <p>Cada jogo principal fica 4 dias jogados em foco e depois passa a vez ao seguinte, até o terminares. O jogo secundário é para quando te apetece outra coisa e só conta para as estatísticas.</p>
-  <div class="acts"><a href="#fila"><button class="pri" type="button" tabindex="-1">Adicionar jogos</button></a></div>
-  <p class="kick" style="margin-top:22px">Ou começa com os teus exemplos:</p>
-  <div class="chips"><button class="ghost" data-a="preset">Principais: Call of Duty - Modern Warfare 4, Atomic Heart, Bioshock · Secundários: Dune Awakening, Fortnite, League of Legends</button></div>
+  <p class="kick">${tr('Ainda sem jogos')}</p>
+  <h1>${tr('Monta a tua fila')}</h1>
+  <p>${tr('Cada jogo principal fica 4 dias jogados em foco e depois passa a vez ao seguinte, até o terminares. O jogo secundário é para quando te apetece outra coisa e só conta para as estatísticas.')}</p>
+  <div class="acts"><a href="#fila"><button class="pri" type="button" tabindex="-1">${tr('Adicionar jogos')}</button></a></div>
+  <p class="kick" style="margin-top:22px">${tr('Ou começa com um exemplo:')}</p>
+  <div class="chips"><button class="ghost" data-a="preset">${tr('Principais')}: ${PRESET.principal.join(', ')} · ${tr('Secundários')}: ${PRESET.secundario.join(', ')}</button></div>
+  </div></div></section>`;
+}
+function vDef(){
+  const lc=(l,code,name,sub)=>`<button type="button" class="lcard" data-a="lang" data-id="${l}" aria-pressed="${LANG===l}"><span class="code">${code}</span><span><b>${name}</b><small>${tr(sub)}</small></span>${LANG===l?`<em>${tr('Ativa')}</em>`:''}</button>`;
+  const saved=ST.cfg._saved?new Date(ST.cfg._saved).toLocaleString(LOC,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+  const gico='<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true" fill="#111214"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>';
+  const imp=`<label class="imp"><span class="btnl">${tr('Importar cópia')}</span><input type="file" id="imp" accept=".json,application/json" hidden></label>`;
+  let status,btns;
+  if(mode==='gh'){status=`<div class="dstat">${gico}<div><b>${tr('Ligado ao GitHub')}</b><span>${esc(gh.repo)}${saved?' · '+tr('última gravação {0}',saved):''}</span></div><a href="https://github.com/${esc(gh.repo)}/commits/HEAD/${FILE}" target="_blank" rel="noopener">${tr('Ver histórico')}</a></div>`;btns=`<button type="button" data-a="export">${tr('Exportar cópia')}</button>${imp}<span style="flex:1"></span><button type="button" class="danger" data-a="logout">${tr('Sair deste browser')}</button>`}
+  else if(mode==='file'){status=`<div class="dstat"><div><b>${tr('Pasta do PC')}</b><span>${tr('Dados em {0}, na pasta “{1}”.',FILE,esc(dir.name))}</span></div></div>`;btns=`<button type="button" data-a="export">${tr('Exportar cópia')}</button>${imp}<span style="flex:1"></span><button type="button" data-a="repick">${tr('Mudar de pasta')}</button>`}
+  else if(mode==='local'){status=`<div class="dstat"><div><b>${tr('Só neste browser')}</b><span>${tr('Os dados não saem deste browser. Faz cópias de segurança.')}</span></div></div>`;btns=`<button type="button" data-a="export">${tr('Exportar cópia')}</button>${imp}`}
+  else{status=`<div class="dstat"><div><b>${tr('Ainda não ligado')}</b><span>${tr('Liga ao GitHub para guardares os teus jogos.')}</span></div><a href="#hoje">${tr('Ligar agora')}</a></div>`;btns=''}
+  const on=ST.cfg.alert!==false,dl=ST.cfg.defLen||4,ready=mode!=='connect';
+  return `<section class="band"><div class="wrap">
+  <div class="shead"><h1>${tr('Definições')}</h1><span class="mut">${tr('Ajusta a Gaming Tool ao teu jeito')}</span></div>
+  <div class="cyc"><div class="sec-h" style="margin:0 0 6px"><h2>${tr('Língua')}</h2><span class="mut">${tr('Também podes mudar no topo de qualquer ecrã')}</span></div>
+  <div class="lcards">${lc('pt','PT','Português','Português de Portugal')}${lc('en','EN','English','Inglês')}</div>
+  <p class="mut" style="margin:4px 0 0;font-size:15px">${tr('Os nomes dos jogos e as tuas notas ficam como os escreveste; muda o texto da ferramenta e o formato das datas.')}</p></div>
+  <div class="sgrid">
+   <section class="card dpanel"><h2>${tr('Dados')}</h2>${status}${btns?`<p class="mut" style="margin:0">${tr('Faz uma cópia de segurança de vez em quando ou passa os dados para outra conta.')}</p><div class="dbtns">${btns}</div>`:''}</section>
+   <section class="card ppanel"><h2>${tr('Preferências')}</h2>
+    <div class="prow"><div><b>${tr('Dias por bloco')}</b><span>${tr('Valor inicial para jogos novos')}</span></div><div class="stepper"><button type="button" data-a="deflen" data-id="-1" aria-label="${tr('Menos')}"${ready?'':' disabled'}>−</button><output>${dl}</output><button type="button" data-a="deflen" data-id="1" aria-label="${tr('Mais')}"${ready?'':' disabled'}>+</button></div></div>
+    <div class="prow"><div><b>${tr('Aviso de 24 horas')}</b><span>${tr('Avisa no topo se passar um dia sem jogar')}</span></div><button type="button" class="sw" role="switch" aria-checked="${on}" aria-label="${tr('Aviso de 24 horas')}" data-a="alert"${ready?'':' disabled'}><i></i></button></div>
+   </section>
   </div></div></section>`;
 }
 
@@ -437,69 +493,69 @@ function vHoje(){
   const t=T(),cur=curGame(),p=pool();
   let main;
   if(!cur){
-    main=`<p class="kick">Jogo principal</p><h2 class="gname">Fila vazia</h2><p>Adiciona um jogo principal na fila para começar um bloco.</p><div class="acts"><a href="#fila"><button class="pri" type="button" tabindex="-1">Ir para a fila</button></a></div>`;
+    main=`<p class="kick">${tr('Jogo principal')}</p><h2 class="gname">${tr('Fila vazia')}</h2><p>${tr('Adiciona um jogo principal na fila para começar um bloco.')}</p><div class="acts"><a href="#fila"><button class="pri" type="button" tabindex="-1">${tr('Ir para a fila')}</button></a></div>`;
   }else{
     const done=blockDays(cur),s=ST.sessions[t+'_'+cur.id];
     const pips=Array.from({length:cur.len},(_,i)=>`<i class="${i<done?'on':''}"></i>`).join('');
     const over=done>=cur.len;
     const q=queue(),nx=q.find(g=>g.id!==cur.id);
-    const extra=`<button type="button" class="ghost" data-a="finish" data-id="${esc(cur.id)}">Terminei o jogo</button>${nx?`<button type="button" class="ghost" data-a="skip">Passar já para ${esc(nx.name)}</button>`:''}`;
-    main=`<div class="khead"><p class="kick" style="margin:0">Jogo principal · conta para a progressão</p><span>Dia ${dayNow(cur)} / ${cur.len}${over&&s?' · concluído':''}</span></div>
+    const extra=`<button type="button" class="ghost" data-a="finish" data-id="${esc(cur.id)}">${tr('Terminei o jogo')}</button>${nx?`<button type="button" class="ghost" data-a="skip">${tr('Passar já para {0}',esc(nx.name))}</button>`:''}`;
+    main=`<div class="khead"><p class="kick" style="margin:0">${tr('Jogo principal · conta para a progressão')}</p><span>${tr('Dia {0} / {1}',dayNow(cur),cur.len)}${over&&s?' · '+tr('concluído'):''}</span></div>
     <h2 class="gname">${esc(cur.name)}</h2>
     <div class="pips" style="--n:${cur.len}" aria-hidden="true">${pips}</div>
-    ${cur.note||cur.prog?`<div class="resume"><div><small>Progresso</small><p><b>${esc(cur.prog||'—')}</b></p></div><div><small>Onde ficaste</small><p>${esc(cur.note||'—')}</p></div></div>`:''}
-    ${s?`<div class="done"><b>✓ Jogado hoje</b><span>${s.min?fmtMin(s.min):''}</span><button class="ghost small" data-a="undo" data-id="${esc(s.id)}">Anular</button></div>
-      ${over?`<p>Amanhã passa para <b>${esc(nx?nx.name:cur.name)}</b>.</p>`:''}`
+    ${cur.note||cur.prog?`<div class="resume"><div><small>${tr('Progresso')}</small><p><b>${esc(cur.prog||'—')}</b></p></div><div><small>${tr('Onde ficaste')}</small><p>${esc(cur.note||'—')}</p></div></div>`:''}
+    ${s?`<div class="done"><b>✓ ${tr('Jogado hoje')}</b><span>${s.min?fmtMin(s.min):''}</span><button class="ghost small" data-a="undo" data-id="${esc(s.id)}">${tr('Anular')}</button></div>
+      ${over?`<p>${tr('Amanhã passa para <b>{0}</b>.',esc(nx?nx.name:cur.name))}</p>`:''}`
     :`<form id="f-main" style="margin-top:16px">
-      <div class="frow"><div><label for="m-min">Minutos</label><input id="m-min" type="number" min="0" inputmode="numeric" placeholder="90"></div>
-      <div><label for="m-prog">Progresso</label><input id="m-prog" value="${esc(cur.prog||'')}" placeholder="Capítulo 3 · 40%"></div></div>
-      <label for="m-note">Nota de retoma (onde ficaste, o que fazer a seguir)</label>
-      <textarea id="m-note" placeholder="Ex.: parei antes do boss, ir ao ferreiro">${esc(cur.note||'')}</textarea>
-      <div class="acts push"><button class="pri" type="submit">Joguei hoje</button>${extra}</div></form>`}
+      <div class="frow"><div><label for="m-min">${tr('Minutos')}</label><input id="m-min" type="number" min="0" inputmode="numeric" placeholder="90"></div>
+      <div><label for="m-prog">${tr('Progresso')}</label><input id="m-prog" value="${esc(cur.prog||'')}" placeholder="${tr('Capítulo 3 · 40%')}"></div></div>
+      <label for="m-note">${tr('Nota de retoma (onde ficaste, o que fazer a seguir)')}</label>
+      <textarea id="m-note" placeholder="${tr('Ex.: parei antes do boss, ir ao ferreiro')}">${esc(cur.note||'')}</textarea>
+      <div class="acts push"><button class="pri" type="submit">${tr('Joguei hoje')}</button>${extra}</div></form>`}
     ${s?`<div class="acts push">${extra}</div>`:''}`;
   }
   const ss=sesList().find(x=>x.date===t&&x.kind==='secundario');
   let sec;
-  if(ss){const g=ST.games[ss.gameId];sec=`<div class="done"><b>✓ ${esc(g?g.name:'Jogo removido')}</b><span>${ss.min?fmtMin(ss.min):''}</span><button class="ghost small" data-a="undo" data-id="${esc(ss.id)}">Anular</button></div>${ss.note?`<p class="mut">${esc(ss.note)}</p>`:''}`}
-  else if(!p.length)sec=`<p class="mut">Ainda não tens jogos secundários. Adiciona um na fila com o tipo “Secundário”.</p>`;
-  else sec=`<form id="f-sec"><label for="s-g">Jogo</label><select id="s-g">${p.map(g=>`<option value="${esc(g.id)}"${g.id===ST.cfg.secId?' selected':''}>${esc(g.name)}</option>`).join('')}</select>
-    <div class="frow" style="margin-top:12px;grid-template-columns:minmax(0,1fr)"><div><label for="s-min">Minutos</label><input id="s-min" type="number" min="0" inputmode="numeric" placeholder="45"></div></div>
-    <label for="s-note">Nota (opcional)</label><input id="s-note" placeholder="Ex.: base nova no deserto">
-    <div class="acts push"><button type="submit" class="pri">Joguei hoje</button></div></form>`;
+  if(ss){const g=ST.games[ss.gameId];sec=`<div class="done"><b>✓ ${esc(g?g.name:tr('Jogo removido'))}</b><span>${ss.min?fmtMin(ss.min):''}</span><button class="ghost small" data-a="undo" data-id="${esc(ss.id)}">${tr('Anular')}</button></div>${ss.note?`<p class="mut">${esc(ss.note)}</p>`:''}`}
+  else if(!p.length)sec=`<p class="mut">${tr('Ainda não tens jogos secundários. Adiciona um na fila com o tipo “Secundário”.')}</p>`;
+  else sec=`<form id="f-sec"><label for="s-g">${tr('Jogo')}</label><select id="s-g">${p.map(g=>`<option value="${esc(g.id)}"${g.id===ST.cfg.secId?' selected':''}>${esc(g.name)}</option>`).join('')}</select>
+    <div class="frow" style="margin-top:12px;grid-template-columns:minmax(0,1fr)"><div><label for="s-min">${tr('Minutos')}</label><input id="s-min" type="number" min="0" inputmode="numeric" placeholder="45"></div></div>
+    <label for="s-note">${tr('Nota (opcional)')}</label><input id="s-note" placeholder="${tr('Ex.: base nova no deserto')}">
+    <div class="acts push"><button type="submit" class="pri">${tr('Joguei hoje')}</button></div></form>`;
   const nb=nextBlocks();
-  const hd=new Date().toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}),hdl=hd[0].toUpperCase()+hd.slice(1);
-  return `<section class="band"><div class="wrap"><div class="shead"><h1>Hoje</h1><span class="mut">${hdl}</span></div><div class="hgrid"><div class="mainp">${main}</div>
-  <aside class="card"><h3>Jogo secundário</h3><p class="mut" style="margin-top:0">Só conta para as estatísticas, não para os blocos.</p>${sec}</aside></div></div></section>
-  ${nb.length?`<section class="band"><div class="wrap"><h2 style="font-size:34px">Próximos blocos</h2><p class="mut" style="margin:4px 0 0">Os dias só avançam quando jogas o principal. Cada jogo volta ao ciclo até o terminares.</p>
-  <div class="steps">${nb.map((g,i)=>{const d=i?0:blockDays(g);return `<div class="step${i?'':' now'}"><span>${i?(i===1?'A seguir':'Depois')+' · '+g.len+' dias':'Agora · dia '+dayNow(g)+' de '+g.len}</span><b>${esc(g.name)}</b><div class="pips" style="--n:${g.len}" aria-hidden="true">${Array.from({length:g.len},(_,k)=>`<i class="${k<d?'on':''}"></i>`).join('')}</div></div>`}).join('')}</div></div></section>`:''}`;
+  const hdl=cap(new Date().toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'}));
+  return `<section class="band"><div class="wrap"><div class="shead"><h1>${tr('Hoje')}</h1><span class="mut">${hdl}</span></div><div class="hgrid"><div class="mainp">${main}</div>
+  <aside class="card"><h3>${tr('Jogo secundário')}</h3><p class="mut" style="margin-top:0">${tr('Só conta para as estatísticas, não para os blocos.')}</p>${sec}</aside></div></div></section>
+  ${nb.length?`<section class="band"><div class="wrap"><h2 style="font-size:34px">${tr('Próximos blocos')}</h2><p class="mut" style="margin:4px 0 0">${tr('Os dias só avançam quando jogas o principal. Cada jogo volta ao ciclo até o terminares.')}</p>
+  <div class="steps">${nb.map((g,i)=>{const d=i?0:blockDays(g);return `<div class="step${i?'':' now'}"><span>${i?tr(i===1?'A seguir · {0} dias':'Depois · {0} dias',g.len):tr('Agora · dia {0} de {1}',dayNow(g),g.len)}</span><b>${esc(g.name)}</b><div class="pips" style="--n:${g.len}" aria-hidden="true">${Array.from({length:g.len},(_,k)=>`<i class="${k<d?'on':''}"></i>`).join('')}</div></div>`}).join('')}</div></div></section>`:''}`;
 }
 
-const STN={ativo:'Ativo',pausa:'Em pausa',terminado:'Terminado',abandonado:'Abandonado'};
+const STN={ativo:'Ativo',pausa:'Em pausa',terminado:'Terminado',abandonado:'Abandonado'};const stn=k=>tr(STN[k]);
 function editForm(g,cur){
   return `<form class="edit${g.role==='secundario'?' nolen':''}" id="f-edit" data-id="${esc(g.id)}">
-    <div class="full"><label for="e-name">Nome</label><input id="e-name" value="${esc(g.name)}" required></div>
-    <div><label for="e-role">Tipo</label><select id="e-role"><option value="principal"${g.role==='principal'?' selected':''}>Principal (ciclo)</option><option value="secundario"${g.role==='secundario'?' selected':''}>Secundário</option></select></div>
-    <div class="len"><label for="e-len">Dias por bloco</label><input id="e-len" type="number" min="1" max="30" value="${g.len}"></div>
-    <div><label for="e-st">Estado</label><select id="e-st">${Object.entries(STN).map(([k,v])=>`<option value="${k}"${g.status===k?' selected':''}>${v}</option>`).join('')}</select></div>
-    <div class="full"><label for="e-prog">Progresso</label><input id="e-prog" value="${esc(g.prog||'')}"></div>
-    <div class="full"><label for="e-note">Nota de retoma</label><textarea id="e-note">${esc(g.note||'')}</textarea></div>
-    <div class="full acts" style="margin-top:0"><button class="pri" type="submit">Guardar</button>
-    ${g.role==='principal'&&g.status==='ativo'&&!(cur&&cur.id===g.id)?`<button type="button" data-a="now" data-id="${esc(g.id)}">Jogar este agora</button>`:''}
-    <button type="button" class="danger" data-a="del" data-id="${esc(g.id)}">${confirmDel===g.id?'Confirmar: apagar jogo e registos':'Apagar'}</button></div>
+    <div class="full"><label for="e-name">${tr('Nome')}</label><input id="e-name" value="${esc(g.name)}" required></div>
+    <div><label for="e-role">${tr('Tipo')}</label><select id="e-role"><option value="principal"${g.role==='principal'?' selected':''}>${tr('Principal (ciclo)')}</option><option value="secundario"${g.role==='secundario'?' selected':''}>${tr('Secundário')}</option></select></div>
+    <div class="len"><label for="e-len">${tr('Dias por bloco')}</label><input id="e-len" type="number" min="1" max="30" value="${g.len}"></div>
+    <div><label for="e-st">${tr('Estado')}</label><select id="e-st">${Object.keys(STN).map(k=>`<option value="${k}"${g.status===k?' selected':''}>${stn(k)}</option>`).join('')}</select></div>
+    <div class="full"><label for="e-prog">${tr('Progresso')}</label><input id="e-prog" value="${esc(g.prog||'')}"></div>
+    <div class="full"><label for="e-note">${tr('Nota de retoma')}</label><textarea id="e-note">${esc(g.note||'')}</textarea></div>
+    <div class="full acts" style="margin-top:0"><button class="pri" type="submit">${tr('Guardar')}</button>
+    ${g.role==='principal'&&g.status==='ativo'&&!(cur&&cur.id===g.id)?`<button type="button" data-a="now" data-id="${esc(g.id)}">${tr('Jogar este agora')}</button>`:''}
+    <button type="button" class="danger" data-a="del" data-id="${esc(g.id)}">${confirmDel===g.id?tr('Confirmar: apagar jogo e registos'):tr('Apagar')}</button></div>
   </form>`;
 }
 function cycRow(g,i,cur){
   const now=cur&&cur.id===g.id,ed=editing===g.id,d=now?blockDays(g):0;
   const pips=now?`<div class="pips" style="--n:${g.len}" aria-hidden="true">${Array.from({length:g.len},(_,k)=>`<i class="${k<d?'on':''}"></i>`).join('')}</div>`:'';
   return `<div class="crow${now?' now':''}"><span class="num">${i+1}</span>
-  <div>${now?`<span class="lbl">Agora · dia ${dayNow(g)} de ${g.len}</span>`:''}<b>${esc(g.name)}</b>${now?pips:`<span class="lbl">${g.len} dias por bloco${g.prog?' · '+esc(g.prog):''}</span>`}</div>
-  <div class="bt">${now?'':`<button class="small" data-a="up" data-id="${esc(g.id)}" aria-label="Subir">↑</button><button class="small" data-a="down" data-id="${esc(g.id)}" aria-label="Descer">↓</button>`}<button class="small" data-a="edit" data-id="${esc(g.id)}">${ed?'Fechar':'Editar'}</button></div>
+  <div>${now?`<span class="lbl">${tr('Agora · dia {0} de {1}',dayNow(g),g.len)}</span>`:''}<b>${esc(g.name)}</b>${now?pips:`<span class="lbl">${tr('{0} dias por bloco',g.len)}${g.prog?' · '+esc(g.prog):''}</span>`}</div>
+  <div class="bt">${now?'':`<button class="small" data-a="up" data-id="${esc(g.id)}" aria-label="${tr('Subir')}">↑</button><button class="small" data-a="down" data-id="${esc(g.id)}" aria-label="${tr('Descer')}">↓</button>`}<button class="small" data-a="edit" data-id="${esc(g.id)}">${ed?tr('Fechar'):tr('Editar')}</button></div>
   ${ed?editForm(g,cur):''}</div>`;
 }
 function gCard(g,cur){
   const ed=editing===g.id;
-  return `<div class="gcard${ed?' open':''}" style="--c:${col(g)}"><div><b>${esc(g.name)}</b><span class="mut" style="font-size:14px">${g.role==='principal'?g.len+' dias por bloco':'Secundário'}${g.status!=='ativo'?' · '+STN[g.status]:''}${g.prog?' · '+esc(g.prog):''}</span></div>
-  <button class="small ghost" data-a="edit" data-id="${esc(g.id)}">${ed?'Fechar':'Editar'}</button>${ed?editForm(g,cur):''}</div>`;
+  return `<div class="gcard${ed?' open':''}" style="--c:${col(g)}"><div><b>${esc(g.name)}</b><span class="mut" style="font-size:14px">${g.role==='principal'?tr('{0} dias por bloco',g.len):tr('Secundário')}${g.status!=='ativo'?' · '+stn(g.status):''}${g.prog?' · '+esc(g.prog):''}</span></div>
+  <button class="small ghost" data-a="edit" data-id="${esc(g.id)}">${ed?tr('Fechar'):tr('Editar')}</button>${ed?editForm(g,cur):''}</div>`;
 }
 
 function vFila(){
@@ -508,22 +564,22 @@ function vFila(){
   const by=s=>games().filter(g=>g.status===s).sort((a,b)=>a.name.localeCompare(b.name));
   const p=pool(),pa=by('pausa'),te=by('terminado'),ab=by('abandonado');
   const group=(t,arr,hint)=>arr.length?`<div class="sec-h"><h2>${t}</h2>${hint?`<span class="mut">${hint}</span>`:''}</div><div class="cards">${arr.map(g=>gCard(g,cur)).join('')}</div>`:'';
-  const loop=qs.length>1?`<div class="loop"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ff4d44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Depois de ${esc(qs[qs.length-1].name)}, volta a ${esc(qs[0].name)}. Cada jogo fica no ciclo até o terminares.</span></div>`:'';
+  const loop=qs.length>1?`<div class="loop"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ff4d44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>${tr('Depois de {0}, volta a {1}. Cada jogo fica no ciclo até o terminares.',esc(qs[qs.length-1].name),esc(qs[0].name))}</span></div>`:'';
   return `<section class="band"><div class="wrap">
-  <h1 style="font-size:clamp(36px,5vw,52px);margin-bottom:16px">Fila de jogos</h1>
+  <h1 style="font-size:clamp(36px,5vw,52px);margin-bottom:16px">${tr('Fila de jogos')}</h1>
   <form class="add" id="f-add">
-    <div class="nm"><label for="a-name">Novo jogo</label><input id="a-name" placeholder="Nome do jogo" required></div>
-    <div><label for="a-role">Tipo</label><select id="a-role"><option value="principal">Principal (ciclo)</option><option value="secundario">Secundário</option></select></div>
-    <div class="len"><label for="a-len">Dias</label><input id="a-len" type="number" min="1" max="30" value="4"></div>
-    <button class="pri" type="submit">Adicionar</button>
+    <div class="nm"><label for="a-name">${tr('Novo jogo')}</label><input id="a-name" placeholder="${tr('Nome do jogo')}" required></div>
+    <div><label for="a-role">${tr('Tipo')}</label><select id="a-role"><option value="principal">${tr('Principal (ciclo)')}</option><option value="secundario">${tr('Secundário')}</option></select></div>
+    <div class="len"><label for="a-len">${tr('Dias')}</label><input id="a-len" type="number" min="1" max="30" value="${ST.cfg.defLen||4}"></div>
+    <button class="pri" type="submit">${tr('Adicionar')}</button>
   </form>
-  <div class="cyc"><div class="sec-h"><h2>Ciclo principal</h2><span class="mut">Ordena com as setas. O primeiro é o que estás a jogar.</span></div>
-  ${qs.length?qs.map((g,i)=>cycRow(g,i,cur)).join(''):'<p class="mut" style="margin:0">Sem jogos principais ativos. Adiciona um acima com o tipo “Principal”.</p>'}
+  <div class="cyc"><div class="sec-h"><h2>${tr('Ciclo principal')}</h2><span class="mut">${tr('Ordena com as setas. O primeiro é o que estás a jogar.')}</span></div>
+  ${qs.length?qs.map((g,i)=>cycRow(g,i,cur)).join(''):`<p class="mut" style="margin:0">${tr('Sem jogos principais ativos. Adiciona um acima com o tipo “Principal”.')}</p>`}
   ${loop}</div>
-  ${group('Secundários',p,'Só contam para as estatísticas.')}
-  ${group('Em pausa',pa,'Fora do ciclo até voltares a pôr como ativo.')}
-  ${group('Terminados',te)}
-  ${group('Abandonados',ab)}
+  ${group(tr('Secundários'),p,tr('Só contam para as estatísticas.'))}
+  ${group(tr('Em pausa'),pa,tr('Fora do ciclo até voltares a pôr como ativo.'))}
+  ${group(tr('Terminados'),te)}
+  ${group(tr('Abandonados'),ab)}
   </div></section>`;
 }
 
@@ -552,13 +608,13 @@ function vCal(){
     let cells='',bars='';
     days.forEach((d,c)=>{
       const k=ymd(d),out=d.getMonth()!==m,sec=(byDate[k]||[]).find(x=>x.kind==='secundario'),sg=sec&&ST.games[sec.gameId];
-      cells+=`<button class="cday${out?' out':''}${k===t?' today':''}${k===selDay?' sel':''}" style="grid-column:${c+1}" data-a="day" data-id="${k}" aria-label="${fmtD(k)}"></button><span class="cnum" style="grid-column:${c+1}">${d.getDate()}${k===t?'<span class="hj"> · hoje</span>':''}</span>${sg?`<span class="csec" style="grid-column:${c+1}"><i></i>${esc(sg.name)}</span>`:''}`;
+      cells+=`<button class="cday${out?' out':''}${k===t?' today':''}${k===selDay?' sel':''}" style="grid-column:${c+1}" data-a="day" data-id="${k}" aria-label="${fmtD(k)}"></button><span class="cnum" style="grid-column:${c+1}">${d.getDate()}${k===t?'<span class="hj"> · '+tr('hoje')+'</span>':''}</span>${sg?`<span class="csec" style="grid-column:${c+1}"><i></i>${esc(sg.name)}</span>`:''}`;
     });
     for(let c=0;c<7;){
       const a=info(ymd(days[c]));if(!a||!ST.games[a.id]){c++;continue}
       let e=c;while(e+1<7){const b=info(ymd(days[e+1]));if(b&&b.id===a.id&&b.played===a.played&&b.n===info(ymd(days[e])).n+1)e++;else break}
       const g=ST.games[a.id],nEnd=info(ymd(days[e])).n;seen.add(g.id);
-      bars+=`<div class="cbar${a.played?'':' fut'}" style="grid-column:${c+1} / span ${e-c+1};--c:${col(g)}"><b>${esc(g.name)}</b> · ${a.n===nEnd?'dia '+a.n:'dias '+a.n+'–'+nEnd}</div>`;
+      bars+=`<div class="cbar${a.played?'':' fut'}" style="grid-column:${c+1} / span ${e-c+1};--c:${col(g)}"><b>${esc(g.name)}</b> · ${a.n===nEnd?tr('dia {0}',a.n):tr('dias {0}–{1}',a.n,nEnd)}</div>`;
       c=e+1;
     }
     weeks.push(`<div class="cweek">${cells}${bars}</div>`);
@@ -566,45 +622,45 @@ function vCal(){
   /* detalhe do dia */
   const ss=(byDate[selDay]||[]).slice().sort((a,b)=>a.kind<b.kind?-1:1),pi=pl[selDay],fi=selDay>=t?fc[selDay]:null;
   let det=ss.map(x=>{const g=ST.games[x.gameId];const pr=x.kind==='principal';
-    return `<div class="dcard${pr?' pr':''}"><span class="lbl">${pr?'Principal · dia '+(pi?pi.n:'?')+' de '+(g?g.len:'?'):'Secundário'}${x.min?' · '+fmtMin(x.min):''}</span><b>${esc(g?g.name:'Jogo removido')}</b>${x.prog?`<span>${esc(x.prog)}</span>`:''}${x.note?`<span class="mut">${esc(x.note)}</span>`:''}</div>`}).join('');
-  if(!ss.length)det=fi&&ST.games[fi.id]?`<p class="mut" style="margin:0">Previsto: <b>${esc(ST.games[fi.id].name)}</b>, dia ${fi.n} de ${ST.games[fi.id].len}, se jogares todos os dias até lá.</p>`:'<p class="mut" style="margin:0">Nada registado neste dia.</p>';
+    return `<div class="dcard${pr?' pr':''}"><span class="lbl">${pr?tr('Principal · dia {0} de {1}',pi?pi.n:'?',g?g.len:'?'):tr('Secundário')}${x.min?' · '+fmtMin(x.min):''}</span><b>${esc(g?g.name:tr('Jogo removido'))}</b>${x.prog?`<span>${esc(x.prog)}</span>`:''}${x.note?`<span class="mut">${esc(x.note)}</span>`:''}</div>`}).join('');
+  if(!ss.length)det=fi&&ST.games[fi.id]?`<p class="mut" style="margin:0">${tr('Previsto: <b>{0}</b>, dia {1} de {2}, se jogares todos os dias até lá.',esc(ST.games[fi.id].name),fi.n,ST.games[fi.id].len)}</p>`:`<p class="mut" style="margin:0">${tr('Nada registado neste dia.')}</p>`;
   /* resumo do mês */
   const pre=y+'-'+pad(m+1)+'-',ms=sesList().filter(x=>x.date.startsWith(pre));
   const mDays=new Set(ms.map(x=>x.date)).size;
   const mBlocks=Object.entries(pl).filter(([k,v])=>k.startsWith(pre)&&ST.games[v.id]&&v.n===ST.games[v.id].len).length;
   const cnt={};for(const x of ms)cnt[x.gameId]=(cnt[x.gameId]||0)+1;
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0],tg=top&&ST.games[top[0]];
-  const mn0=first.toLocaleDateString('pt-PT',{month:'long',year:'numeric'}),mn=mn0[0].toUpperCase()+mn0.slice(1);
-  const sd=pd(selDay).toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}),sdl=sd[0].toUpperCase()+sd.slice(1);
+  const mn=cap(first.toLocaleDateString(LOC,{month:'long',year:'numeric'}));
+  const sdl=cap(pd(selDay).toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'}));
   return `<section class="band"><div class="wrap">
-  <div class="calnav"><h1>${mn}</h1><button class="small" data-a="mprev" aria-label="Mês anterior">←</button><button class="small" data-a="mtoday">Hoje</button><button class="small" data-a="mnext" aria-label="Mês seguinte">→</button></div>
+  <div class="calnav"><h1>${mn}</h1><button class="small" data-a="mprev" aria-label="${tr('Mês anterior')}">←</button><button class="small" data-a="mtoday">${tr('Hoje')}</button><button class="small" data-a="mnext" aria-label="${tr('Mês seguinte')}">→</button></div>
   <div class="cgrid">
-  <section class="cal"><div class="cdow">${['seg','ter','qua','qui','sex','sáb','dom'].map(x=>`<span>${x}</span>`).join('')}</div>${weeks.join('')}
-  <div class="legend">${[...seen].map(id=>{const g=ST.games[id];return `<span><i style="background:${col(g)}"></i>${esc(g.name)}</span>`}).join('')}<span><i class="dash"></i>Previsto se jogares todos os dias</span><span><i class="dot"></i>Secundário</span></div></section>
-  <aside class="card cside"><div><span class="lbl" style="color:#a80000">Dia selecionado</span><h2>${sdl}</h2></div>${det}
-  <div class="msum"><span class="lbl">Este mês</span><div><div><b>${mDays}</b><span>dias com jogo</span></div><div><b>${mBlocks}</b><span>blocos concluídos</span></div>${tg?`<div class="top"><b>${esc(tg.name)}</b><span>o mais jogado · ${cnt[top[0]]} ${cnt[top[0]]===1?'dia':'dias'}</span></div>`:''}</div></div></aside>
+  <section class="cal"><div class="cdow">${[0,1,2,3,4,5,6].map(i=>`<span>${wdName(i,'short')}</span>`).join('')}</div>${weeks.join('')}
+  <div class="legend">${[...seen].map(id=>{const g=ST.games[id];return `<span><i style="background:${col(g)}"></i>${esc(g.name)}</span>`}).join('')}<span><i class="dash"></i>${tr('Previsto se jogares todos os dias')}</span><span><i class="dot"></i>${tr('Secundário')}</span></div></section>
+  <aside class="card cside"><div><span class="lbl" style="color:#a80000">${tr('Dia selecionado')}</span><h2>${sdl}</h2></div>${det}
+  <div class="msum"><span class="lbl">${tr('Este mês')}</span><div><div><b>${mDays}</b><span>${tr('dias com jogo')}</span></div><div><b>${mBlocks}</b><span>${tr('blocos concluídos')}</span></div>${tg?`<div class="top"><b>${esc(tg.name)}</b><span>${tr(cnt[top[0]]===1?'o mais jogado · {0} dia':'o mais jogado · {0} dias',cnt[top[0]])}</span></div>`:''}</div></div></aside>
   </div></div></section>`;
 }
 
 let statsP='30';
 function vStats(){
   const all=sesList(),t=T();
-  const head=`<div class="shead"><h1>Estatísticas</h1><div class="per">${[['30','30 dias'],['ano','Este ano'],['sempre','Sempre']].map(([k,l])=>`<button class="small${statsP===k?' on':''}" data-a="period" data-id="${k}">${l}</button>`).join('')}</div></div>`;
-  if(!all.length)return `<section class="band"><div class="wrap">${head}<p class="mut">Ainda sem registos. Marca o primeiro “Joguei hoje” e os números aparecem aqui.</p></div></section>`;
+  const head=`<div class="shead"><h1>${tr('Estatísticas')}</h1><div class="per">${[['30','30 dias'],['ano','Este ano'],['sempre','Sempre']].map(([k,l])=>`<button class="small${statsP===k?' on':''}" data-a="period" data-id="${k}">${tr(l)}</button>`).join('')}</div></div>`;
+  if(!all.length)return `<section class="band"><div class="wrap">${head}<p class="mut">${tr('Ainda sem registos. Marca o primeiro “Joguei hoje” e os números aparecem aqui.')}</p></div></section>`;
   const from=statsP==='30'?addD(t,-29):statsP==='ano'?t.slice(0,4)+'-01-01':'0000';
   const ss=all.filter(x=>x.date>=from&&x.date<=t);
   const dates=new Set(ss.map(x=>x.date)),allD=new Set(all.map(x=>x.date));
   let st=0,d=allD.has(t)?t:addD(t,-1);while(allD.has(d)){st++;d=addD(d,-1)}
   let rec=0,run=0,prev=null;for(const x of [...allD].sort()){run=prev&&addD(prev,1)===x?run+1:1;rec=Math.max(rec,run);prev=x}
-  const mins=ss.reduce((a,x)=>a+(+x.min||0),0),hrs=(Math.round(mins/6)/10).toLocaleString('pt-PT');
+  const mins=ss.reduce((a,x)=>a+(+x.min||0),0),hrs=(Math.round(mins/6)/10).toLocaleString(LOC);
   const avg=dates.size?Math.round(mins/dates.size):0;
   const fins=games().filter(g=>g.status==='terminado'&&(g.done||'')>=from).sort((a,b)=>(b.done||'').localeCompare(a.done||''));
-  const span=statsP==='30'?'de 30':statsP==='ano'?'este ano':'no total';
+  const span=tr(statsP==='30'?'de 30':statsP==='ano'?'este ano':'no total');
   const per={};for(const x of ss){const q=per[x.gameId]=per[x.gameId]||{p:0,s:0,m:0};x.kind==='principal'?q.p++:q.s++;q.m+=+x.min||0}
   const rows=Object.entries(per).map(([id,v])=>({g:ST.games[id],...v})).filter(r=>r.g).sort((a,b)=>(b.p+b.s)-(a.p+a.s));
   const mx=Math.max(1,...rows.map(r=>r.p+r.s));
   const last=all.slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.at||0)-(a.at||0)).slice(0,6);
-  const rel=k=>k===t?'Hoje':k===addD(t,-1)?'Ontem':fmtD(k);
+  const rel=k=>k===t?tr('Hoje'):k===addD(t,-1)?tr('Ontem'):fmtD(k);
   /* atividade: 12 semanas, segunda a domingo */
   const dm={};for(const x of all)dm[x.date]=(dm[x.date]||0)+(+x.min||0)+0.001;
   const td=pd(t),mon=addD(t,-((td.getDay()+6)%7)),st0=addD(mon,-77);
@@ -612,24 +668,24 @@ function vStats(){
     const lv=day>t?'x':!v?0:v<30?1:v<90?2:3;
     cells+=`<i class="h${lv}" style="grid-column:${w+2};grid-row:${k+1}" title="${fmtD(day)}${v?' · '+fmtMin(Math.round(v)):''}"></i>`}
   const in12=Object.keys(dm).filter(k=>k>=st0&&k<=t),wd=[0,0,0,0,0,0,0];for(const k of in12)wd[(pd(k).getDay()+6)%7]++;
-  const wmax=Math.max(...wd),wbest=wmax?['segunda','terça','quarta','quinta','sexta','sábado','domingo'][wd.indexOf(wmax)]:'—';
+  const wmax=Math.max(...wd),wbest=wmax?wdName(wd.indexOf(wmax),'long'):'—';
   const m12=in12.reduce((a,k)=>a+Math.round(dm[k]),0),avg12=in12.length?Math.round(m12/in12.length):0;
-  const lab=['seg','','qua','','sex','','dom'].map((x,k)=>`<span style="grid-row:${k+1}">${x}</span>`).join('');
+  const lab=[0,1,2,3,4,5,6].map(k=>`<span style="grid-row:${k+1}">${k%2?'':wdName(k,'short')}</span>`).join('');
   return `<section class="band"><div class="wrap">${head}
   <div class="kpis">
-   <div><b>${dates.size}</b><span>dias com jogo</span><small>${span}</small></div>
-   <div><b class="red">${st}</b><span>dias seguidos</span><small>recorde: ${rec}</small></div>
-   <div><b>${hrs}</b><span>horas registadas</span><small>${avg?'média '+fmtMin(avg)+' por dia':'sem minutos registados'}</small></div>
-   <div><b>${fins.length}</b><span>${fins.length===1?'jogo terminado':'jogos terminados'}</span><small>${fins[0]?esc(fins[0].name)+(fins[0].done?', a '+fmtD(fins[0].done):''):'ainda nenhum'}</small></div>
+   <div><b>${dates.size}</b><span>${tr('dias com jogo')}</span><small>${span}</small></div>
+   <div><b class="red">${st}</b><span>${tr('dias seguidos')}</span><small>${tr('recorde: {0}',rec)}</small></div>
+   <div><b>${hrs}</b><span>${tr('horas registadas')}</span><small>${avg?tr('média {0} por dia',fmtMin(avg)):tr('sem minutos registados')}</small></div>
+   <div><b>${fins.length}</b><span>${tr(fins.length===1?'jogo terminado':'jogos terminados')}</span><small>${fins[0]?esc(fins[0].name)+(fins[0].done?tr(', a {0}',fmtD(fins[0].done)):''):tr('ainda nenhum')}</small></div>
   </div>
   <div class="sgrid">
    <div class="scol">
-   <section class="card spanel"><div class="sec-h" style="margin:0"><h2>Dias por jogo</h2><span class="mut">Cor cheia: principal · clara: secundário</span></div>
-   <div class="bars">${rows.length?rows.map(r=>`<div class="bar" style="--c:${col(r.g)}"><b>${esc(r.g.name)}</b><div class="tr"><i style="width:${r.p/mx*100}%;background:var(--c)"></i><i style="width:${r.s/mx*100}%;background:color-mix(in srgb,var(--c) 40%,transparent)"></i></div><span class="mut">${r.p+r.s} ${r.p+r.s===1?'dia':'dias'}${r.m?' · '+fmtMin(r.m):''}</span></div>`).join(''):'<p class="mut">Sem registos neste período.</p>'}</div></section>
-  <section class="card heat"><div class="sec-h" style="margin:0"><h2>Atividade · últimas 12 semanas</h2><span class="hl">Menos <i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i> Mais tempo</span></div>
-  <div class="hwrap"><div class="hg">${lab}${cells}</div><div class="hsum"><div><b>${in12.length}</b><span>dias com jogo em 12 semanas</span></div><div><b>${avg12?fmtMin(avg12):'—'}</b><span>em média, nos dias em que jogas</span></div><div><b>${wbest}</b><span>o dia da semana em que mais jogas</span></div></div></div></section>
+   <section class="card spanel"><div class="sec-h" style="margin:0"><h2>${tr('Dias por jogo')}</h2><span class="mut">${tr('Cor cheia: principal · clara: secundário')}</span></div>
+   <div class="bars">${rows.length?rows.map(r=>`<div class="bar" style="--c:${col(r.g)}"><b>${esc(r.g.name)}</b><div class="tr"><i style="width:${r.p/mx*100}%;background:var(--c)"></i><i style="width:${r.s/mx*100}%;background:color-mix(in srgb,var(--c) 40%,transparent)"></i></div><span class="mut">${tr(r.p+r.s===1?'{0} dia':'{0} dias',r.p+r.s)}${r.m?' · '+fmtMin(r.m):''}</span></div>`).join(''):`<p class="mut">${tr('Sem registos neste período.')}</p>`}</div></section>
+  <section class="card heat"><div class="sec-h" style="margin:0"><h2>${tr('Atividade · últimas 12 semanas')}</h2><span class="hl">${tr('Menos')} <i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i> ${tr('Mais tempo')}</span></div>
+  <div class="hwrap"><div class="hg">${lab}${cells}</div><div class="hsum"><div><b>${in12.length}</b><span>${tr('dias com jogo em 12 semanas')}</span></div><div><b>${avg12?fmtMin(avg12):'—'}</b><span>${tr('em média, nos dias em que jogas')}</span></div><div><b>${wbest}</b><span>${tr('o dia da semana em que mais jogas')}</span></div></div></div></section>
    </div>
-   <aside class="card slast"><h2>Últimas sessões</h2>${last.map(x=>{const g=ST.games[x.gameId];return `<div class="li"><i style="background:${col(g)}"></i><div><b>${esc(g?g.name:'Jogo removido')}</b><span class="mut">${rel(x.date)} · ${x.kind==='principal'?'principal':'secundário'}${x.min?' · '+fmtMin(x.min):''}</span>${x.prog||x.note?`<span>${esc(x.prog||x.note)}</span>`:''}</div></div>`}).join('')}</aside>
+   <aside class="card slast"><h2>${tr('Últimas sessões')}</h2>${last.map(x=>{const g=ST.games[x.gameId];return `<div class="li"><i style="background:${col(g)}"></i><div><b>${esc(g?g.name:tr('Jogo removido'))}</b><span class="mut">${rel(x.date)} · ${tr(x.kind==='principal'?'principal':'secundário')}${x.min?' · '+fmtMin(x.min):''}</span>${x.prog||x.note?`<span>${esc(x.prog||x.note)}</span>`:''}</div></div>`}).join('')}</aside>
   </div>
 
   </div></section>`;
@@ -639,7 +695,7 @@ function vStats(){
 function addGame(name,role,len){
   name=name.trim();if(!name)return;
   const all=games(),max=all.length?Math.max(...all.map(g=>g.order||0)):0;
-  saveGame({id:uid(),kind:'game',name,role,len:Math.max(1,Math.min(30,+len||4)),status:'ativo',order:max+1,color:all.length%PAL.length,note:'',prog:'',created:T()});
+  saveGame({id:uid(),kind:'game',name,role,len:Math.max(1,Math.min(30,+len||ST.cfg.defLen||4)),status:'ativo',order:max+1,color:all.length%PAL.length,note:'',prog:'',created:T()});
 }
 function moveQ(id,dir){
   const cur=curGame(),q=queue().filter(g=>!cur||g.id!==cur.id),i=q.findIndex(g=>g.id===id),j=i+dir;
@@ -673,7 +729,10 @@ const act={
   mprev:()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1)},
   mnext:()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1)},
   mtoday:()=>{calM=null;selDay=T()},
-  period:id=>{statsP=id}
+  period:id=>{statsP=id},
+  lang:id=>{setLang(id)},
+  deflen:id=>{if(mode==='connect')return;saveCfg({defLen:Math.max(1,Math.min(30,(ST.cfg.defLen||4)+(+id)))})},
+  alert:()=>{if(mode==='connect')return;saveCfg({alert:ST.cfg.alert===false})}
 };
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||mode==='loading')return;
@@ -685,10 +744,10 @@ document.addEventListener('submit',e=>{
   if(f.id==='f-main'){const g=curGame();if(!g)return;
     const prog=v('m-prog').trim(),note=v('m-note').trim();
     saveSes({id:t+'_'+g.id,date:t,gameId:g.id,kind:'principal',min:+v('m-min')||0,prog,note,at:Date.now()});
-    saveGame({...g,prog,note});const n=blockDays(g);toast('Registado: '+g.name+' · dia '+Math.min(n,g.len)+' de '+g.len);}
+    saveGame({...g,prog,note});const n=blockDays(g);toast(tr('Registado: {0} · dia {1} de {2}',g.name,Math.min(n,g.len),g.len));}
   if(f.id==='f-sec'){const gid=v('s-g');if(!ST.games[gid])return;
     saveSes({id:t+'_'+gid,date:t,gameId:gid,kind:'secundario',min:+v('s-min')||0,note:v('s-note').trim(),at:Date.now()});
-    if(ST.cfg.secId!==gid)saveCfg({secId:gid});toast('Registado: '+ST.games[gid].name+' (secundário)');}
+    if(ST.cfg.secId!==gid)saveCfg({secId:gid});toast(tr('Registado: {0} (secundário)',ST.games[gid].name));}
   if(f.id==='f-gh'){const repo=v('g-repo').trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''),token=v('g-tok').trim();if(repo&&token)ghOpen({repo,token},true);return}
   if(f.id==='f-add'){addGame(v('a-name'),v('a-role'),v('a-len'))}
   if(f.id==='f-edit'){const g=ST.games[f.dataset.id];if(g){
@@ -699,7 +758,7 @@ document.addEventListener('submit',e=>{
   render(true);
 });
 document.addEventListener('change',async e=>{const t=e.target;
-  if(t.id==='imp'&&t.files[0]){try{useData(JSON.parse(await t.files[0].text()));persist();toast('Cópia importada');render(true)}catch(err){msg('Esse ficheiro não é uma cópia válida.')}return}if(t.id==='a-role'||t.id==='e-role')t.form.classList.toggle('nolen',t.value==='secundario')});
+  if(t.id==='imp'&&t.files[0]){try{useData(JSON.parse(await t.files[0].text()));persist();toast(tr('Cópia importada'));render(true)}catch(err){msg(tr('Esse ficheiro não é uma cópia válida.'))}return}if(t.id==='a-role'||t.id==='e-role')t.form.classList.toggle('nolen',t.value==='secundario')});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},50));
 addEventListener('hashchange',()=>{editing=null;render(true);scrollTo(0,0)});
 setInterval(()=>render(),60000);
@@ -711,10 +770,11 @@ addEventListener('focus',async()=>{
   try{const f=await(await dir.getFileHandle(FILE)).getFile();if(f.lastModified>lastMod){lastMod=f.lastModified;useData(JSON.parse(await f.text()));render(true)}}catch(e){}
 });
 async function boot(){
+  setLang(LANG);
   const cfg=ghCfg();if(cfg&&cfg.repo&&cfg.token)return ghOpen(cfg,false);
   const canFS=!!window.showDirectoryPicker&&window.top===window;
   if(location.protocol==='https:'&&window.top===window){mode='connect';render(true);return}
-  if(!canFS){mode='local';loadLocal();msg('Aqui os dados ficam só neste browser. Para gravar na pasta, abre o index.html da pasta Gaming Tool no Chrome ou no Edge.');render(true);return}
+  if(!canFS){mode='local';loadLocal();msg(tr('Aqui os dados ficam só neste browser. Para gravar na pasta, abre o index.html da pasta Gaming Tool no Chrome ou no Edge.'));render(true);return}
   dirH=await kvGet('dir');
   if(dirH){try{if((await dirH.queryPermission({mode:'readwrite'}))==='granted')return openDir(dirH)}catch(e){}}
   mode='connect';render(true);
