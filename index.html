@@ -37,7 +37,7 @@ nav a{color:var(--sil);text-decoration:none;padding:10px 16px;border-radius:4px;
 nav a:hover{color:#fff}
 nav a[aria-current=page]{background:var(--acc);color:#fff}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--hero);color:#fff;border-left:0;padding:12px 20px;border-radius:4px;box-shadow:0 0 0 2px var(--acc);font-weight:600;z-index:9;max-width:calc(100% - 32px)}
-#where{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:0 max(5vw,16px,calc((100% - 1240px)/2)) 40px;font-size:15px;color:var(--mut)}
+#where{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:28px max(5vw,16px,calc((100% - 1240px)/2)) 40px;font-size:15px;color:var(--mut)}
 #where:empty{display:none}
 #where .lbl{flex:1 1 auto}
 #msg{display:none;padding:10px max(5vw,16px,calc((100% - 1240px)/2));background:var(--acc);color:#fff;font-weight:500}
@@ -86,7 +86,7 @@ nav a[aria-current=page]{background:var(--acc);color:#fff}
 .step .pips i{height:5px;background:#a3a7ae}
 .step.now{background:var(--hero);color:#fff}.step.now span{color:var(--acc2)}.step.now .pips i{background:var(--off)}.step.now .pips i.on{background:var(--acc)}
 .empty{max-width:640px}
-.btnl{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-weight:600;cursor:pointer}.imp{display:inline;color:inherit;margin:0;font-size:inherit}
+.btnl{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:4px;font-weight:600;cursor:pointer}.imp{display:inline;color:inherit;margin:0;font-size:inherit}
 .idle{background:var(--acc);color:#fff;padding-block:14px}.idle b{font-size:18px}.idle a{color:#fff;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 </style>
@@ -422,14 +422,14 @@ function connectView(){
   </div></div></section>`;
 }
 function emptyState(){
-  return `<section class="band hero"><div class="wrap empty">
+  return `<section class="band hero"><div class="wrap"><div style="max-width:720px">
   <p class="kick">Ainda sem jogos</p>
   <h1>Monta a tua fila</h1>
   <p>Cada jogo principal fica 4 dias jogados em foco e depois passa a vez ao seguinte, até o terminares. O jogo secundário é para quando te apetece outra coisa e só conta para as estatísticas.</p>
   <div class="acts"><a href="#fila"><button class="pri" type="button" tabindex="-1">Adicionar jogos</button></a></div>
   <p class="kick" style="margin-top:22px">Ou começa com os teus exemplos:</p>
   <div class="chips"><button class="ghost" data-a="preset">Principais: Call of Duty - Modern Warfare 4, Atomic Heart, Bioshock · Secundários: Dune Awakening, Fortnite, League of Legends</button></div>
-  </div></section>`;
+  </div></div></section>`;
 }
 
 function vHoje(){
