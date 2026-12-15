@@ -95,7 +95,7 @@ button.big{width:100%;min-height:52px;background:var(--acc);border-color:var(--a
 .tpanel b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:clamp(48px,7vw,72px);line-height:1;color:#fff;font-variant-numeric:tabular-nums}
 .tpanel small{display:block;font-size:14px;color:#a3a7ae}.tpanel.paused{border-color:#4a4d53}.tpanel.paused .tl{color:#a3a7ae}.tpanel.paused .tl i{background:#8a8e95;box-shadow:none}
 .tbtns{display:flex;flex-direction:column;gap:8px}.tbtns .ghost{color:#e6e8eb;border-color:#4a4d53;background:transparent}.tbtns .tdis{border:0;color:#a3a7ae;font-weight:500}
-aside .tpanel{background:#fff;border-color:var(--acc)}aside .tpanel b{color:var(--ink)}aside .tbtns .ghost{color:var(--ink);border-color:#8a8e95}
+aside .tpanel{background:#fff;border-color:var(--acc);grid-template-columns:1fr;gap:12px;margin:0 0 16px}aside .tpanel b{color:var(--ink);font-size:56px}aside .tpanel .tl{color:#a80000}aside .tpanel small{color:var(--mut)}aside .tbtns{flex-direction:row;flex-wrap:wrap}aside .tbtns .pri{background:var(--acc);border-color:var(--acc);color:#fff}aside .tbtns .ghost{color:var(--ink);border-color:#8a8e95}aside .tbtns .tdis{color:var(--mut)}
 .wishc{margin-top:24px;gap:12px}.wishc h2{font-size:32px}
 .wadd{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,2fr) auto;gap:10px}.wadd input,.wadd select{background:#fff}
 .wrow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid #c9ccd1}
@@ -287,7 +287,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .ngrp{display:flex;flex-direction:column}.nh{display:flex;align-items:center;gap:8px;padding-bottom:8px}.nh i{width:12px;height:12px;border-radius:2px;flex:none}.nh b{font-family:"Barlow Condensed",sans-serif;font-size:22px;line-height:1.1;flex:1;min-width:0}.nh span{font-size:12px;font-weight:700;color:#a3a7ae}.nh span.now{color:var(--acc2)}
 .nit{display:block;text-decoration:none;color:inherit;padding:10px 0;border-top:1px solid #26272b}.nit:hover .nt{text-decoration:underline}.nt{display:block;font-weight:600;line-height:1.35;color:#fff}.nm{display:flex;align-items:center;gap:6px;font-size:13px;color:#a3a7ae;margin-top:4px}
 @media(max-width:1499px){.nlay{display:block;max-width:none;padding-inline:0}.nlay .band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}.nlay .wrap{max-width:1240px}.nrail{max-width:1240px;margin:0 max(5vw,16px) 40px;margin-inline:max(5vw,16px,calc((100% - 1240px)/2));background:var(--card);color:var(--ink);box-shadow:none;border-top:6px solid var(--hero)}.nrail h2,.nt{color:var(--ink)}.nmut,.nm,.nh span{color:var(--mut)}.nit{border-color:#c9ccd1}.nf{border-color:#b9bdc2}.nf button{color:var(--mut)}.nf button[aria-pressed=true]{background:var(--hero);color:#fff}.nh span.now{color:#a80000}}
-@media(min-width:1500px){body.wide header,body.wide #msg,body.wide #where{padding-left:max(5vw,16px,calc((100% - 1640px)/2));padding-right:max(5vw,16px,calc((100% - 1640px)/2))}}
+@media(min-width:1500px){header,#msg,#where{padding-left:max(5vw,16px,calc((100% - 1640px)/2));padding-right:max(5vw,16px,calc((100% - 1640px)/2))}.wrap{max-width:1640px}.nlay .wrap{max-width:none}}
 .nstat{background:#fff;border-radius:4px;padding:14px 18px;font-size:15px}.nstat>b{font-family:"Barlow Condensed",sans-serif;font-size:20px}.nstat summary{cursor:pointer;font-weight:600;color:#a80000;padding:6px 0}.nstat ol{margin:6px 0 10px;padding-left:20px}.nstat li{margin:4px 0}.nstat code{background:var(--soft);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
 .card .done{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;margin-top:10px;padding:10px 12px}.card .done b{grid-column:1/3;font-size:17px;line-height:1.2}.card .done span{grid-column:3;justify-self:end;font-size:15px;white-space:nowrap}
 .cnt{font-family:Barlow,sans-serif;font-size:16px;font-weight:600;color:var(--mut);vertical-align:middle;margin-left:6px;padding:2px 8px;border:1px solid var(--line);border-radius:3px}.cnt.full{color:#a80000;border-color:#a80000}
@@ -829,7 +829,7 @@ function vHoje(){
     main=`<div class="khead"><p class="kick" style="margin:0">${tr('Jogo principal · conta para a progressão')}</p><span>${tr('Dia {0} / {1}',dayNow(cur),cur.len)}${over&&s?' · '+tr('concluído'):''}</span></div>
     <h2 class="gname">${esc(cur.name)}</h2>${platChip(cur)?`<div style="margin:-6px 0 14px">${platChip(cur)}</div>`:''}
     <div class="pips" style="--n:${cur.len}" aria-hidden="true">${pips}</div>
-    ${tmBox()}
+    ${tmBox('main')}
     ${cur.note||cur.prog?`<div class="resume"><div><small>${tr('Progresso')}</small><p><b>${esc(cur.prog||'—')}</b></p></div><div><small>${tr('Onde ficaste')}</small><p>${esc(cur.note||'—')}</p></div></div>`:''}
     ${s?(sesEdit===s.id?sesForm(s):`<div class="done"><b>✓ ${tr('Jogado hoje')}</b><span>${s.min?fmtMin(s.min):''}</span>${editBtn(s)}<button class="ghost small" data-a="undo" data-id="${esc(s.id)}">${tr('Anular')}</button></div>`)+`
       ${over?`<p>${tr('Amanhã passa para <b>{0}</b>.',esc(nx?nx.name:cur.name))}</p>`:''}${advBox(cur,nx,t)}`
@@ -850,7 +850,7 @@ function vHoje(){
   else sec=done2+(sl.length?`<p class="kick2">${tr('Registar outro')}</p>`:'')+`<form id="f-sec"><label for="s-g">${tr('Jogo')}</label><select id="s-g">${p2.map(g=>`<option value="${esc(g.id)}"${g.id===ST.cfg.secId?' selected':''}>${esc(g.name)}${platOf(g.plat)?' · '+esc(platName(g.plat)):''}</option>`).join('')}</select>
     <div class="frow" style="margin-top:12px;grid-template-columns:minmax(0,1fr)"><div><label for="s-min">${tr('Minutos')}</label><input id="s-min" type="number" min="0" inputmode="numeric" placeholder="45"></div></div>
     <label for="s-note">${tr('Nota (opcional)')}</label><input id="s-note" placeholder="${tr('Ex.: base nova no deserto')}">
-    <div class="acts push"><button type="submit" class="pri">${tr('Joguei hoje')}</button></div></form>`;
+    <div class="acts push"><button type="submit" class="pri">${tr('Joguei hoje')}</button>${TM()?'':`<button type="button" class="ghost" data-a="tstart" data-id="sec">▶ ${tr('Começar a jogar')}</button>`}</div></form>`;
   const nb=nextBlocks();
   const hdl=cap(new Date().toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'}));
   const nm=(ST.cfg.userName||'').trim(),gt=nm?tr(greet()+', {0}',esc(nm)):tr(greet());
@@ -858,7 +858,7 @@ function vHoje(){
   const tmr=TM(),tg=tmr&&ST.games[tmr.gid];
   const st=tg&&!tmr.pausedAt?tr('A jogar <b>{0}</b> desde as {1}',esc(tg.name),new Date(tmr.first||tmr.start).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})):!cur?'':ST.sessions[t+'_'+cur.id]&&!ST.sessions[t+'_'+cur.id].adv?tr('<b>{0}</b>: dia {1} de {2} feito',esc(cur.name),Math.min(blockDays(cur),cur.len),cur.len):tr('Ainda não jogaste hoje · <b>{0}</b> espera por ti',esc(cur.name));
   const out=`<section class="band"><div class="wrap"><div class="shead greet"><div><span class="sub">${tr('Hoje')} · ${dl0}</span><h1>${gt}</h1></div><span class="mut st">${st}</span></div><div class="hgrid"><div class="mainp">${main}</div>
-  <aside class="card">${!cur?tmBox():''}<h3>${tr('Jogo secundário')}</h3><p class="mut" style="margin-top:0">${tr('Só conta para as estatísticas, não para os blocos.')}</p>${sec}</aside></div></div></section>
+  <aside class="card"><h3>${tr('Jogo secundário')}</h3><p class="mut" style="margin-top:0">${tr('Só conta para as estatísticas, não para os blocos.')}</p>${tmBox('side')}${sec}</aside></div></div></section>
   ${nb.length?`<section class="band"><div class="wrap"><h2 style="font-size:34px">${tr('Próximos blocos')}</h2><p class="mut" style="margin:4px 0 0">${tr('Os dias só avançam quando jogas o principal. Cada jogo volta ao ciclo até o terminares.')}</p>
   <div class="steps">${nb.map((g,i)=>{const d=i?0:blockDays(g);return `<div class="step${i?'':' now'}"><span>${i?tr(i===1?'A seguir · {0} dias':'Depois · {0} dias',g.len)+(advPending(g)?' · '+tr('{0} de {1} já feito',advPending(g),g.len):''):tr('Agora · dia {0} de {1}',dayNow(g),g.len)}</span><b>${esc(g.name)}</b>${platChip(g)}<div class="pips" style="--n:${g.len}" aria-hidden="true">${Array.from({length:g.len},(_,k)=>`<i class="${k<(i?advPending(g):d)?'on':''}"></i>`).join('')}</div></div>`}).join('')}</div></div></section>`:''}`;
   const rail=newsRail();
@@ -1134,10 +1134,10 @@ const hms=ms=>{const x=Math.floor(ms/1000);return Math.floor(x/3600)+':'+pad(Mat
 const hm=ms=>{const m=Math.floor(ms/60000);return Math.floor(m/60)+':'+pad(m%60)};
 const shortName=n=>{const a=(n||'').split(/ [-–:] /)[0];return a.length>14?a.slice(0,13)+'…':a};
 function tmGames(){const c=curGame();return [...(c?[c]:[]),...pool()]}
-function tmBox(){
-  const t=TM();
-  if(!t){const gs=tmGames();if(!gs.length)return '';
-    return `<div class="tstart"><button type="button" class="pri" data-a="tstart">▶ ${tr('Começar a jogar')}</button>${gs.length>1?`<select id="t-g" aria-label="${tr('Jogo')}">${gs.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}${g.role==='principal'?' ('+tr('principal')+')':''}</option>`).join('')}</select>`:''}</div>`}
+function tmBox(where){
+  const t=TM(),cur=curGame();
+  if(!t){if(where==='main'&&cur)return `<div class="tstart"><button type="button" class="pri" data-a="tstart" data-id="${esc(cur.id)}">▶ ${tr('Começar a jogar')}</button></div>`;return ''}
+  const isMain=cur&&t.gid===cur.id;if((where==='main')!==!!isMain)return '';
   const g=ST.games[t.gid],since=new Date(t.first||t.start).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
   return `<div class="tpanel${t.pausedAt?' paused':''}"><div><span class="tl"><i></i>${t.pausedAt?tr('Em pausa'):tr('A jogar desde as {0}',since)}${g&&g.id!==ST.cfg.currentId?' · '+esc(g.name):''}</span><b data-tm>${hms(tmEl(t))}</b><small>${tr('Continua a contar mesmo que feches a página ou mudes de dispositivo.')}</small></div>
   <div class="tbtns"><button type="button" class="pri" data-a="tstop">${tr('Parar e registar')}</button><button type="button" class="ghost" data-a="tpause">${tr(t.pausedAt?'Continuar':'Pausar')}</button><button type="button" class="ghost tdis" data-a="tdisc">${tr(tmDisc?'Confirmar: descartar':'Descartar')}</button></div></div>`;
@@ -1289,7 +1289,7 @@ const act={
   advopen:()=>{advOpen=!advOpen},
   sedit:id=>{sesEdit=id||null},
   finish:id=>{const g=ST.games[id];if(g){saveGame({...g,status:'terminado',done:T()});if(TM()&&TM().gid===id)saveCfg({timer:null});rotate(false);finStart(id);sugFor=null;window.scrollTo(0,0)}},
-  tstart:()=>{const s=document.getElementById('t-g'),gs=tmGames(),gid=s&&s.value||(gs[0]&&gs[0].id);if(!gid)return;const n=Date.now();tmDisc=false;saveCfg({timer:{gid,start:n,first:n,acc:0,pausedAt:null}})},
+  tstart:id=>{const gid=id==='sec'?(document.getElementById('s-g')||{}).value:id;if(!gid||!ST.games[gid])return;const n=Date.now();tmDisc=false;saveCfg({timer:{gid,start:n,first:n,acc:0,pausedAt:null}})},
   tpause:()=>{const t=TM();if(!t)return;const n=Date.now();saveCfg({timer:t.pausedAt?{...t,start:n,pausedAt:null}:{...t,acc:(t.acc||0)+Math.max(0,n-t.start),pausedAt:n}})},
   tdisc:()=>{if(!tmDisc){tmDisc=true;return}tmDisc=false;saveCfg({timer:null})},
   tstop:()=>{const t=TM();if(!t)return;const min=Math.max(1,Math.round(tmEl(t)/60000)),g=ST.games[t.gid];tmDisc=false;saveCfg({timer:null});if(!g)return;
