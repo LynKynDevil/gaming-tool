@@ -1,0 +1,774 @@
+/* Gaming Tool · Ações: o que cada botão (data-a) faz, formulários e eventos. */
+/* ---------- ações ---------- */
+const MAXSEC = 5;
+const secFull = () => {
+  if (pool().length >= MAXSEC) {
+    toast(tr('Só podes ter {0} jogos secundários ativos. Põe um em pausa ou termina-o primeiro.', MAXSEC));
+    return true;
+  }
+  return false;
+};
+function addGame(name, role, len, plat) {
+  name = name.trim();
+  if (!name) return;
+  if (role === 'secundario' && secFull()) return;
+  const all = games(),
+    max = all.length ? Math.max(...all.map(g => g.order || 0)) : 0;
+  saveGame({
+    id: uid(),
+    kind: 'game',
+    name,
+    role,
+    len: Math.max(1, Math.min(30, +len || ST.cfg.defLen || 4)),
+    status: 'ativo',
+    order: max + 1,
+    color: all.length % PAL.length,
+    note: '',
+    prog: '',
+    plat: plat || ST.cfg.defPlat || 'pc',
+    created: T()
+  });
+}
+function moveQ(id, dir) {
+  const cur = curGame(),
+    q = queue().filter(g => !cur || g.id !== cur.id),
+    i = q.findIndex(g => g.id === id),
+    j = i + dir;
+  if (i < 0 || j < 0 || j >= q.length) return;
+  const a = q[i],
+    b = q[j],
+    oa = a.order,
+    ob = b.order;
+  saveGame({ ...a, order: ob === oa ? ob + dir : ob });
+  saveGame({ ...b, order: oa });
+}
+const act = {
+  google: () => {
+    if (!FB) {
+      authErr = tr('O login ainda está a carregar. Tenta de novo daqui a um segundo.');
+      fbStart();
+      return;
+    }
+    authErr = '';
+    authOk = '';
+    FB.google().catch(e => {
+      if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return;
+      authErr = fbErr(e);
+      render(true);
+    });
+  },
+  authtab: id => {
+    const em = document.getElementById('u-email');
+    if (em) authEmail = em.value;
+    authTab = id === 'up' ? 'up' : 'in';
+    authErr = '';
+    authOk = '';
+  },
+  forgot: () => {
+    const em = document.getElementById('u-email'),
+      e = ((em && em.value) || '').trim();
+    authEmail = e;
+    authOk = '';
+    if (!e) {
+      authErr = tr('Escreve o teu email primeiro.');
+      return;
+    }
+    if (!FB) return;
+    authErr = '';
+    FB.reset(e)
+      .then(() => {
+        authOk = tr('Enviámos um email para {0} para mudares a palavra-passe.', e);
+        render(true);
+      })
+      .catch(x => {
+        authErr = fbErr(x);
+        render(true);
+      });
+  },
+  authview: id => {
+    authErr = '';
+    if (id === 'gh') {
+      const c = ghCfg();
+      if (c && c.repo && c.token) {
+        fbWanted = false;
+        ghOpen(c, false);
+        return;
+      }
+      authView = 'gh';
+    } else {
+      authView = 'login';
+      setStore('fb');
+    }
+  },
+  usefile: () => {
+    pick();
+  },
+  fbout: () => {
+    delStep = false;
+    try {
+      localStorage.removeItem(KEY);
+      localStorage.removeItem(GHK);
+      localStorage.removeItem(NK);
+    } catch (e) {}
+    gh = null;
+    NEWS = undefined;
+    if (FB) FB.signOut();
+  },
+  delno: () => {
+    delStep = false;
+  },
+  delacc: () => {
+    if (!delStep) {
+      delStep = true;
+      return;
+    }
+    delStep = false;
+    const u = fbUser;
+    if (!u || !FB) return;
+    (async () => {
+      try {
+        if (fbUnsub) {
+          fbUnsub();
+          fbUnsub = null;
+        }
+        await FB.del(u.uid);
+        try {
+          localStorage.removeItem(KEY);
+        } catch (e) {}
+        try {
+          await FB.delUser();
+          toast(tr('A tua conta e os teus dados foram apagados.'));
+        } catch (e) {
+          msg(tr('Os teus dados foram apagados. Para apagar também a conta, entra outra vez e repete.'));
+          FB.signOut();
+        }
+      } catch (e) {
+        msg(fbErr(e));
+      }
+    })();
+  },
+  store: id => {
+    if (id === mode) return;
+    const has = Object.keys(ST.games).length > 0;
+    if (id === 'fb') {
+      CARRY = mode !== 'gh' && has ? snap() : null;
+      setStore('fb');
+      mode = 'connect';
+      authView = 'login';
+      authTab = 'in';
+      history.replaceState(null, '', '#hoje');
+      fbStart();
+      return;
+    }
+    if (id === 'gh') {
+      CARRY = has ? snap() : null;
+      leaveFb();
+      const c = ghCfg();
+      if (c && c.repo && c.token) {
+        ghOpen(c, false);
+      } else {
+        mode = 'connect';
+        authView = 'gh';
+        history.replaceState(null, '', '#hoje');
+      }
+      return;
+    }
+    if (id === 'file') {
+      CARRY = has ? snap() : null;
+      pick().then(() => {
+        if (mode === 'file') leaveFb();
+      });
+    }
+  },
+  ghimport: () => {
+    (async () => {
+      try {
+        const cur = await ghRead();
+        if (!cur) {
+          toast(tr('O repositório ainda não tem dados.'));
+          return;
+        }
+        const nm = ST.cfg.userName;
+        useData(cur.data);
+        if (nm && !ST.cfg.userName) ST.cfg.userName = nm;
+        persist();
+        toast(
+          tr(
+            'Importei {0} jogos e {1} sessões do GitHub.',
+            Object.keys(ST.games).length,
+            Object.keys(ST.sessions).length
+          )
+        );
+        render(true);
+      } catch (e) {
+        msg(tr('Não consegui ler o GitHub: {0}', (e && e.message) || e));
+      }
+    })();
+  },
+  impno: () => {
+    saveCfg({ impNo: true });
+  },
+  ghoff: () => {
+    try {
+      localStorage.removeItem(GHK);
+    } catch (e) {}
+    gh = null;
+    NEWS = undefined;
+    setTimeout(() => wkNews(true), 0);
+  },
+  connect: () => {
+    connect();
+  },
+  repick: () => {
+    pick();
+  },
+  export: () => exportCopy(),
+  logout: () => ghLogout(),
+  preset: () => {
+    for (const role of ['principal', 'secundario'])
+      PRESET[role].forEach((n, i) => {
+        const g = findName(n),
+          order = -100 + i;
+        if (g) saveGame({ ...g, role, status: 'ativo', order });
+        else {
+          addGame(n, role, 4);
+          const ng = findName(n);
+          saveGame({ ...ng, order });
+        }
+      });
+    const cur = curGame(),
+      first = findName(PRESET.principal[0]);
+    if (!cur || (cur.id !== first.id && blockDays(cur) === 0))
+      saveCfg({ currentId: first.id, blockStart: T() });
+    if (!ST.cfg.secId || !pool().some(g => g.id === ST.cfg.secId))
+      saveCfg({ secId: findName(PRESET.secundario[0]).id });
+  },
+  undo: id => {
+    const x = ST.sessions[id];
+    if (x && x.adv && x.advUsed && x.gameId === ST.cfg.currentId)
+      saveCfg({ carry: Math.max(0, (ST.cfg.carry || 0) - 1) });
+    delSes(id);
+    sesEdit = null;
+    advOpen = false;
+  },
+  advopen: () => {
+    advOpen = !advOpen;
+  },
+  sedit: id => {
+    sesEdit = id || null;
+  },
+  finish: id => {
+    const g = ST.games[id];
+    if (g) {
+      saveGame({ ...g, status: 'terminado', done: T() });
+      if (TM() && TM().gid === id) saveCfg({ timer: null });
+      rotate(false);
+      finStart(id);
+      sugFor = null;
+      window.scrollTo(0, 0);
+    }
+  },
+  tstart: id => {
+    const gid = id === 'sec' ? (document.getElementById('s-g') || {}).value : id;
+    if (!gid || !ST.games[gid]) return;
+    const n = Date.now();
+    tmDisc = false;
+    saveCfg({ timer: { gid, start: n, first: n, acc: 0, pausedAt: null } });
+  },
+  tpause: () => {
+    const t = TM();
+    if (!t) return;
+    const n = Date.now();
+    saveCfg({
+      timer: t.pausedAt
+        ? { ...t, start: n, pausedAt: null }
+        : { ...t, acc: (t.acc || 0) + Math.max(0, n - t.start), pausedAt: n }
+    });
+  },
+  tdisc: () => {
+    if (!tmDisc) {
+      tmDisc = true;
+      return;
+    }
+    tmDisc = false;
+    saveCfg({ timer: null });
+  },
+  tstop: () => {
+    const t = TM();
+    if (!t) return;
+    const min = Math.max(1, Math.round(tmEl(t) / 60000)),
+      g = ST.games[t.gid];
+    tmDisc = false;
+    saveCfg({ timer: null });
+    if (!g) return;
+    const ex = ST.sessions[T() + '_' + g.id];
+    if (ex && !ex.adv) sesEdit = ex.id;
+    tmPre = { gid: g.id, min };
+    if (location.hash !== '#hoje') location.hash = '#hoje';
+    toast(tr('{0} min de {1}. Confirma o registo.', min, g.name));
+  },
+  jksave: id => {
+    if (jokers() < 1 || jkSaved().has(id)) return;
+    saveCfg({ jkLog: [...jkLog(), { s: -1, why: 'save', date: T(), day: id }] });
+    toast(tr('Sequência salva com 1 joker.'));
+  },
+  jkno: id => {
+    saveCfg({ jkNo: id });
+  },
+  jkext: id => {
+    const g = curGame();
+    if (!g || g.id !== id || jokers() < 1) return;
+    const used = jkLog().filter(x => x.why === 'ext' && x.gid === id && x.bs === ST.cfg.blockStart).length;
+    if (used >= 2) return;
+    saveCfg({
+      jkLog: [...jkLog(), { s: -1, why: 'ext', date: T(), gid: id, bs: ST.cfg.blockStart || T() }],
+      ext: extNow() + 1
+    });
+    toast(tr('{0} fica mais um dia: bloco de {1} dias.', g.name, blen(g)));
+  },
+  wpick: id => {
+    wPick = id || null;
+  },
+  wmove: id => {
+    const [a, d] = id.split('|'),
+      w = [...wish()],
+      i = w.findIndex(x => x.id === a),
+      j = i + +d;
+    if (i < 0 || j < 0 || j >= w.length) return;
+    [w[i], w[j]] = [w[j], w[i]];
+    saveCfg({ wish: w });
+  },
+  wdel: id => {
+    saveCfg({ wish: wish().filter(x => x.id !== id) });
+  },
+  wput: id => {
+    const [a, role] = id.split('|'),
+      x = wish().find(y => y.id === a);
+    if (!x) return;
+    if (role === 'secundario' && secFull()) return;
+    addGame(x.name, role, ST.cfg.defLen || 4, x.plat);
+    saveCfg({ wish: wish().filter(y => y.id !== a) });
+    wPick = null;
+    sugFor = null;
+    toast(tr('{0} entrou na fila.', x.name));
+  },
+  sugother: () => {
+    sugFor = null;
+    location.hash = '#fila';
+  },
+  sugno: () => {
+    sugFor = null;
+  },
+  frate: id => {
+    const q = document.getElementById('f-q');
+    if (q) finQ = q.value;
+    finR = finR === +id ? 0 : +id;
+  },
+  fhow: id => {
+    const q = document.getElementById('f-q');
+    if (q) finQ = q.value;
+    finK = id;
+  },
+  finno: () => {
+    const g = ST.games[finOpen];
+    finOpen = null;
+    if (g && g.role === 'principal' && !g.shelf && wish().length) sugFor = g.name;
+  },
+  finedit: id => {
+    finStart(id);
+    window.scrollTo(0, 0);
+  },
+  shelfall: () => {
+    shelfAll = true;
+  },
+  rsmode: id => {
+    if (rsMode !== id) {
+      rsMode = id;
+      rsKey = null;
+    }
+  },
+  rsnav: id => {
+    const r = rsRange();
+    if (+id > 0 && r.cur) return;
+    if (rsMode === 'ano') {
+      rsKey = String(+rsKey + +id);
+      return;
+    }
+    const d = pd(rsKey + '-01');
+    d.setMonth(d.getMonth() + +id);
+    rsKey = d.getFullYear() + '-' + pad(d.getMonth() + 1);
+  },
+  rsimg: () => {
+    try {
+      rsImg();
+    } catch (e) {
+      toast(tr('Não consegui criar a imagem.'));
+    }
+  },
+  rsgo: id => {
+    rsMode = 'mes';
+    rsKey = id;
+    saveCfg({ rsSeen: id });
+    location.hash = '#estatisticas';
+  },
+  rsno: id => {
+    saveCfg({ rsSeen: id });
+  },
+  skip: () => rotate(true),
+  up: id => moveQ(id, -1),
+  down: id => moveQ(id, 1),
+  edit: id => {
+    editing = editing === id ? null : id;
+    confirmDel = null;
+  },
+  now: id => {
+    const g = ST.games[id];
+    if (!g) return;
+    const cur = curGame();
+    if (cur) {
+      const max = Math.max(...queue().map(x => x.order));
+      saveGame({ ...cur, order: max + 1 });
+    }
+    startBlock(id, T());
+    editing = null;
+    location.hash = '#hoje';
+  },
+  del: id => {
+    if (confirmDel !== id) {
+      confirmDel = id;
+      return;
+    }
+    for (const s of sesList()) if (s.gameId === id) delSes(s.id);
+    delGame(id);
+    editing = null;
+    confirmDel = null;
+  },
+  day: id => {
+    selDay = selDay === id ? null : id;
+    sesEdit = null;
+  },
+  mprev: () => {
+    calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1);
+  },
+  mnext: () => {
+    calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1);
+  },
+  mtoday: () => {
+    calM = null;
+    selDay = T();
+  },
+  period: id => {
+    statsP = id;
+  },
+  sgame: id => {
+    sesG = id;
+    sesMore = false;
+    sesEdit = null;
+  },
+  speriod: id => {
+    sesP = id;
+    sesMore = false;
+  },
+  smore: () => {
+    sesMore = true;
+  },
+  lang: id => {
+    setLang(id);
+    if (wkOn()) setTimeout(() => wkNews(), 0);
+  },
+  newsf: id => {
+    newsF = id;
+  },
+  advmax: id => {
+    if (mode === 'connect') return;
+    saveCfg({ advMax: Math.max(0, Math.min(2, advMax() + +id)) });
+  },
+  newsn: id => {
+    if (mode === 'connect') return;
+    saveCfg({ newsN: Math.max(0, Math.min(5, newsN() + +id)) });
+  },
+  newskick: () => {
+    newsKick(true);
+  },
+  wknow: () => {
+    wkNews(true);
+    toast(tr('A procurar notícias…'));
+  },
+  copyyml: () => {
+    try {
+      navigator.clipboard.writeText(NEWS_YML).then(
+        () => toast(tr('Ficheiro copiado. Cola-o no GitHub.')),
+        () => msg(tr('Não consegui copiar. Seleciona e copia manualmente.'))
+      );
+    } catch (e) {
+      msg(tr('Não consegui copiar. Seleciona e copia manualmente.'));
+    }
+  },
+  deflen: id => {
+    if (mode === 'connect') return;
+    saveCfg({ defLen: Math.max(1, Math.min(30, (ST.cfg.defLen || 4) + +id)) });
+  },
+  alert: () => {
+    if (mode === 'connect') return;
+    saveCfg({ alert: ST.cfg.alert === false });
+  }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b || mode === 'loading') return;
+  if (b.dataset.a === 'pwshow') {
+    e.preventDefault();
+    const i = document.getElementById('u-pass');
+    if (i) {
+      const sh = i.type === 'password';
+      i.type = sh ? 'text' : 'password';
+      b.textContent = tr(sh ? 'Esconder' : 'Mostrar');
+    }
+    return;
+  }
+  e.preventDefault();
+  act[b.dataset.a] && act[b.dataset.a](b.dataset.id, b);
+  render(true);
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (mode === 'loading') return;
+  const f = e.target,
+    v = id => (document.getElementById(id) || {}).value || '',
+    t = T();
+  if (f.id === 'f-main') {
+    const g = curGame();
+    if (!g) return;
+    const prog = v('m-prog').trim(),
+      note = v('m-note').trim();
+    {
+      const o = ST.sessions[t + '_' + g.id];
+      if (o && o.adv && o.advUsed) saveCfg({ carry: Math.max(0, (ST.cfg.carry || 0) - 1) });
+    }
+    saveSes({
+      id: t + '_' + g.id,
+      date: t,
+      gameId: g.id,
+      kind: 'principal',
+      min: +v('m-min') || 0,
+      prog,
+      note,
+      at: Date.now()
+    });
+    saveGame({ ...g, prog, note });
+    const n = blockDays(g);
+    toast(tr('Registado: {0} · dia {1} de {2}', g.name, Math.min(n, blen(g)), blen(g)));
+  }
+  if (f.id === 'f-sec') {
+    const gid = v('s-g');
+    if (!ST.games[gid]) return;
+    saveSes({
+      id: t + '_' + gid,
+      date: t,
+      gameId: gid,
+      kind: 'secundario',
+      min: +v('s-min') || 0,
+      note: v('s-note').trim(),
+      at: Date.now()
+    });
+    if (ST.cfg.secId !== gid) saveCfg({ secId: gid });
+    toast(tr('Registado: {0} (secundário)', ST.games[gid].name));
+  }
+  if (f.id === 'f-adv') {
+    const nx = ST.games[v('v-g')];
+    if (nx && nx.role === 'principal') {
+      saveSes({
+        id: t + '_' + nx.id,
+        date: t,
+        gameId: nx.id,
+        kind: 'principal',
+        adv: true,
+        advUsed: false,
+        from: ST.cfg.currentId,
+        min: +v('v-min') || 0,
+        prog: v('v-prog').trim(),
+        note: v('v-note').trim(),
+        at: Date.now()
+      });
+      saveGame({ ...nx, prog: v('v-prog').trim(), note: v('v-note').trim() });
+      advOpen = false;
+      toast(tr('Dia adiantado para {0}. Ganhaste um joker!', nx.name));
+    }
+  }
+  if (f.id === 'f-sedit') {
+    const x = ST.sessions[f.dataset.id];
+    if (x) {
+      const nx = { ...x, min: +v('x-min') || 0, note: v('x-note').trim() };
+      if (x.kind === 'principal') nx.prog = v('x-prog').trim();
+      saveSes(nx);
+      const g = ST.games[x.gameId];
+      if (g && x.kind === 'principal') {
+        const lastP = sesList()
+          .filter(y => y.gameId === g.id && y.kind === 'principal')
+          .sort((a, b) => b.date.localeCompare(a.date))[0];
+        if (lastP && lastP.id === x.id) saveGame({ ...g, prog: nx.prog, note: nx.note });
+      }
+      toast(tr('Registo atualizado'));
+    }
+    sesEdit = null;
+  }
+  if (f.id === 'f-auth') {
+    const em = v('u-email').trim(),
+      pw = (document.getElementById('u-pass') || {}).value || '',
+      up = authTab === 'up',
+      nm = v('u-name').trim();
+    authEmail = em;
+    authErr = '';
+    authOk = '';
+    if (!FB) {
+      authErr = tr('O login ainda está a carregar. Tenta de novo daqui a um segundo.');
+      fbStart();
+      render(true);
+      return;
+    }
+    authBusy = true;
+    render(true);
+    if (up) PEND_NAME = nm;
+    (up ? FB.signUp(em, pw, nm) : FB.signIn(em, pw))
+      .catch(x => {
+        PEND_NAME = '';
+        authErr = fbErr(x);
+      })
+      .finally(() => {
+        authBusy = false;
+        if (mode === 'connect') render(true);
+      });
+    return;
+  }
+  if (f.id === 'f-gh') {
+    const repo = v('g-repo')
+        .trim()
+        .replace(/^https:\/\/github\.com\//, '')
+        .replace(/\/$/, ''),
+      token = v('g-tok').trim();
+    if (repo && token) ghOpen({ repo, token }, true);
+    return;
+  }
+  if (f.id === 'f-add') {
+    addGame(v('a-name'), v('a-role'), v('a-len'), v('a-plat'));
+  }
+  if (f.id === 'f-wish') {
+    const n = v('w-name').trim();
+    if (n) {
+      if (wish().some(x => x.name.toLowerCase() === n.toLowerCase()) || findName(n)) {
+        toast(tr('{0} já está na lista ou na fila.', n));
+        return;
+      }
+      saveCfg({
+        wish: [
+          ...wish(),
+          {
+            id: uid(),
+            name: n,
+            plat: v('w-plat') || ST.cfg.defPlat || 'pc',
+            note: v('w-note').trim(),
+            at: T()
+          }
+        ]
+      });
+    }
+  }
+  if (f.id === 'f-fin') {
+    const g = ST.games[f.dataset.id];
+    if (g) {
+      const first = !g.shelf;
+      saveGame({ ...g, rating: finR || null, how: finK, quote: v('f-q').trim(), shelf: true });
+      finOpen = null;
+      finQ = null;
+      toast(tr('{0} está na prateleira.', g.name));
+      if (first && g.role === 'principal' && wish().length) sugFor = g.name;
+    }
+  }
+  if (f.id === 'f-edit') {
+    const g = ST.games[f.dataset.id];
+    if (g) {
+      const role = v('e-role');
+      let order = g.order;
+      if (
+        role === 'secundario' &&
+        v('e-st') === 'ativo' &&
+        !(g.role === 'secundario' && g.status === 'ativo') &&
+        secFull()
+      )
+        return;
+      if (role === 'principal' && g.role !== 'principal')
+        order = Math.max(0, ...games().map(x => x.order || 0)) + 1;
+      const fin = v('e-st') === 'terminado' && g.status !== 'terminado';
+      saveGame({
+        ...g,
+        name: v('e-name').trim() || g.name,
+        role,
+        len: Math.max(1, Math.min(30, +v('e-len') || 4)),
+        status: v('e-st'),
+        plat: v('e-plat') || g.plat || '',
+        prog: v('e-prog').trim(),
+        note: v('e-note').trim(),
+        order,
+        ...(fin ? { done: T() } : {})
+      });
+      editing = null;
+      if (fin) {
+        finStart(g.id);
+        window.scrollTo(0, 0);
+      }
+    }
+  }
+  if (document.activeElement) document.activeElement.blur();
+  render(true);
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'imp' && t.files[0]) {
+    try {
+      useData(JSON.parse(await t.files[0].text()));
+      persist();
+      toast(tr('Cópia importada'));
+      render(true);
+    } catch (err) {
+      msg(tr('Esse ficheiro não é uma cópia válida.'));
+    }
+    return;
+  }
+  if (t.id === 'v-g') {
+    const g = ST.games[t.value];
+    if (g) {
+      const a = document.getElementById('v-prog'),
+        b = document.getElementById('v-note');
+      if (a) a.value = g.prog || '';
+      if (b) b.value = g.note || '';
+    }
+    return;
+  }
+  if (t.id === 'p-name' && mode !== 'connect') {
+    saveCfg({ userName: t.value.trim().slice(0, 40) });
+    render(true);
+    return;
+  }
+  if (t.id === 'p-plat' && mode !== 'connect') {
+    saveCfg({ defPlat: t.value });
+    render(true);
+    return;
+  }
+  if (t.id === 'a-role' || t.id === 'e-role') t.form.classList.toggle('nolen', t.value === 'secundario');
+});
+document.addEventListener('focusout', () =>
+  setTimeout(() => {
+    if (pending) render();
+  }, 50)
+);
+addEventListener('hashchange', () => {
+  editing = null;
+  sesEdit = null;
+  render(true);
+  scrollTo(0, 0);
+});
+setInterval(() => render(), 60000);
+setInterval(() => {
+  if (mode === 'gh' || mode === 'fb') ghNews();
+  wkNews();
+}, 1800000);
