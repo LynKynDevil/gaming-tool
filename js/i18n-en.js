@@ -1,5 +1,7 @@
 /* Gaming Tool · Traduções EN: chave = texto em português, valor = texto em inglês. Usadas por tr(). */
 const EN = {
+  'Dia sem jogo': 'Day without play',
+  'bloco concluído': 'block completed',
   'Termina <b>{0}</b> se jogares todos os dias': 'Ends <b>{0}</b> if you play every day',
   'Adicionar jogo': 'Add game',
   'Adicionar à fila': 'Add to queue',

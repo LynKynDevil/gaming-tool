@@ -44,8 +44,12 @@ function vCal() {
   for (const x of sesList()) (byDate[x.date] = byDate[x.date] || []).push(x);
   const info = k =>
     pl[k] ? { ...pl[k], played: true } : k >= t && fc[k] ? { ...fc[k], played: false } : null;
-  const seen = new Set(),
+  const f0 = sesList()
+      .map(x => x.date)
+      .sort()[0],
+    seen = new Set(),
     weeks = [];
+  let anyMiss = false;
   for (let w = 0; w < 6; w++) {
     const days = [];
     for (let c = 0; c < 7; c++) {
@@ -61,8 +65,10 @@ function vCal() {
         out = d.getMonth() !== m,
         secs = (byDate[k] || []).filter(x => (x.kind === 'secundario' || x.adv) && ST.games[x.gameId]),
         sg = secs.length && ST.games[secs[0].gameId];
-      const jkd = jkSaved().has(k);
-      cells += `${jkd ? `<span class="cjk" style="grid-column:${c + 1}" title="${tr('Dia salvo com joker')}">${JK}</span>` : ''}<button class="cday${out ? ' out' : ''}${k === t ? ' today' : ''}${k === selDay ? ' sel' : ''}${jkd ? ' jk' : ''}" style="grid-column:${c + 1}" data-a="day" data-id="${k}" aria-label="${fmtD(k)}"></button><span class="cnum" style="grid-column:${c + 1}">${d.getDate()}${k === t ? '<span class="hj"> · ' + tr('hoje') + '</span>' : ''}</span>${sg ? `<span class="csec" style="grid-column:${c + 1}"><i></i>${esc(sg.name)}${secs.length > 1 ? ' +' + (secs.length - 1) : ''}</span>` : ''}`;
+      const jkd = jkSaved().has(k),
+        miss = f0 && k > f0 && k < t && !(byDate[k] || []).length && !jkd;
+      if (miss) anyMiss = true;
+      cells += `${jkd ? `<span class="cjk" style="grid-column:${c + 1}" title="${tr('Dia salvo com joker')}">${JK}</span>` : ''}<button class="cday${out ? ' out' : ''}${k === t ? ' today' : ''}${k === selDay ? ' sel' : ''}${jkd ? ' jk' : ''}" style="grid-column:${c + 1}" data-a="day" data-id="${k}" aria-label="${fmtD(k)}"></button><span class="cnum" style="grid-column:${c + 1}">${d.getDate()}${k === t ? '<span class="hj"> · ' + tr('hoje') + '</span>' : ''}</span>${miss ? `<span class="cmiss" style="grid-column:${c + 1}" title="${tr('Dia sem jogo')}">–</span>` : ''}${sg ? `<span class="csec" style="grid-column:${c + 1}"><i></i>${esc(sg.name)}${secs.length > 1 ? ' +' + (secs.length - 1) : ''}</span>` : ''}`;
     });
     for (let c = 0; c < 7;) {
       const a = info(ymd(days[c]));
@@ -107,8 +113,13 @@ function vCal() {
   const mBlocks = Object.entries(pl).filter(
     ([k, v]) => k.startsWith(pre) && ST.games[v.id] && v.n === (v.len || ST.games[v.id].len)
   ).length;
-  const cnt = {};
-  for (const x of ms) cnt[x.gameId] = (cnt[x.gameId] || 0) + 1;
+  const cnt = {},
+    cmin = {};
+  for (const x of ms) {
+    cnt[x.gameId] = (cnt[x.gameId] || 0) + 1;
+    cmin[x.gameId] = (cmin[x.gameId] || 0) + (+x.min || 0);
+  }
+  const mMin = ms.reduce((a, x) => a + (+x.min || 0), 0);
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0],
     tg = top && ST.games[top[0]];
   const mn = cap(first.toLocaleDateString(LOC, { month: 'long', year: 'numeric' }));
@@ -116,7 +127,7 @@ function vCal() {
   return `<section class="band"><div class="wrap">
   <div class="calnav"><h1>${mn}</h1><button class="small" data-a="mprev" aria-label="${tr('Mês anterior')}">←</button><button class="small" data-a="mtoday">${tr('Hoje')}</button><button class="small" data-a="mnext" aria-label="${tr('Mês seguinte')}">→</button></div>
   <div class="cgrid">
-  <section class="cal"><div class="cdow">${[0, 1, 2, 3, 4, 5, 6].map(i => `<span>${wdName(i, 'short')}</span>`).join('')}</div>${weeks.join('')}
+  <section class="cal"><div class="cdow">${[0, 1, 2, 3, 4, 5, 6].map(i => `<span><b class="wl">${wdName(i, 'short')}</b><b class="wn">${wdName(i, 'narrow')}</b></span>`).join('')}</div>${weeks.join('')}
   <div class="legend">${[...seen]
     .map(id => {
       const g = ST.games[id];
@@ -124,8 +135,8 @@ function vCal() {
     })
     .join(
       ''
-    )}<span><i class="dash"></i>${tr('Previsto se jogares todos os dias')}</span><span><i class="dot"></i>${tr('Secundário')}</span></div></section>
+    )}<span><i class="dash"></i>${tr('Previsto se jogares todos os dias')}</span><span><i class="dot"></i>${tr('Secundário')}</span>${anyMiss ? `<span><b class="lmiss">–</b>${tr('Dia sem jogo')}</span>` : ''}</div></section>
   <aside class="card cside"><div><span class="lbl" style="color:#a80000">${tr('Dia selecionado')}</span><h2>${sdl}</h2></div>${det}
-  <div class="msum"><span class="lbl">${tr('Este mês')}</span><div><div><b>${mDays}</b><span>${tr('dias com jogo')}</span></div><div><b>${mBlocks}</b><span>${tr('blocos concluídos')}</span></div>${tg ? `<div class="top"><b>${esc(tg.name)}</b><span>${tr(cnt[top[0]] === 1 ? 'o mais jogado · {0} dia' : 'o mais jogado · {0} dias', cnt[top[0]])}</span></div>` : ''}</div></div></aside>
+  <div class="msum"><span class="lbl">${tr('Este mês')}</span><div><div><b>${mDays}</b><span>${tr('dias com jogo')}</span></div><div><b>${mBlocks}</b><span>${tr(mBlocks === 1 ? 'bloco concluído' : 'blocos concluídos')}</span></div><div><b>${mMin ? kMin(mMin) : '0'}</b><span>${tr('jogadas')}</span></div>${tg ? `<div class="top"><b>${esc(tg.name)}</b><span>${tr(cnt[top[0]] === 1 ? 'o mais jogado · {0} dia' : 'o mais jogado · {0} dias', cnt[top[0]])}${cmin[top[0]] ? ' · ' + kMin(cmin[top[0]]) : ''}</span></div>` : ''}</div></div></aside>
   </div></div></section>`;
 }

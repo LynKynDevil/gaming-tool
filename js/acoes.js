@@ -446,6 +446,12 @@ const act = {
   day: id => {
     selDay = selDay === id ? null : id;
     sesEdit = null;
+    /* no telemóvel o detalhe fica por baixo do calendário: leva o ecrã até ele */
+    if (selDay && innerWidth <= 820)
+      setTimeout(
+        () => document.querySelector('.cside')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+        50
+      );
   },
   mprev: () => {
     calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1);

@@ -1765,3 +1765,48 @@ aside .tbtns .tdis {
 .fhead .pri {
   white-space: nowrap;
 }
+/* ---------- Calendário revisto (16 dez) ---------- */
+.cgrid > .cal,
+.cgrid > .cside {
+  align-self: flex-start;
+}
+.cdow .wn {
+  display: none;
+}
+.cdow b {
+  font-weight: 400;
+}
+.cmiss {
+  grid-row: 2/4;
+  align-self: center;
+  justify-self: center;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1;
+  color: #4a4d53;
+  pointer-events: none;
+}
+.legend .lmiss {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 20px;
+  color: #8a8e95;
+}
+@media (max-width: 560px) {
+  .cdow .wl {
+    display: none;
+  }
+  .cdow .wn {
+    display: inline;
+    font-weight: 700;
+  }
+  .cmiss {
+    font-size: 18px;
+  }
+}
+.cside .msum > div {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.4fr);
+}
+.cside .msum > div > div:not(.top) b {
+  white-space: nowrap;
+}
