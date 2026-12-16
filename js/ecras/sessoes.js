@@ -60,7 +60,9 @@ function vSes() {
     const c = curGame();
     sesG = c && per[c.id] ? c.id : Object.keys(per).find(id => ST.games[id]) || gs[0].id;
   }
-  const ord = (a, b) => (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name);
+  /* jogos com sessões primeiro; os sem sessões ficam no fim de cada grupo */
+  const has = g => (per[g.id] ? 0 : 1),
+    ord = (a, b) => has(a) - has(b) || (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name);
   const grp = [
     [
       'Principais',
@@ -72,7 +74,9 @@ function vSes() {
     ],
     [
       'Terminados',
-      gs.filter(g => g.status === 'terminado').sort((a, b) => (b.done || '').localeCompare(a.done || ''))
+      gs
+        .filter(g => g.status === 'terminado')
+        .sort((a, b) => has(a) - has(b) || (b.done || '').localeCompare(a.done || ''))
     ],
     ['Abandonados', gs.filter(g => g.status === 'abandonado').sort(ord)]
   ];
@@ -84,11 +88,18 @@ function vSes() {
         l
           .map(g => {
             const q = per[g.id];
-            return `<button type="button" class="g" data-a="sgame" data-id="${esc(g.id)}" aria-pressed="${g.id === sesG}"><i style="background:${col(g)}"></i><span class="w"><b>${esc(g.name)}</b><span class="m">${q ? cntS(q.n) + ' · ' + fmtMin(q.m) : tr('sem sessões')}</span></span></button>`;
+            return `<button type="button" class="g${q ? '' : ' none'}" data-a="sgame" data-id="${esc(g.id)}" aria-pressed="${g.id === sesG}"><i style="background:${col(g)}"></i><span class="w"><b>${esc(g.name)}</b><span class="m">${q ? cntS(q.n) + ' · ' + fmtMin(q.m) : tr('sem sessões')}</span></span></button>`;
           })
           .join('')
     )
     .join('')}</div></aside>`;
+  const gsel = `<label class="gsel"><span>${tr('Jogo')}</span><select id="s-gsel" style="--c:${col(ST.games[sesG])}">${grp
+    .filter(([, l]) => l.length)
+    .map(
+      ([h, l]) =>
+        `<optgroup label="${esc(tr(h))}">${l.map(g => `<option value="${esc(g.id)}"${g.id === sesG ? ' selected' : ''}>${esc(g.name)}${per[g.id] ? '' : ' · ' + tr('sem sessões')}</option>`).join('')}</optgroup>`
+    )
+    .join('')}</select></label>`;
   const g = ST.games[sesG],
     pr = g.role === 'principal';
   const from = sesP === '30' ? addD(t, -29) : sesP === 'ano' ? t.slice(0, 4) + '-01-01' : '0000';
@@ -187,10 +198,15 @@ function vSes() {
         `<button class="small${sesP === k ? ' on' : ''}" data-a="speriod" data-id="${k}">${tr(l)}</button>`
     )
     .join('')}</div></div>
+   ${
+     g.status === 'terminado' && (g.rating || g.how || g.quote || g.done)
+       ? `<div class="sfic">${g.rating ? `<em>${g.rating}<small>/10</small></em>` : ''}<div><span class="lbl">${[g.done ? tr('Terminado a {0}', dShort(g.done)) : tr('Terminado'), g.how === '100' ? '100%' : g.how ? tr('História') : '', g.shelf ? tr('na prateleira') : ''].filter(Boolean).join(' · ')}</span>${g.quote ? `<i>“${esc(g.quote)}”</i>` : ''}</div><button type="button" class="ghost small" data-a="finedit" data-id="${esc(g.id)}">${tr('Editar ficha')}</button></div>`
+       : ''
+   }
    <div class="skp">${kp.map(([l, v, r]) => `<div><b${r && v ? ' class="r"' : ''}>${v}</b><span>${l}</span></div>`).join('')}</div>
    ${fs.length ? `<span class="mut" style="font-size:15px">${tr('Primeira sessão: {0} · última: {1}', dLong(fs[0]), fs[fs.length - 1] === t ? tr('hoje') : dLong(fs[fs.length - 1]))}</span>` : ''}</div>`;
   const body = groups.length
     ? `<div class="card slist">${shown.map(x => `<div class="sblk"><h3>${x.title}</h3><span>${x.sub}</span></div>` + x.ss.map(row).join('')).join('')}${!sesMore && hidden ? `<div class="smore"><button class="ghost small" data-a="smore">${tr('Mostrar sessões mais antigas ({0})', hidden)}</button></div>` : ''}</div>`
     : `<div class="card slist"><p class="mut">${tr(mine.length ? 'Sem registos neste período.' : 'Ainda sem sessões para este jogo.')}</p></div>`;
-  return `<section class="band"><div class="wrap">${head}${shelfSec()}<div class="sgrid">${list}<section class="sdet">${hero}${body}</section></div></div></section>`;
+  return `<section class="band"><div class="wrap">${head}${gsel}<div class="sgrid">${list}<section class="sdet">${hero}${body}</section></div>${shelfSec()}</div></section>`;
 }

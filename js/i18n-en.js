@@ -1,5 +1,8 @@
 /* Gaming Tool · Traduções EN: chave = texto em português, valor = texto em inglês. Usadas por tr(). */
 const EN = {
+  'Terminado a {0}': 'Finished {0}',
+  'na prateleira': 'on the shelf',
+  'Editar ficha': 'Edit card',
   'Dia sem jogo': 'Day without play',
   'bloco concluído': 'block completed',
   'Termina <b>{0}</b> se jogares todos os dias': 'Ends <b>{0}</b> if you play every day',
@@ -12,7 +15,7 @@ const EN = {
   '{0} no total': '{0} in total',
   'Terminado a <b>{0}</b>': 'Finished <b>{0}</b>',
   '{0} jogadas': '{0} played',
-  'Ver a prateleira nas Estatísticas →': 'See the shelf in Statistics →',
+  'Ver a prateleira nas Sessões →': 'See the shelf in Sessions →',
   'Mostrar só os 3 mais recentes': 'Show only the 3 most recent',
   'Outras ações': 'Other actions',
   'Passar a vez para {0}': 'Skip to {0}',

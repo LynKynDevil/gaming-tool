@@ -1810,3 +1810,73 @@ aside .tbtns .tdis {
 .cside .msum > div > div:not(.top) b {
   white-space: nowrap;
 }
+/* ---------- Sessões revistas (16 dez) ---------- */
+.sgames .g.none {
+  opacity: 0.45;
+}
+.sgames .g.none[aria-pressed='true'] {
+  opacity: 1;
+}
+.gsel {
+  display: none;
+}
+.sfic {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px 18px;
+  align-items: center;
+  background: #fff;
+  border-radius: 4px;
+  padding: 14px 16px;
+  border-left: 4px solid var(--c);
+  margin: 12px 0;
+}
+.sfic em {
+  font-style: normal;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+}
+.sfic em small {
+  font-size: 18px;
+  color: var(--mut);
+}
+.sfic .lbl {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mut);
+}
+.sfic i {
+  display: block;
+}
+.sdet + .shelf,
+.sgrid + .shelf {
+  margin-top: 24px;
+}
+@media (max-width: 700px) {
+  .sgames {
+    display: none;
+  }
+  .gsel {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 16px;
+  }
+  .gsel span {
+    font-size: 14px;
+    color: var(--mut);
+  }
+  .gsel select {
+    font-weight: 600;
+    border-left: 4px solid var(--c);
+  }
+  .sfic {
+    grid-template-columns: 1fr;
+  }
+  .sfic .ghost {
+    justify-self: start;
+  }
+}

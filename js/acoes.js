@@ -741,6 +741,13 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target;
+  if (t.id === 's-gsel') {
+    sesG = t.value;
+    sesMore = false;
+    sesEdit = null;
+    render(true);
+    return;
+  }
   if (t.id === 'imp' && t.files[0]) {
     try {
       useData(JSON.parse(await t.files[0].text()));

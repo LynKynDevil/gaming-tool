@@ -120,7 +120,7 @@ function finSec(te, cur) {
       return `<div class="fin${ed ? ' open' : ''}" style="--c:${col(g)}"><i></i><div class="fi"><b>${esc(g.name)}</b><div class="fm">${platChip(g)}<span>${meta}</span></div></div><div class="fr">${g.rating ? `<em>${g.rating}<small>/10</small></em>` : ''}<button class="small ghost" data-a="edit" data-id="${esc(g.id)}">${ed ? tr('Fechar') : tr('Editar')}</button></div>${ed ? editForm(g, cur) : ''}</div>`;
     })
     .join('');
-  return `<div class="sec-h"><h2>${tr('Terminados')} <span class="cnt">${te.length}</span></h2><a class="shlink" href="#estatisticas">${tr('Ver a prateleira nas Estatísticas →')}</a></div><div class="fins">${rows}</div>${all.length > 3 ? `<button type="button" class="lnk2" data-a="finall">${finAll ? tr('Mostrar só os 3 mais recentes') : tr('Ver todos ({0})', all.length)}</button>` : ''}`;
+  return `<div class="sec-h"><h2>${tr('Terminados')} <span class="cnt">${te.length}</span></h2><a class="shlink" href="#sessoes">${tr('Ver a prateleira nas Sessões →')}</a></div><div class="fins">${rows}</div>${all.length > 3 ? `<button type="button" class="lnk2" data-a="finall">${finAll ? tr('Mostrar só os 3 mais recentes') : tr('Ver todos ({0})', all.length)}</button>` : ''}`;
 }
 
 function vFila() {
