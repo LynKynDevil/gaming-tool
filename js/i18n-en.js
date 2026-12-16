@@ -1,5 +1,15 @@
 /* Gaming Tool · Traduções EN: chave = texto em português, valor = texto em inglês. Usadas por tr(). */
 const EN = {
+  'Outras ações': 'Other actions',
+  'Passar a vez para {0}': 'Skip to {0}',
+  'Começa <b>{0}</b>': 'Starts <b>{0}</b>',
+  'se jogares todos os dias': 'if you play every day',
+  'Só tens 1 jogo no ciclo': 'You only have 1 game in the cycle',
+  'Só tens {0} jogos no ciclo': 'You only have {0} games in the cycle',
+  'Junta mais na Fila ou na lista Quero jogar.': 'Add more in the Queue or the Want to play list.',
+  'Mostrar menos': 'Show less',
+  '+1 notícia': '+1 story',
+  '+{0} notícias': '+{0} stories',
   'repositório não encontrado ou o token não tem acesso a ele':
     'repository not found, or the token has no access to it',
   'erro {0}': 'error {0}',
@@ -558,7 +568,8 @@ const EN = {
     "On wide screens a column shows the latest news for your active games; on smaller screens it's at the end of the Today screen. With an account they appear on their own; with GitHub, turn them on in Settings › Data. Choose how many per game in Preferences (0 turns them off).",
   'automáticas (Google News), verificadas {0}': 'automatic (Google News), checked {0}',
   'automáticas (Google News)': 'automatic (Google News)',
-  'automáticas (Bing Notícias e Google News), verificadas {0}': 'automatic (Bing News and Google News), checked {0}',
+  'automáticas (Bing Notícias e Google News), verificadas {0}':
+    'automatic (Bing News and Google News), checked {0}',
   'automáticas (Bing Notícias e Google News)': 'automatic (Bing News and Google News)',
   'Fonte: Bing Notícias e Google News. Os links abrem o artigo no site original.':
     'Source: Bing News and Google News. Links open the article on the original site.',

@@ -1436,3 +1436,148 @@ aside .tbtns .tdis {
     transition: none !important;
   }
 }
+/* ---------- Hoje revisto (16 dez) ---------- */
+.oacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 18px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #2a2c30;
+}
+.oacts > span {
+  font-size: 14px;
+  color: #7d8189;
+}
+.lnk {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #a3a7ae;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.lnk:hover {
+  color: #fff;
+}
+.card .done .dnote {
+  grid-column: 1/-1;
+  font-size: 15px;
+  color: var(--mut);
+  margin-top: -4px;
+}
+.kick2.sep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.kick2.sep::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #b9bcc1;
+}
+.step .when {
+  margin: 0;
+  font-size: 15px;
+}
+.step .when b {
+  font-family: Barlow, system-ui, sans-serif;
+  font-size: 15px;
+}
+.step .when span {
+  font-size: 15px;
+  font-weight: 400;
+}
+.step.more {
+  background: transparent;
+  border: 2px dashed #9a9ea5;
+  justify-content: center;
+  gap: 4px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.step.more b {
+  font-family: Barlow, system-ui, sans-serif;
+  font-size: 17px;
+}
+.step.more span {
+  font-weight: 400;
+  font-size: 15px;
+}
+.step.more:hover {
+  border-color: var(--ink);
+}
+.ngrid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.nmore {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  opacity: 0.85;
+}
+.nmore:hover {
+  opacity: 1;
+}
+@media (min-width: 900px) and (max-width: 1499px) {
+  .ngrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px 32px;
+    align-items: start;
+  }
+}
+.jchip.jm {
+  display: none;
+}
+.gline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+@media (max-width: 560px) {
+  .jchip.jm {
+    display: inline-flex;
+  }
+  .jchip.jd {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  header nav#nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    overflow: visible;
+  }
+  header nav#nav a {
+    text-align: center;
+    padding: 8px 4px;
+    background: #1a1b1e;
+    white-space: nowrap;
+  }
+  header nav#nav a[aria-current='page'] {
+    background: var(--acc);
+  }
+}

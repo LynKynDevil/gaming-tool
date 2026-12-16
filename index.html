@@ -22,6 +22,7 @@ header b svg{flex:none}
 nav a{color:var(--sil);text-decoration:none;padding:10px 16px;border-radius:4px;font-weight:600}
 nav a:hover{color:#fff}
 nav a[aria-current=page]{background:var(--acc);color:#fff}
+@media(max-width:560px){#toast{left:16px!important;right:16px;transform:none!important;bottom:16px!important;text-align:center}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--hero);color:#fff;border-left:0;padding:12px 20px;border-radius:4px;box-shadow:0 0 0 2px var(--acc);font-weight:600;z-index:9;max-width:calc(100% - 32px)}
 #where{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:28px max(5vw,16px,calc((100% - 1240px)/2)) 40px;font-size:15px;color:var(--mut)}
 #where:empty{display:none}

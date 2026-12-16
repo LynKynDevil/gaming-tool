@@ -479,6 +479,10 @@ const act = {
   newsf: id => {
     newsF = id;
   },
+  newsmore: id => {
+    if (newsOpen.has(id)) newsOpen.delete(id);
+    else newsOpen.add(id);
+  },
   advmax: id => {
     if (mode === 'connect') return;
     saveCfg({ advMax: Math.max(0, Math.min(2, advMax() + +id)) });
