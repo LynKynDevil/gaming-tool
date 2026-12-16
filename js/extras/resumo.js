@@ -4,6 +4,12 @@ let rsMode = 'mes',
   rsKey = null;
 function rsRange() {
   const t = T();
+  if (rsMode === 'sempre') {
+    const f = sesList()
+      .map(x => x.date)
+      .sort()[0];
+    return { from: f || t, to: t, title: tr('Desde o início'), cur: true, all: true };
+  }
   if (!rsKey) rsKey = rsMode === 'mes' ? t.slice(0, 7) : t.slice(0, 4);
   if (rsMode === 'mes') {
     const from = rsKey + '-01',
@@ -45,7 +51,10 @@ function rsCalc(from, to) {
     .map(([id, v]) => ({ g: ST.games[id], ...v }))
     .filter(r => r.g)
     .sort((a, b) => b.m - a.m || b.d.size - a.d.size);
-  const fins = games().filter(g => g.status === 'terminado' && g.done && g.done >= from && g.done <= to);
+  const fins = games()
+    .filter(g => g.status === 'terminado' && g.done && g.done >= from && g.done <= to)
+    .sort((a, b) => b.done.localeCompare(a.done));
+  const spent = jkLog().filter(x => x.s < 0 && x.date >= from && x.date <= end).length;
   const tot = end < from ? 0 : Math.round((pd(end) - pd(from)) / 864e5) + 1;
   return {
     ss,
@@ -56,7 +65,8 @@ function rsCalc(from, to) {
     fins,
     jok:
       ss.filter(x => x.adv).length + jkLog().filter(x => x.s > 0 && x.date >= from && x.date <= end).length,
-    tot
+    tot,
+    spent
   };
 }
 function rsTop(R) {
@@ -74,24 +84,54 @@ function rsTop(R) {
       .join(' · ')
   };
 }
+/* dias seguidos até hoje (inclui dias salvos com joker) */
+function curStreak() {
+  const allD = playDays(),
+    t = T();
+  let n = 0,
+    d = allD.has(t) ? t : addD(t, -1);
+  while (allD.has(d)) {
+    n++;
+    d = addD(d, -1);
+  }
+  let rec = 0,
+    run = 0,
+    prev = null;
+  for (const x of [...allD].sort()) {
+    run = prev && addD(prev, 1) === x ? run + 1 : 1;
+    rec = Math.max(rec, run);
+    prev = x;
+  }
+  return { n, rec };
+}
 function vResumo() {
   if (!sesList().length) return '';
   const r = rsRange(),
     R = rsCalc(r.from, r.to),
     top = rsTop(R),
     mx = Math.max(1, ...R.rows.map(x => x.m));
+  const sk = curStreak(),
+    avg = R.days ? Math.round(R.mins / R.days) : 0;
+  /* [valor, rótulo, pormenor, vermelho] */
   const kp = [
-    [R.mins ? kMin(R.mins) : '—', 'jogadas'],
-    [R.days, tr('dias com jogo, de {0}', R.tot), 1],
-    [R.rec, 'dias seguidos (recorde)', 0, 1],
-    [R.fins.length, R.fins.length === 1 ? 'jogo terminado' : 'jogos terminados'],
-    [R.jok, 'jokers']
+    [R.mins ? kMin(R.mins) : '—', tr('jogadas'), avg ? tr('média {0} por dia', kMin(avg)) : ''],
+    [R.days, tr('dias com jogo'), tr(R.tot === 1 ? 'de {0} dia' : 'de {0} dias', R.tot)],
+    r.cur
+      ? [sk.n, tr('dias seguidos'), tr('recorde: {0}', sk.rec), 1]
+      : [R.rec, tr('dias seguidos'), tr('o máximo neste período'), 1],
+    [
+      R.fins.length,
+      tr(R.fins.length === 1 ? 'jogo terminado' : 'jogos terminados'),
+      R.fins[0] ? esc(R.fins[0].name) : ''
+    ],
+    [R.jok, tr('jokers'), tr('{0} ganhos · {1} gastos', R.jok, R.spent)]
   ];
-  const bars = R.rows.filter(x => x.m).slice(0, 6);
-  return `<section class="rsb"><div class="rsh"><div><button type="button" class="ghost" data-a="rsnav" data-id="-1" aria-label="${tr(rsMode === 'mes' ? 'Mês anterior' : 'Ano anterior')}">←</button><h2>${esc(r.title)}</h2><button type="button" class="ghost" data-a="rsnav" data-id="1" aria-label="${tr(rsMode === 'mes' ? 'Mês seguinte' : 'Ano seguinte')}"${r.cur ? ' disabled' : ''}>→</button></div>
+  const bars = R.rows.slice(0, 6);
+  return `<section class="rsb"><div class="rsh"><div>${r.all ? '' : `<button type="button" class="ghost" data-a="rsnav" data-id="-1" aria-label="${tr(rsMode === 'mes' ? 'Mês anterior' : 'Ano anterior')}">←</button>`}<h2>${esc(r.title)}</h2>${r.all ? '' : `<button type="button" class="ghost" data-a="rsnav" data-id="1" aria-label="${tr(rsMode === 'mes' ? 'Mês seguinte' : 'Ano seguinte')}"${r.cur ? ' disabled' : ''}>→</button>`}</div>
   <div class="seg2" role="group" aria-label="${tr('Período')}">${[
     ['mes', 'Mês'],
-    ['ano', 'Ano']
+    ['ano', 'Ano'],
+    ['sempre', 'Sempre']
   ]
     .map(
       ([k, l]) =>
@@ -100,9 +140,9 @@ function vResumo() {
     .join('')}</div></div>
   ${
     R.ss.length
-      ? `<div class="rkp">${kp.map(([v, l, raw, red]) => `<div><b${red && v ? ' class="r"' : ''}>${v}</b><span>${raw ? l : tr(l)}</span></div>`).join('')}</div>
-  <div class="rgrid">${bars.length ? `<div class="rbars"><span class="lb">${tr('Horas por jogo')}</span>${bars.map(x => `<div class="rbar" style="--c:${col(x.g)}"><span>${esc(x.g.name)}</span><div><i style="width:${Math.max(2, (x.m / mx) * 100)}%"></i></div><b>${kMin(x.m)}</b></div>`).join('')}</div>` : '<div></div>'}
-  ${top ? `<div class="rtop"><span class="k" style="display:block;font-size:14px;font-weight:600;color:var(--acc2)">${tr(rsMode === 'mes' ? 'Jogo do mês' : 'Jogo do ano')}</span><b>${esc(top.g.name)}</b><span>${esc(top.line)}</span></div>` : ''}</div>
+      ? `<div class="rkp">${kp.map(([v, l, d, red]) => `<div><b${red && v ? ' class="r"' : ''}>${v}</b><span>${l}</span>${d ? `<small>${d}</small>` : ''}</div>`).join('')}</div>
+  <div class="rgrid">${bars.length ? `<div class="rbars"><span class="lb">${tr('Por jogo · dias e horas')}</span>${bars.map(x => `<div class="rbar" style="--c:${col(x.g)}"><span>${esc(x.g.name)}</span><div><i style="width:${Math.max(2, (x.m / mx) * 100)}%"></i></div><b>${tr(x.d.size === 1 ? '{0} dia' : '{0} dias', x.d.size)}${x.m ? ' · ' + kMin(x.m) : ''}</b></div>`).join('')}</div>` : '<div></div>'}
+  ${top ? `<div class="rtop"><span class="k" style="display:block;font-size:14px;font-weight:600;color:var(--acc2)">${tr(rsMode === 'mes' ? 'Jogo do mês' : rsMode === 'ano' ? 'Jogo do ano' : 'O mais jogado')}</span><b>${esc(top.g.name)}</b><span>${esc(top.line)}</span></div>` : ''}</div>
   ${R.fins.length ? `<p style="margin:0">${tr('Terminados')}: <b style="color:#fff">${R.fins.map(g => esc(g.name)).join(', ')}</b></p>` : ''}
   <div style="display:flex;justify-content:flex-end"><button type="button" class="ghost" data-a="rsimg">${tr('Guardar como imagem')}</button></div>`
       : `<p style="margin:0">${tr('Sem registos neste período.')}</p>`
@@ -165,7 +205,11 @@ function rsImg() {
   if (top) {
     x.fillStyle = '#ff4d44';
     x.font = F(600, 20, 'b');
-    x.fillText(tr(rsMode === 'mes' ? 'Jogo do mês' : 'Jogo do ano').toUpperCase(), 60, H - 70);
+    x.fillText(
+      tr(rsMode === 'mes' ? 'Jogo do mês' : rsMode === 'ano' ? 'Jogo do ano' : 'O mais jogado').toUpperCase(),
+      60,
+      H - 70
+    );
     x.fillStyle = '#fff';
     x.font = F(700, 36, 'c');
     x.fillText(top.g.name, 60, H - 32);

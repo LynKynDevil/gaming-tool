@@ -1,5 +1,12 @@
 /* Gaming Tool · Traduções EN: chave = texto em português, valor = texto em inglês. Usadas por tr(). */
 const EN = {
+  'Desde o início': 'All time',
+  'O mais jogado': 'Most played',
+  'de {0} dia': 'of {0} day',
+  'de {0} dias': 'of {0} days',
+  'o máximo neste período': 'the most in this period',
+  'Por jogo · dias e horas': 'Per game · days and hours',
+  'Ver a prateleira e todas as sessões →': 'See the shelf and all sessions →',
   'Terminado a {0}': 'Finished {0}',
   'na prateleira': 'on the shelf',
   'Editar ficha': 'Edit card',
