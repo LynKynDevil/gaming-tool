@@ -54,7 +54,30 @@ function editForm(g, cur) {
     <button type="button" class="danger" data-a="del" data-id="${esc(g.id)}">${confirmDel === g.id ? tr('Confirmar: apagar jogo e registos') : tr('Apagar')}</button></div>
   </form>`;
 }
-function cycRow(g, i, cur) {
+let fAddOpen = false,
+  finAll = false;
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && fAddOpen) {
+    fAddOpen = false;
+    render(true);
+  }
+});
+/* datas previstas (se jogares todos os dias): fim do bloco atual e início dos seguintes */
+function cycWhen(g, now, fc) {
+  const t = T(),
+    ds = Object.keys(fc).sort();
+  if (now) {
+    let end = '';
+    for (const d of ds) {
+      if (fc[d].id !== g.id) break;
+      end = d;
+    }
+    return end ? tr('Termina <b>{0}</b> se jogares todos os dias', esc(fmtD(end))) : '';
+  }
+  const st = ds.find(d => d > t && fc[d].id === g.id);
+  return st ? tr('Começa <b>{0}</b>', esc(fmtD(st))) : '';
+}
+function cycRow(g, i, cur, fc) {
   const now = cur && cur.id === g.id,
     ed = editing === g.id,
     d = now ? blockDays(g) : 0;
@@ -62,14 +85,42 @@ function cycRow(g, i, cur) {
     ? `<div class="pips" style="--n:${blen(g)}" aria-hidden="true">${Array.from({ length: blen(g) }, (_, k) => `<i class="${k < d ? 'on' : ''}"></i>`).join('')}</div>`
     : '';
   return `<div class="crow${now ? ' now' : ''}"><span class="num">${i + 1}</span>
-  <div>${now ? `<span class="lbl">${tr('Agora · dia {0} de {1}', dayNow(g), blen(g))}</span>` : ''}<b>${esc(g.name)}</b>${platChip(g)}${now ? pips : `<span class="lbl">${tr('{0} dias por bloco', g.len)}${g.prog ? ' · ' + esc(g.prog) : ''}</span>`}</div>
+  <div><span class="lbl">${now ? tr('Agora · dia {0} de {1}', dayNow(g), blen(g)) : tr(i === 1 ? 'A seguir · {0} dias' : 'Depois · {0} dias', g.len) + (g.prog ? ' · ' + esc(g.prog) : '')}</span><b>${esc(g.name)}</b>${platChip(g)}${now ? pips : ''}${fc && cycWhen(g, now, fc) ? `<span class="when">${cycWhen(g, now, fc)}</span>` : ''}</div>
   <div class="bt">${now ? '' : `<button class="small" data-a="up" data-id="${esc(g.id)}" aria-label="${tr('Subir')}">↑</button><button class="small" data-a="down" data-id="${esc(g.id)}" aria-label="${tr('Descer')}">↓</button>`}<button class="small" data-a="edit" data-id="${esc(g.id)}">${ed ? tr('Fechar') : tr('Editar')}</button></div>
   ${ed ? editForm(g, cur) : ''}</div>`;
 }
 function gCard(g, cur) {
   const ed = editing === g.id;
-  return `<div class="gcard${ed ? ' open' : ''}" style="--c:${col(g)}"><div><b>${esc(g.name)}</b>${platChip(g)}<span class="mut" style="font-size:14px;display:block">${g.role === 'principal' ? tr('{0} dias por bloco', g.len) : tr('Secundário')}${g.status !== 'ativo' ? ' · ' + stn(g.status) : ''}${g.prog ? ' · ' + esc(g.prog) : ''}</span></div>
+  return `<div class="gcard${ed ? ' open' : ''}" style="--c:${col(g)}"><div><b>${esc(g.name)}</b>${platChip(g)}<span class="mut" style="font-size:14px;display:block">${g.role === 'principal' ? tr('{0} dias por bloco', g.len) : secLine(g)}${g.status !== 'ativo' ? ' · ' + stn(g.status) : ''}${g.prog ? ' · ' + esc(g.prog) : ''}</span></div>
   <button class="small ghost" data-a="edit" data-id="${esc(g.id)}">${ed ? tr('Fechar') : tr('Editar')}</button>${ed ? editForm(g, cur) : ''}</div>`;
+}
+
+function secLine(g) {
+  const s = gStats(g.id);
+  if (!s.last) return tr('Ainda não jogado');
+  const n = Math.round((pd(T()) - pd(s.last)) / 864e5);
+  const w = n <= 0 ? tr('Jogado hoje') : n === 1 ? tr('Jogado ontem') : tr('Jogado há {0} dias', n);
+  return w + (s.m ? ' · ' + tr('{0} no total', kMin(s.m)) : '');
+}
+function finSec(te, cur) {
+  if (!te.length) return '';
+  const all = te.slice().sort((a, b) => (b.done || '').localeCompare(a.done || '')),
+    shown = finAll ? all : all.slice(0, 3);
+  const rows = shown
+    .map(g => {
+      const s = gStats(g.id),
+        ed = editing === g.id;
+      const meta = [
+        g.done ? tr('Terminado a <b>{0}</b>', esc(dShort(g.done))) : tr('Terminado'),
+        g.how === '100' ? '100%' : g.how ? tr('História') : '',
+        s.m ? tr('{0} jogadas', kMin(s.m)) : ''
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      return `<div class="fin${ed ? ' open' : ''}" style="--c:${col(g)}"><i></i><div class="fi"><b>${esc(g.name)}</b><div class="fm">${platChip(g)}<span>${meta}</span></div></div><div class="fr">${g.rating ? `<em>${g.rating}<small>/10</small></em>` : ''}<button class="small ghost" data-a="edit" data-id="${esc(g.id)}">${ed ? tr('Fechar') : tr('Editar')}</button></div>${ed ? editForm(g, cur) : ''}</div>`;
+    })
+    .join('');
+  return `<div class="sec-h"><h2>${tr('Terminados')} <span class="cnt">${te.length}</span></h2><a class="shlink" href="#estatisticas">${tr('Ver a prateleira nas Estatísticas →')}</a></div><div class="fins">${rows}</div>${all.length > 3 ? `<button type="button" class="lnk2" data-a="finall">${finAll ? tr('Mostrar só os 3 mais recentes') : tr('Ver todos ({0})', all.length)}</button>` : ''}`;
 }
 
 function vFila() {
@@ -84,29 +135,34 @@ function vFila() {
     pa = by('pausa'),
     te = by('terminado'),
     ab = by('abandonado');
-  const group = (t, arr, hint) =>
+  const group = (t, arr, hint, cls) =>
     arr.length
-      ? `<div class="sec-h"><h2>${t}</h2>${hint ? `<span class="mut">${hint}</span>` : ''}</div><div class="cards">${arr.map(g => gCard(g, cur)).join('')}</div>`
+      ? `<div class="sec-h"><h2>${t}</h2>${hint ? `<span class="mut">${hint}</span>` : ''}</div><div class="cards${cls ? ' ' + cls : ''}">${arr.map(g => gCard(g, cur)).join('')}</div>`
       : '';
+  const fc = forecast(400);
   const loop =
     qs.length > 1
       ? `<div class="loop"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ff4d44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>${tr('Depois de {0}, volta a {1}. Cada jogo fica no ciclo até o terminares.', esc(qs[qs.length - 1].name), esc(qs[0].name))}</span></div>`
       : '';
   return `<section class="band"><div class="wrap">
-  <h1 style="font-size:clamp(36px,5vw,52px);margin-bottom:16px">${tr('Fila de jogos')}</h1>
-  <form class="add" id="f-add">
-    <div class="nm"><label for="a-name">${tr('Novo jogo')}</label><input id="a-name" placeholder="${tr('Nome do jogo')}" required></div>
+  <div class="fhead"><h1>${tr('Fila de jogos')}</h1>${fAddOpen ? '' : `<button type="button" class="pri" data-a="addopen">+ <span class="lg">${tr('Adicionar jogo')}</span><span class="sm">${tr('Adicionar')}</span></button>`}</div>
+  ${
+    fAddOpen
+      ? `<section class="addp"><div class="sec-h" style="margin:0 0 4px"><h2>${tr('Adicionar jogo')}</h2><span class="mut">${tr('Esc fecha')}</span></div><form class="add" id="f-add">
+    <div class="nm"><label for="a-name">${tr('Nome')}</label><input id="a-name" placeholder="${tr('Nome do jogo')}" required></div>
     <div><label for="a-role">${tr('Tipo')}</label><select id="a-role"><option value="principal">${tr('Principal (ciclo)')}</option><option value="secundario">${tr('Secundário')}</option></select></div>
     <div><label for="a-plat">${tr('Plataforma')}</label><select id="a-plat">${platOpts(ST.cfg.defPlat || 'pc')}</select></div>
-    <div class="len"><label for="a-len">${tr('Dias')}</label><input id="a-len" type="number" min="1" max="30" value="${ST.cfg.defLen || 4}"></div>
-    <button class="pri" type="submit">${tr('Adicionar')}</button>
-  </form>
+    <div class="len"><label for="a-len">${tr('Dias por bloco')}</label><input id="a-len" type="number" min="1" max="30" value="${ST.cfg.defLen || 4}"></div>
+    <div class="aacts"><button class="pri" type="submit">${tr('Adicionar à fila')}</button><button type="button" data-a="addopen">${tr('Cancelar')}</button></div>
+  </form></section>`
+      : ''
+  }
   <div class="cyc"><div class="sec-h"><h2>${tr('Ciclo principal')}</h2><span class="mut">${tr('Ordena com as setas. O primeiro é o que estás a jogar.')}</span></div>
-  ${qs.length ? qs.map((g, i) => cycRow(g, i, cur)).join('') : `<p class="mut" style="margin:0">${tr('Sem jogos principais ativos. Adiciona um acima com o tipo “Principal”.')}</p>`}
+  ${qs.length ? qs.map((g, i) => cycRow(g, i, cur, fc)).join('') : `<p class="mut" style="margin:0">${tr('Sem jogos principais ativos. Adiciona um acima com o tipo “Principal”.')}</p>`}
   ${loop}</div>
-  ${group(tr('Secundários') + ` <span class="cnt${p.length >= MAXSEC ? ' full' : ''}">${p.length}/${MAXSEC}</span>`, p, tr('Só contam para as estatísticas. Máximo {0} ativos.', MAXSEC))}
+  ${group(tr('Secundários') + ` <span class="cnt${p.length >= MAXSEC ? ' full' : ''}">${p.length}/${MAXSEC}</span>`, p, tr('Só contam para as estatísticas. Máximo {0} ativos.', MAXSEC), 'secl')}
   ${group(tr('Em pausa'), pa, tr('Fora do ciclo até voltares a pôr como ativo.'))}
-  ${group(tr('Terminados'), te)}
+  ${finSec(te, cur)}
   ${group(tr('Abandonados'), ab)}
   ${wishSec()}
   </div></section>`;

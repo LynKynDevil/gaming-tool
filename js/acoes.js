@@ -479,6 +479,13 @@ const act = {
   newsf: id => {
     newsF = id;
   },
+  addopen: () => {
+    fAddOpen = !fAddOpen;
+    if (fAddOpen) setTimeout(() => document.getElementById('a-name')?.focus(), 0);
+  },
+  finall: () => {
+    finAll = !finAll;
+  },
   newsmore: id => {
     if (newsOpen.has(id)) newsOpen.delete(id);
     else newsOpen.add(id);
@@ -655,6 +662,7 @@ document.addEventListener('submit', e => {
   }
   if (f.id === 'f-add') {
     addGame(v('a-name'), v('a-role'), v('a-len'), v('a-plat'));
+    fAddOpen = false;
   }
   if (f.id === 'f-wish') {
     const n = v('w-name').trim();

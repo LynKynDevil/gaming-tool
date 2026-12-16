@@ -1581,3 +1581,187 @@ aside .tbtns .tdis {
     background: var(--acc);
   }
 }
+/* ---------- Fila revista (16 dez) ---------- */
+.fhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.fhead h1 {
+  font-size: clamp(34px, 5vw, 52px);
+  white-space: nowrap;
+}
+.fhead .sm {
+  display: none;
+}
+@media (max-width: 560px) {
+  .fhead .lg {
+    display: none;
+  }
+  .fhead .sm {
+    display: inline;
+  }
+  .fhead .pri {
+    padding: 0 14px;
+  }
+}
+.addp {
+  background: var(--card);
+  border-radius: 6px;
+  border-left: 6px solid var(--acc);
+  padding: 18px 22px;
+  margin-bottom: 8px;
+}
+.addp h2 {
+  font-size: 26px;
+}
+.addp .add {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 120px);
+}
+.addp .add.nolen {
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.3fr) minmax(0, 1fr);
+}
+.addp .aacts {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 700px) {
+  .addp .add,
+  .addp .add.nolen {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .addp {
+    padding: 16px;
+  }
+}
+.crow .when {
+  display: block;
+  font-size: 14px;
+  color: #d4d7db;
+  margin-top: 4px;
+}
+.crow .when b {
+  font-family: Barlow, system-ui, sans-serif;
+  font-size: 14px;
+  display: inline;
+  color: #fff;
+}
+.sec-h .shlink {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+}
+.fins {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fin {
+  display: grid;
+  grid-template-columns: 6px minmax(0, 1fr) auto;
+  gap: 10px 16px;
+  align-items: center;
+  background: var(--card);
+  border-radius: 6px;
+  padding: 14px 18px;
+}
+.fin > i {
+  align-self: stretch;
+  width: 6px;
+  border-radius: 3px;
+  background: var(--c);
+}
+.fin .fi b {
+  display: block;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 23px;
+  line-height: 1.1;
+}
+.fin .fm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  font-size: 14px;
+  color: var(--mut);
+}
+.fin .fm b {
+  display: inline;
+  font-family: Barlow, system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+}
+.fin .fr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fin em {
+  font-style: normal;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1;
+}
+.fin em small {
+  font-size: 16px;
+  color: var(--mut);
+}
+.fin .edit {
+  grid-column: 1/-1;
+}
+.lnk2 {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-top: 6px;
+  color: var(--ink);
+}
+@media (max-width: 560px) {
+  .cards.secl {
+    gap: 0;
+    background: var(--card);
+    border-radius: 6px;
+    padding: 0 16px;
+  }
+  .cards.secl .gcard {
+    background: transparent;
+    border-radius: 0;
+    padding: 12px 0;
+    border-top: 1px solid #c9ccd1;
+  }
+  .cards.secl .gcard:first-child {
+    border-top: 0;
+  }
+  .cards.secl .gcard b {
+    font-size: 21px;
+  }
+  .fin {
+    grid-template-columns: 6px minmax(0, 1fr);
+  }
+  .fin .fr {
+    grid-column: 2;
+    justify-content: space-between;
+  }
+}
+.add .nm {
+  display: block;
+  font-size: inherit;
+  color: inherit;
+  margin-top: 0;
+}
+.fhead .pri {
+  white-space: nowrap;
+}

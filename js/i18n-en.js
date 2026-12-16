@@ -1,5 +1,17 @@
 /* Gaming Tool · Traduções EN: chave = texto em português, valor = texto em inglês. Usadas por tr(). */
 const EN = {
+  'Termina <b>{0}</b> se jogares todos os dias': 'Ends <b>{0}</b> if you play every day',
+  'Adicionar jogo': 'Add game',
+  'Adicionar à fila': 'Add to queue',
+  'Esc fecha': 'Esc closes',
+  'Ainda não jogado': 'Not played yet',
+  'Jogado ontem': 'Played yesterday',
+  'Jogado há {0} dias': 'Played {0} days ago',
+  '{0} no total': '{0} in total',
+  'Terminado a <b>{0}</b>': 'Finished <b>{0}</b>',
+  '{0} jogadas': '{0} played',
+  'Ver a prateleira nas Estatísticas →': 'See the shelf in Statistics →',
+  'Mostrar só os 3 mais recentes': 'Show only the 3 most recent',
   'Outras ações': 'Other actions',
   'Passar a vez para {0}': 'Skip to {0}',
   'Começa <b>{0}</b>': 'Starts <b>{0}</b>',
