@@ -1,7 +1,5 @@
 /* Gaming Tool · Ecrã Definições (conta, dados, preferências, onde ficam os dados). */
 function vDef() {
-  const lc = (l, code, name, sub) =>
-    `<button type="button" class="lcard" data-a="lang" data-id="${l}" aria-pressed="${LANG === l}"><span class="code">${code}</span><span><b>${name}</b><small>${tr(sub)}</small></span>${LANG === l ? `<em>${tr('Ativa')}</em>` : ''}</button>`;
   const saved = ST.cfg._saved
     ? new Date(ST.cfg._saved).toLocaleString(LOC, {
         day: 'numeric',
@@ -65,9 +63,6 @@ function vDef() {
     ready = mode !== 'connect';
   return `<section class="band"><div class="wrap">
   <div class="shead"><h1>${tr('Definições')}</h1><span class="mut">${tr('Ajusta a Gaming Tool ao teu jeito')}</span></div>${impBanner()}
-  <div class="cyc"><div class="sec-h" style="margin:0 0 6px"><h2>${tr('Língua')}</h2><span class="mut">${tr('Também podes mudar no topo de qualquer ecrã')}</span></div>
-  <div class="lcards">${lc('pt', 'PT', 'Português', 'Português de Portugal')}${lc('en', 'EN', 'English', 'Inglês')}</div>
-  <p class="mut" style="margin:4px 0 0;font-size:15px">${tr('Os nomes dos jogos e as tuas notas ficam como os escreveste; muda o texto da ferramenta e o formato das datas.')}</p></div>
   <div class="sgrid">
    <section class="card dpanel"><h2>${tr(mode === 'fb' ? 'Conta' : 'Dados')}</h2>${status}${nstat}${btns ? `<p class="mut" style="margin:0">${tr('Faz uma cópia de segurança de vez em quando ou passa os dados para outra conta.')}</p><div class="dbtns">${btns}</div>` : ''}${mode === 'fb' ? `<div class="ddel"><div><b>${tr('Apagar conta e todos os dados')}</b><span>${tr('Apaga os teus jogos, sessões e a conta. Não dá para desfazer: exporta uma cópia antes.')}</span></div>${delStep ? `<button type="button" class="danger" data-a="delacc">${tr('Confirmar: apagar tudo')}</button><button type="button" data-a="delno">${tr('Cancelar')}</button>` : `<button type="button" class="danger" data-a="delacc">${tr('Apagar conta…')}</button>`}</div>` : ''}</section>
    <section class="card ppanel"><h2>${tr('Preferências')}</h2>
@@ -78,7 +73,18 @@ function vDef() {
     <div class="prow"><div><b>${tr('Plataforma por defeito')}</b><span>${tr('Usada ao adicionar jogos novos')}</span></div><select id="p-plat" style="width:auto"${ready ? '' : ' disabled'}>${platOpts(ST.cfg.defPlat || 'pc')}</select></div>
     <div class="prow"><div><b>${tr('Aviso de 24 horas')}</b><span>${tr('Avisa no topo se passar um dia sem jogar')}</span></div><button type="button" class="sw" role="switch" aria-checked="${on}" aria-label="${tr('Aviso de 24 horas')}" data-a="alert"${ready ? '' : ' disabled'}><i></i></button></div>
    </section>
-  </div>${wherePanel()}</div></section>`;
+  </div>${wherePanel()}
+  <section class="card lrow"><h2>${tr('Língua')}</h2><div class="lseg" role="group" aria-label="${tr('Língua')}">${[
+    ['pt', 'PT · Português'],
+    ['en', 'EN · English']
+  ]
+    .map(
+      ([l, n]) =>
+        `<button type="button" data-a="lang" data-id="${l}" aria-pressed="${LANG === l}">${n}</button>`
+    )
+    .join(
+      ''
+    )}</div><span class="mut">${tr('Muda o texto da ferramenta e o formato das datas. Os nomes dos jogos e as tuas notas ficam como os escreveste. Também está no topo de cada ecrã.')}</span></section></div></section>`;
 }
 function wherePanel() {
   if (mode === 'connect' || mode === 'loading') return '';

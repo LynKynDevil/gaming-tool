@@ -1,5 +1,64 @@
 /* Gaming Tool · Traduções EN: chave = texto em português, valor = texto em inglês. Usadas por tr(). */
 const EN = {
+  'Começar · o ciclo de jogos': 'Getting started · the game cycle',
+  Começar: 'Getting started',
+  'Mostra o jogo principal do bloco, o dia em que estás e onde ficaste. Carrega em <b>Joguei hoje</b> no fim de cada sessão: regista os minutos, o progresso (ex.: “Missão 5 · 38%”) e uma nota de retoma. Se te enganares, usa <b>Editar registo</b> ou <b>Anular</b>.':
+    "Shows the block's main game, the day you're on and where you left off. Press <b>Played today</b> after each session: log the minutes, your progress (e.g. “Mission 5 · 38%”) and a note for next time. If you make a mistake, use <b>Edit log</b> or <b>Undo</b>.",
+  '<b>▶ Começar a jogar</b> está ao lado do “Joguei hoje”, no jogo principal e no secundário. O tempo continua a contar mesmo que feches a página ou mudes de dispositivo, e aparece no topo de todos os ecrãs. <b>Parar e registar</b> preenche os minutos; o tempo em pausa não conta.':
+    "<b>▶ Start playing</b> sits next to “Played today”, for the main game and the side game. The time keeps counting even if you close the page or switch devices, and shows at the top of every screen. <b>Stop and log</b> fills in the minutes; paused time doesn't count.",
+  'Para quando te apetece outra coisa, como Dune Awakening ou Fortnite. Podes ter até 5 ativos e registar vários por dia. Contam só para as estatísticas, nunca para os blocos.':
+    'For when you feel like something else, like Dune Awakening or Fortnite. You can have up to 5 active and log several a day. They only count for statistics, never for blocks.',
+  'Por baixo do jogo principal: <b>Terminei o jogo</b> tira-o do ciclo e passa ao seguinte. <b>Passar a vez</b> salta o resto do bloco sem terminar o jogo: ele volta mais tarde.':
+    'Below the main game: <b>I finished the game</b> takes it out of the cycle and moves to the next one. <b>Skip</b> jumps the rest of the block without finishing the game: it comes back later.',
+  'Adiantar um dia': 'Play a day ahead',
+  'Se no mesmo dia também jogares outro jogo da fila principal, usa <b>Também joguei… (adiantar)</b>: esse dia conta para o próximo bloco desse jogo, que fica mais curto, e ganhas 1 joker.':
+    "If on the same day you also play another game from the main queue, use <b>I also played… (play ahead)</b>: that day counts towards that game's next block, which gets shorter, and you earn 1 joker.",
+  'Próximos blocos e notícias': 'Next blocks and news',
+  'Por baixo vês os jogos seguintes e o dia em que cada um começa, se jogares todos os dias. As notícias mostram 1 por jogo; <b>+1 notícia</b> abre as restantes. Escolhe quantas queres por jogo nas Preferências (0 desliga).':
+    'Below you see the next games and the day each one starts, if you play every day. News shows 1 story per game; <b>+1 story</b> opens the rest. Choose how many you want per game in Preferences (0 turns news off).',
+  'Como se ganham': 'How you earn them',
+  '<b>+1</b> ao adiantar um dia de outro jogo da fila (no Hoje, “Também joguei…”). <b>+1</b> a cada 7 dias seguidos de jogo: 7, 14, 21…':
+    '<b>+1</b> when you play a day ahead of another queued game (on Today, “I also played…”). <b>+1</b> for every 7 days in a row: 7, 14, 21…',
+  'Como se gastam': 'How you spend them',
+  '<b>Salvar a sequência</b>: se ontem não jogaste, o Hoje oferece usar 1 joker para ontem contar nos dias seguidos. <b>Estender o bloco</b>: no último dia do bloco, +1 dia ao jogo principal (até 2 por bloco).':
+    "<b>Save the streak</b>: if you didn't play yesterday, Today offers to use 1 joker so yesterday counts for your streak. <b>Extend the block</b>: on the block's last day, +1 day for the main game (up to 2 per block).",
+  'Onde os vês': 'Where you see them',
+  'O saldo está ao lado da saudação no Hoje. O histórico (+1 / −1) aparece nas Estatísticas. Os dias salvos ficam marcados com 🃏 no Calendário. Um dia salvo conta para os dias seguidos, mas não para os blocos nem para as horas.':
+    'Your balance is next to the greeting on Today. The history (+1 / −1) is in Statistics. Saved days are marked with 🃏 in the Calendar. A saved day counts for your streak, but not for blocks or hours.',
+  'Adicionar e ordenar': 'Add and reorder',
+  '<b>+ Adicionar jogo</b> abre o formulário (Esc fecha): principal ou secundário, plataforma e dias por bloco. Ordena o ciclo com as setas: cada jogo mostra quando termina ou começa. <b>Editar</b> muda o nome, a plataforma, os dias, o estado ou põe um jogo a jogar já.':
+    '<b>+ Add game</b> opens the form (Esc closes it): main or side, platform and days per block. Reorder the cycle with the arrows: each game shows when it ends or starts. <b>Edit</b> changes the name, platform, days or status, or makes a game the one you play now.',
+  'Secundários e terminados': 'Side and finished games',
+  'Os secundários mostram quando os jogaste pela última vez e as horas. Os terminados mostram a data, como acabaste, as horas e a nota; com mais de 3 aparece “Ver todos”.':
+    'Side games show when you last played them and the hours. Finished games show the date, how you finished, the hours and your rating; with more than 3 you get “See all”.',
+  'Por baixo de tudo, guardas os jogos que queres jogar a seguir, com uma nota se quiseres. Usa <b>Pôr na fila</b> para os passar a principal ou secundário. Quando terminas um principal, sugerimos o primeiro da lista.':
+    'At the bottom, keep the games you want to play next, with a note if you like. Use <b>Add to queue</b> to make them a main or side game. When you finish a main game, we suggest the first one on the list.',
+  'Blocos e previsão': 'Blocks and forecast',
+  'Cada bloco é uma barra na cor do jogo: cheia nos dias jogados, tracejada nos dias previstos se jogares todos os dias. O ponto prateado é o secundário e o “–” marca um dia passado sem jogo.':
+    "Each block is a bar in the game's colour: solid on played days, dashed on the days forecast if you play every day. The silver dot is a side game and “–” marks a past day without play.",
+  'Detalhe do dia': 'Day detail',
+  'Clica num dia para ver e editar os registos desse dia. No telemóvel, o ecrã desce sozinho até ao detalhe. Por baixo tens o resumo do mês: dias com jogo, blocos concluídos e horas.':
+    "Click a day to see and edit that day's logs. On a phone, the screen scrolls down to the detail. Below is the month summary: days played, blocks completed and hours.",
+  'Histórico por jogo': 'History per game',
+  'Escolhe um jogo (no telemóvel, no seletor “Jogo”) para ver o tempo total, a média por sessão e cada sessão, agrupada por bloco (nos secundários, por mês). Podes editar aqui qualquer registo antigo.':
+    'Pick a game (on a phone, in the “Game” selector) to see the total time, the average per session and every session, grouped by block (by month for side games). You can edit any old log here.',
+  'Ao terminar um jogo abre uma ficha: dá-lhe uma nota de 1 a 10, diz se terminaste a história ou a 100% e escreve uma frase. A ficha aparece no topo do detalhe do jogo, com <b>Editar ficha</b>, e os terminados ficam na <b>Prateleira</b>, no fim do ecrã Sessões.':
+    "When you finish a game a card opens: rate it from 1 to 10, say whether you finished the story or got 100% and write one sentence. The card shows at the top of the game's detail, with <b>Edit card</b>, and finished games go on the <b>Shelf</b>, at the end of the Sessions screen.",
+  Resumo: 'Summary',
+  'Escolhe <b>Mês</b>, <b>Ano</b> ou <b>Sempre</b> (com as setas para mudar de mês ou de ano): horas jogadas, dias com jogo, dias seguidos e recorde, jogos terminados, jokers e dias e horas por jogo. Guarda-o como imagem para partilhar. Nos primeiros dias de cada mês, o Hoje mostra o resumo do mês anterior.':
+    "Choose <b>Month</b>, <b>Year</b> or <b>All time</b> (with the arrows to change month or year): hours played, days played, streak and best, games finished, jokers, and days and hours per game. Save it as an image to share. In the first days of each month, Today shows last month's summary.",
+  Atividade: 'Activity',
+  'O mapa mostra as últimas 12 semanas: quanto mais vermelho, mais tempo jogaste. Ao lado estão os Jokers e a Prateleira resumida.':
+    'The map shows the last 12 weeks: the redder, the longer you played. Next to it are your Jokers and a short version of the Shelf.',
+  'Conta e dados': 'Account and data',
+  'Escolhes onde ficam em Definições › Onde ficam os dados: na tua <b>conta</b> (email ou Google, guardada numa base de dados Firebase; cada conta só vê os seus jogos), num repositório privado teu no <b>GitHub</b> ou numa <b>pasta do PC</b>. Em qualquer caso tens <b>Exportar cópia</b> e <b>Importar cópia</b>; com conta, também podes <b>Sair</b> ou <b>apagar a conta e todos os dados</b>.':
+    'Choose where it lives in Settings › Where your data lives: in your <b>account</b> (email or Google, stored in a Firebase database; each account only sees its own games), in a private <b>GitHub</b> repository of yours or in a <b>PC folder</b>. Either way you have <b>Export copy</b> and <b>Import copy</b>; with an account you can also <b>Sign out</b> or <b>delete the account and all data</b>.',
+  'Muda entre PT e EN no topo de qualquer ecrã ou no fim das Definições. A roda dentada abre as Definições: conta, preferências (o teu nome, dias por bloco, notícias, plataforma, aviso) e onde ficam os dados.':
+    'Switch between PT and EN at the top of any screen or at the end of Settings. The gear opens Settings: account, preferences (your name, days per block, news, platform, alert) and where your data lives.',
+  'Índice da ajuda': 'Help contents',
+  'Muda o texto da ferramenta e o formato das datas. Os nomes dos jogos e as tuas notas ficam como os escreveste. Também está no topo de cada ecrã.':
+    "Changes the tool's text and the date format. Game names and your notes stay as you wrote them. It's also at the top of every screen.",
+  'O teu jogo': 'Your game',
   'Desde o início': 'All time',
   'O mais jogado': 'Most played',
   'de {0} dia': 'of {0} day',

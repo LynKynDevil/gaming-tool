@@ -279,7 +279,7 @@ function loginView() {
     ['No PC e no telemóvel', 'A mesma conta em qualquer lado, sem instalar nada.']
   ];
   return `<section class="band"><div class="wrap"><div class="authg">
-  <section class="ahero"><p class="kick">${tr('Um jogo de cada vez')}</p><h1>${tr('Joga em blocos.<br>Acaba o que começas.')}</h1><ul>${pts.map(([a, b]) => `<li><span><b>${tr(a)}</b><span>${tr(b)}</span></span></li>`).join('')}</ul></section>
+  <section class="ahero"><p class="kick">${tr('Um jogo de cada vez')}</p><h1>${tr('Joga em blocos.<br>Acaba o que começas.')}</h1><ul>${pts.map(([a, b]) => `<li><span><b>${tr(a)}</b><span>${tr(b)}</span></span></li>`).join('')}</ul><div class="aprev" aria-hidden="true"><div class="ph"><span>${tr('Jogo principal')}</span><b>${tr('Dia {0} / {1}', 2, 4)}</b></div><strong>${tr('O teu jogo')}</strong><div class="pips" style="--n:4"><i class="on"></i><i></i><i></i><i></i></div><div class="pb"><span class="pp">${tr('Joguei hoje')}</span><span class="pg">▶ ${tr('Começar a jogar')}</span></div></div></section>
   <section class="card aform"><h2>${tr(up ? 'Cria a tua conta' : 'Entra na tua conta')}</h2>
    <div class="atabs" role="tablist"><button type="button" role="tab" aria-selected="${!up}" data-a="authtab" data-id="in">${tr('Entrar')}</button><button type="button" role="tab" aria-selected="${up}" data-a="authtab" data-id="up">${tr('Criar conta')}</button></div>
    ${authErr ? `<p class="aerr" role="alert">${esc(authErr)}</p>` : ''}${authOk ? `<p class="aok" role="status">${esc(authOk)}</p>` : ''}

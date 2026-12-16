@@ -485,6 +485,12 @@ const act = {
   newsf: id => {
     newsF = id;
   },
+  hgo: id => {
+    setTimeout(
+      () => document.getElementById('h-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      0
+    );
+  },
   addopen: () => {
     fAddOpen = !fAddOpen;
     if (fAddOpen) setTimeout(() => document.getElementById('a-name')?.focus(), 0);

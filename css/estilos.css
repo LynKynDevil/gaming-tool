@@ -1964,3 +1964,163 @@ aside .tbtns .tdis {
     grid-row: 2;
   }
 }
+/* ---------- Estatísticas: topo da prateleira alinhado com a atividade ---------- */
+.sgrid > .scol > .heat {
+  margin-top: 0;
+}
+/* ---------- Definições revistas (16 dez) ---------- */
+.sgrid > .dpanel,
+.sgrid > .ppanel {
+  flex: 1 1 440px;
+}
+.ppanel .prow b {
+  line-height: 1.25;
+}
+.lrow {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 24px;
+  padding-block: 18px;
+}
+.lrow h2 {
+  font-size: 26px;
+  margin: 0;
+}
+.lrow .mut {
+  flex: 1 1 260px;
+  font-size: 14px;
+}
+.lseg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #8a8e95;
+  border-radius: 5px;
+}
+.lseg button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  font-weight: 700;
+  font-size: 15px;
+}
+.lseg button[aria-pressed='true'] {
+  background: var(--hero);
+  color: #fff;
+}
+/* ---------- Ajuda revista (16 dez) ---------- */
+.hidx {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+.hidx button {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 19px;
+  background: #fff;
+  border: 1px solid #8a8e95;
+  font-weight: 600;
+  font-size: 14px;
+}
+.hidx button:hover {
+  border-color: var(--ink);
+}
+.hgrp {
+  margin-top: 32px;
+  scroll-margin-top: 16px;
+}
+.hgrp > h2 {
+  font-size: 32px;
+  padding-bottom: 6px;
+  border-bottom: 3px solid var(--hero);
+  margin-bottom: 14px;
+}
+.hgrp .hcards {
+  margin-top: 14px;
+}
+.hgrp .cyc {
+  margin-bottom: 0;
+}
+/* ---------- Entrar: pré-visualização do Hoje no painel ---------- */
+.aprev {
+  margin-top: auto;
+  background: #151618;
+  border: 1px solid #2a2b30;
+  border-radius: 6px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.aprev .ph {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.aprev .ph span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--acc2);
+}
+.aprev .ph b {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px;
+  color: #d4d7db;
+}
+.aprev strong {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 32px;
+  line-height: 1;
+  color: #fff;
+}
+.aprev .pb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.aprev .pp,
+.aprev .pg {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.aprev .pp {
+  background: var(--acc);
+  color: #fff;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+}
+.aprev .pg {
+  border: 1px solid #8a8e95;
+  color: #fff;
+}
+@media (max-width: 760px) {
+  .aprev {
+    display: none;
+  }
+}
+.card.lrow {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+}
+.lseg button {
+  color: var(--ink);
+}
+.lseg button[aria-pressed='true'] {
+  color: #fff;
+}
