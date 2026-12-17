@@ -1,5 +1,7 @@
 /* Gaming Tool · Traduções EN: chave = texto em português, valor = texto em inglês. Usadas por tr(). */
 const EN = {
+  'O ciclo principal tem no máximo {0} jogos. Termina um, põe-no em pausa ou guarda o novo em Quero jogar.':
+    'The main cycle holds at most {0} games. Finish one, pause it or save the new one in Want to play.',
   'Começar · o ciclo de jogos': 'Getting started · the game cycle',
   Começar: 'Getting started',
   'Mostra o jogo principal do bloco, o dia em que estás e onde ficaste. Carrega em <b>Joguei hoje</b> no fim de cada sessão: regista os minutos, o progresso (ex.: “Missão 5 · 38%”) e uma nota de retoma. Se te enganares, usa <b>Editar registo</b> ou <b>Anular</b>.':
@@ -26,8 +28,8 @@ const EN = {
   'O saldo está ao lado da saudação no Hoje. O histórico (+1 / −1) aparece nas Estatísticas. Os dias salvos ficam marcados com 🃏 no Calendário. Um dia salvo conta para os dias seguidos, mas não para os blocos nem para as horas.':
     'Your balance is next to the greeting on Today. The history (+1 / −1) is in Statistics. Saved days are marked with 🃏 in the Calendar. A saved day counts for your streak, but not for blocks or hours.',
   'Adicionar e ordenar': 'Add and reorder',
-  '<b>+ Adicionar jogo</b> abre o formulário (Esc fecha): principal ou secundário, plataforma e dias por bloco. Ordena o ciclo com as setas: cada jogo mostra quando termina ou começa. <b>Editar</b> muda o nome, a plataforma, os dias, o estado ou põe um jogo a jogar já.':
-    '<b>+ Add game</b> opens the form (Esc closes it): main or side, platform and days per block. Reorder the cycle with the arrows: each game shows when it ends or starts. <b>Edit</b> changes the name, platform, days or status, or makes a game the one you play now.',
+  '<b>+ Adicionar jogo</b> abre o formulário (Esc fecha): principal ou secundário, plataforma e dias por bloco. O ciclo tem no máximo 5 jogos principais. Ordena-o com as setas: cada jogo mostra quando termina ou começa. <b>Editar</b> muda o nome, a plataforma, os dias, o estado ou põe um jogo a jogar já.':
+    '<b>+ Add game</b> opens the form (Esc closes it): main or side, platform and days per block. The cycle holds at most 5 main games. Reorder it with the arrows: each game shows when it ends or starts. <b>Edit</b> changes the name, platform, days or status, or makes a game the one you play now.',
   'Secundários e terminados': 'Side and finished games',
   'Os secundários mostram quando os jogaste pela última vez e as horas. Os terminados mostram a data, como acabaste, as horas e a nota; com mais de 3 aparece “Ver todos”.':
     'Side games show when you last played them and the hours. Finished games show the date, how you finished, the hours and your rating; with more than 3 you get “See all”.',

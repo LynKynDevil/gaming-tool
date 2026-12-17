@@ -157,7 +157,7 @@ function vFila() {
   </form></section>`
       : ''
   }
-  <div class="cyc"><div class="sec-h"><h2>${tr('Ciclo principal')}</h2><span class="mut">${tr('Ordena com as setas. O primeiro é o que estás a jogar.')}</span></div>
+  <div class="cyc"><div class="sec-h"><h2>${tr('Ciclo principal')} <span class="cnt${qs.length >= MAXMAIN ? ' full' : ''}">${qs.length}/${MAXMAIN}</span></h2><span class="mut">${tr('Ordena com as setas. O primeiro é o que estás a jogar.')}</span></div>
   ${qs.length ? qs.map((g, i) => cycRow(g, i, cur, fc)).join('') : `<p class="mut" style="margin:0">${tr('Sem jogos principais ativos. Adiciona um acima com o tipo “Principal”.')}</p>`}
   ${loop}</div>
   ${group(tr('Secundários') + ` <span class="cnt${p.length >= MAXSEC ? ' full' : ''}">${p.length}/${MAXSEC}</span>`, p, tr('Só contam para as estatísticas. Máximo {0} ativos.', MAXSEC), 'secl')}

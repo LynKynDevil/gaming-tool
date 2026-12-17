@@ -2124,3 +2124,11 @@ aside .tbtns .tdis {
 .lseg button[aria-pressed='true'] {
   color: #fff;
 }
+.cyc .cnt {
+  color: #a3a7ae;
+  border-color: #3b3d42;
+}
+.cyc .cnt.full {
+  color: #ff4d44;
+  border-color: #ff4d44;
+}

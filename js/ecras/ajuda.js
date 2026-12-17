@@ -81,7 +81,7 @@ function vAjuda() {
       [
         [
           'Adicionar e ordenar',
-          '<b>+ Adicionar jogo</b> abre o formulário (Esc fecha): principal ou secundário, plataforma e dias por bloco. Ordena o ciclo com as setas: cada jogo mostra quando termina ou começa. <b>Editar</b> muda o nome, a plataforma, os dias, o estado ou põe um jogo a jogar já.'
+          '<b>+ Adicionar jogo</b> abre o formulário (Esc fecha): principal ou secundário, plataforma e dias por bloco. O ciclo tem no máximo 5 jogos principais. Ordena-o com as setas: cada jogo mostra quando termina ou começa. <b>Editar</b> muda o nome, a plataforma, os dias, o estado ou põe um jogo a jogar já.'
         ],
         [
           'Secundários e terminados',

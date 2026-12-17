@@ -8,10 +8,25 @@ const secFull = () => {
   }
   return false;
 };
+/* máximo de jogos no ciclo principal: com mais, cada jogo só voltaria passados meses */
+const MAXMAIN = 5;
+const mainFull = () => {
+  if (queue().length >= MAXMAIN) {
+    toast(
+      tr(
+        'O ciclo principal tem no máximo {0} jogos. Termina um, põe-no em pausa ou guarda o novo em Quero jogar.',
+        MAXMAIN
+      )
+    );
+    return true;
+  }
+  return false;
+};
 function addGame(name, role, len, plat) {
   name = name.trim();
-  if (!name) return;
-  if (role === 'secundario' && secFull()) return;
+  if (!name) return false;
+  if (role === 'secundario' && secFull()) return false;
+  if (role === 'principal' && mainFull()) return false;
   const all = games(),
     max = all.length ? Math.max(...all.map(g => g.order || 0)) : 0;
   saveGame({
@@ -28,6 +43,7 @@ function addGame(name, role, len, plat) {
     plat: plat || ST.cfg.defPlat || 'pc',
     created: T()
   });
+  return true;
 }
 function moveQ(id, dir) {
   const cur = curGame(),
@@ -345,8 +361,7 @@ const act = {
     const [a, role] = id.split('|'),
       x = wish().find(y => y.id === a);
     if (!x) return;
-    if (role === 'secundario' && secFull()) return;
-    addGame(x.name, role, ST.cfg.defLen || 4, x.plat);
+    if (!addGame(x.name, role, ST.cfg.defLen || 4, x.plat)) return;
     saveCfg({ wish: wish().filter(y => y.id !== a) });
     wPick = null;
     sugFor = null;
@@ -673,8 +688,7 @@ document.addEventListener('submit', e => {
     return;
   }
   if (f.id === 'f-add') {
-    addGame(v('a-name'), v('a-role'), v('a-len'), v('a-plat'));
-    fAddOpen = false;
+    if (addGame(v('a-name'), v('a-role'), v('a-len'), v('a-plat'))) fAddOpen = false;
   }
   if (f.id === 'f-wish') {
     const n = v('w-name').trim();
@@ -718,6 +732,13 @@ document.addEventListener('submit', e => {
         v('e-st') === 'ativo' &&
         !(g.role === 'secundario' && g.status === 'ativo') &&
         secFull()
+      )
+        return;
+      if (
+        role === 'principal' &&
+        v('e-st') === 'ativo' &&
+        !(g.role === 'principal' && g.status === 'ativo') &&
+        mainFull()
       )
         return;
       if (role === 'principal' && g.role !== 'principal')
@@ -787,9 +808,25 @@ document.addEventListener('change', async e => {
   }
   if (t.id === 'a-role' || t.id === 'e-role') t.form.classList.toggle('nolen', t.value === 'secundario');
 });
+/* Um desenho adiado (cronómetro, notícias, sincronização) só acontece quando sais dos campos.
+   Não pode acontecer a meio de um clique: se o formulário fosse redesenhado entre o carregar e o
+   largar do botão, o clique perdia-se e os campos ficavam vazios sem registo. */
+let ptrDown = false;
+const inField = () => {
+  const a = document.activeElement;
+  return !!(a && a.closest && a.closest('#view') && a.matches('input,textarea,select'));
+};
+document.addEventListener('pointerdown', () => (ptrDown = true), true);
+const ptrEnd = () =>
+  setTimeout(() => {
+    ptrDown = false;
+    if (pending && !inField()) render();
+  }, 0);
+document.addEventListener('pointerup', ptrEnd, true);
+document.addEventListener('pointercancel', ptrEnd, true);
 document.addEventListener('focusout', () =>
   setTimeout(() => {
-    if (pending) render();
+    if (pending && !ptrDown && !inField()) render();
   }, 50)
 );
 addEventListener('hashchange', () => {
