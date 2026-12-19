@@ -1,0 +1,47 @@
+# Gera a App do PC (GamingToolPC.exe) e põe-na nas Releases do repositório.
+# Corre quando algo muda na pasta pc/ (ou à mão, em Actions › App do PC › Run workflow).
+# O site descarrega sempre a versão mais recente em:
+#   https://github.com/lynkyndevil/gaming-tool/releases/latest/download/GamingToolPC.exe
+name: App do PC
+
+on:
+  push:
+    branches: [main]
+    paths: ['pc/**', '.github/workflows/app-pc.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+      - name: Versão
+        id: v
+        run: echo "version=$(grep -oP 'version\s*=\s*"\K[^"]+' pc/main.go)" >> "$GITHUB_OUTPUT"
+      - name: Compilar para Windows
+        working-directory: pc
+        env:
+          GOOS: windows
+          GOARCH: amd64
+          CGO_ENABLED: '0'
+        run: |
+          go vet ./...
+          go build -trimpath -ldflags "-H windowsgui -s -w" -o ../GamingToolPC.exe .
+      - name: Publicar nas Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: pc-v${{ steps.v.outputs.version }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" GamingToolPC.exe --clobber
+          else
+            gh release create "$TAG" GamingToolPC.exe --latest \
+              --title "App do PC ${{ steps.v.outputs.version }}" \
+              --notes "Deteta os jogos abertos no PC e envia as sessões para rever no site (Hoje › Detetado no PC). Instalação: descarrega, abre e segue o código que aparece."
+          fi
