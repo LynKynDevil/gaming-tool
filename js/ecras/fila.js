@@ -49,6 +49,7 @@ function editForm(g, cur) {
       .join('')}</select></div>
     <div class="full"><label for="e-prog">${tr('Progresso')}</label><input id="e-prog" value="${esc(g.prog || '')}"></div>
     <div class="full"><label for="e-note">${tr('Nota de retoma')}</label><textarea id="e-note">${esc(g.note || '')}</textarea></div>
+    <div class="full">${pcExeField(g)}</div>
     <div class="full acts" style="margin-top:0"><button class="pri" type="submit">${tr('Guardar')}</button>
     ${g.role === 'principal' && g.status === 'ativo' && !(cur && cur.id === g.id) ? `<button type="button" data-a="now" data-id="${esc(g.id)}">${tr('Jogar este agora')}</button>` : ''}
     <button type="button" class="danger" data-a="del" data-id="${esc(g.id)}">${confirmDel === g.id ? tr('Confirmar: apagar jogo e registos') : tr('Apagar')}</button></div>

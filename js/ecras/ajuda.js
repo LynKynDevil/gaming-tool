@@ -76,6 +76,24 @@ function vAjuda() {
       ]
     ],
     [
+      'pc',
+      'App do PC',
+      [
+        [
+          'O que faz',
+          'Uma app opcional para Windows que fica junto ao relógio, vê que jogos estão abertos e conta o tempo (sem contar o tempo parado). Só lê a lista de programas abertos: não mexe nos jogos nem no anti-cheat. Precisa da conta Gaming Tool.'
+        ],
+        [
+          'Ligar o PC',
+          'Em Definições › App do PC, descarrega a app e abre-a. Se o Windows mostrar “O Windows protegeu o seu PC”, carrega em <i>Mais informações › Executar mesmo assim</i>. A app mostra um código de 6 algarismos e abre o site com ele escrito: carrega em <b>Ligar</b>. Arranca sozinha com o Windows.'
+        ],
+        [
+          'Rever o que foi detetado',
+          'Nada entra sozinho. Quando o PC deteta sessões, aparece uma faixa no Hoje: <b>Rever</b> mostra cada sessão com o dia, as horas e o tempo ativo, e tu escolhes: pôr os minutos no registo, trocar os minutos de um registo, associar um programa desconhecido a um jogo ou ignorar. O executável de cada jogo também se muda em Fila › Editar.'
+        ]
+      ]
+    ],
+    [
       'fila',
       'Fila',
       [

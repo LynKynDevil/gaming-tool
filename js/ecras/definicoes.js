@@ -73,7 +73,7 @@ function vDef() {
     <div class="prow"><div><b>${tr('Plataforma por defeito')}</b><span>${tr('Usada ao adicionar jogos novos')}</span></div><select id="p-plat" style="width:auto"${ready ? '' : ' disabled'}>${platOpts(ST.cfg.defPlat || 'pc')}</select></div>
     <div class="prow"><div><b>${tr('Aviso de 24 horas')}</b><span>${tr('Avisa no topo se passar um dia sem jogar')}</span></div><button type="button" class="sw" role="switch" aria-checked="${on}" aria-label="${tr('Aviso de 24 horas')}" data-a="alert"${ready ? '' : ' disabled'}><i></i></button></div>
    </section>
-  </div>${wherePanel()}
+  </div>${wherePanel()}${pcCard()}
   <section class="card lrow"><h2>${tr('Língua')}</h2><div class="lseg" role="group" aria-label="${tr('Língua')}">${[
     ['pt', 'PT · Português'],
     ['en', 'EN · English']

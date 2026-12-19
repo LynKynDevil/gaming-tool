@@ -1,0 +1,43 @@
+rules_version = '2';
+// Gaming Tool · regras do Firestore (cola tudo em Firebase › Firestore Database › Regras › Publicar).
+// - Cada conta só lê e escreve os seus dados (users/{uid}).
+// - A App do PC entra com uma conta anónima própria. Depois de ligada pelo código,
+//   só pode: ler o documento do seu PC, atualizar "seen/open/now/version" desse documento
+//   e criar sessões na caixa "inbox" para a pessoa rever. Não lê nem apaga mais nada.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function anon() { return request.auth.token.firebase.sign_in_provider == 'anonymous'; }
+    function owner(uid) { return signed() && request.auth.uid == uid && !anon(); }
+
+    match /users/{uid} {
+      allow read, write: if owner(uid);
+
+      match /devices/{dev} {
+        allow read: if owner(uid) || (signed() && request.auth.uid == dev);
+        allow create, delete: if owner(uid);
+        allow update: if owner(uid) || (signed() && request.auth.uid == dev
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen', 'open', 'now', 'version']));
+      }
+
+      match /inbox/{id} {
+        allow read, delete: if owner(uid);
+        allow create: if signed() && request.resource.data.dev == request.auth.uid
+          && exists(/databases/$(db)/documents/users/$(uid)/devices/$(request.auth.uid))
+          && request.resource.data.keys().hasOnly(['dev', 'exe', 'name', 'day', 'start', 'end', 'active', 'idle', 'v'])
+          && request.resource.data.active is int && request.resource.data.active < 1440;
+      }
+    }
+
+    match /pair/{code} {
+      allow get: if signed();
+      allow create: if signed() && anon() && request.resource.data.app == request.auth.uid
+        && request.resource.data.keys().hasOnly(['app', 'name', 'created']);
+      allow update: if signed() && !anon() && !('uid' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && request.time < resource.data.created + duration.value(10, 'm');
+      allow delete: if signed() && request.auth.uid == resource.data.app;
+    }
+  }
+}

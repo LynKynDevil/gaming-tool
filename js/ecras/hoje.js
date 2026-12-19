@@ -119,7 +119,7 @@ function vHoje() {
           : tr('Ainda não jogaste hoje · <b>{0}</b> espera por ti', esc(cur.name));
   const jc = k =>
     `<a class="jchip ${k}" href="#estatisticas" title="${tr('Jokers')}">${JK} ${tr(jokers() === 1 ? '{0} joker' : '{0} jokers', jokers())}</a>`;
-  const out = `<section class="band"><div class="wrap"><div class="shead greet"><div><span class="sub">${tr('Hoje')} · ${dl0}</span><div class="gline"><h1>${gt}</h1>${jc('jm')}</div></div><span class="mut st">${st ? `<span>${st}</span>` : ''}${jc('jd')}</span></div><div class="hgrid"><div class="mainp">${main}</div>
+  const out = `<section class="band"><div class="wrap"><div class="shead greet"><div><span class="sub">${tr('Hoje')} · ${dl0}</span><div class="gline"><h1>${gt}</h1>${jc('jm')}</div></div><span class="mut st">${st ? `<span>${st}</span>` : ''}${jc('jd')}</span></div>${pcHoje()}<div class="hgrid"><div class="mainp">${main}</div>
   <aside class="card"><h3>${tr('Jogo secundário')}</h3><p class="mut" style="margin-top:0">${tr('Só conta para as estatísticas, não para os blocos.')}</p>${tmBox('side')}${sec}</aside></div></div></section>
   ${nbHtml(nb)}`;
   const rail = newsRail();

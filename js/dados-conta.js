@@ -104,7 +104,44 @@ async function fbLoad() {
         tx.set(ref(uid), { json, rev: r + 1, at: F.serverTimestamp() });
         return r + 1;
       }),
-    del: uid => F.deleteDoc(ref(uid))
+    del: uid => F.deleteDoc(ref(uid)),
+    /* App do PC: código de ligação, PCs ligados e caixa de sessões detetadas */
+    pairGet: async code => {
+      const d = await F.getDoc(F.doc(db, 'pair', code));
+      return d.exists() ? d.data() : null;
+    },
+    pairClaim: (code, uid) => F.updateDoc(F.doc(db, 'pair', code), { uid }),
+    devSet: (uid, dev, data, merge) =>
+      F.setDoc(F.doc(db, 'users', uid, 'devices', dev), data, merge ? { merge: true } : {}),
+    devNew: (uid, dev, data) =>
+      F.setDoc(F.doc(db, 'users', uid, 'devices', dev), { ...data, linked: F.serverTimestamp() }),
+    devDel: (uid, dev) => F.deleteDoc(F.doc(db, 'users', uid, 'devices', dev)),
+    devWatch: (uid, cb) =>
+      F.onSnapshot(
+        F.collection(db, 'users', uid, 'devices'),
+        s =>
+          cb(
+            s.docs.map(d => {
+              const x = d.data(),
+                ms = t => (t && t.toMillis ? t.toMillis() : 0);
+              return { ...x, id: d.id, seen: ms(x.seen), linked: ms(x.linked) };
+            })
+          ),
+        () => cb([])
+      ),
+    inboxWatch: (uid, cb) =>
+      F.onSnapshot(
+        F.collection(db, 'users', uid, 'inbox'),
+        s => cb(s.docs.map(d => ({ ...d.data(), id: d.id }))),
+        () => cb([])
+      ),
+    inboxDel: (uid, id) => F.deleteDoc(F.doc(db, 'users', uid, 'inbox', id)),
+    pcWipe: async uid => {
+      for (const c of ['inbox', 'devices']) {
+        const s = await F.getDocs(F.collection(db, 'users', uid, c));
+        await Promise.all(s.docs.map(d => F.deleteDoc(d.ref)));
+      }
+    }
   };
   return FB;
 }
@@ -156,6 +193,7 @@ async function fbStart() {
     }
     const was = mode === 'fb' || mode === 'loading';
     fbUser = null;
+    pcStop();
     if (fbUnsub) {
       fbUnsub();
       fbUnsub = null;
@@ -171,6 +209,7 @@ async function fbStart() {
 }
 function leaveFb() {
   fbWanted = false;
+  pcStop();
   if (fbUnsub) {
     fbUnsub();
     fbUnsub = null;
@@ -213,6 +252,7 @@ async function fbOpen(user) {
     if (dirty) await fbWrite();
     if (fbUnsub) fbUnsub();
     fbUnsub = FB.watch(user.uid, fbRemote);
+    pcStart(user.uid);
     const g = ghCfg();
     if (g && g.repo && g.token) {
       gh = g;

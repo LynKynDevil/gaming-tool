@@ -147,6 +147,11 @@ const act = {
           fbUnsub();
           fbUnsub = null;
         }
+        pcStop();
+        if (FB.pcWipe)
+          try {
+            await FB.pcWipe(u.uid);
+          } catch (e) {}
         await FB.del(u.uid);
         try {
           localStorage.removeItem(KEY);
@@ -500,6 +505,108 @@ const act = {
   newsf: id => {
     newsF = id;
   },
+  /* ---- App do PC ---- */
+  pcopen: () => {
+    pcOpen = !pcOpen;
+  },
+  pcdel: id => {
+    pcInbox = pcInbox.filter(x => x.id !== id);
+    FB.inboxDel(fbUser.uid, id).catch(() => {});
+  },
+  pcall: () => {
+    pcInbox.forEach(x => FB.inboxDel(fbUser.uid, x.id).catch(() => {}));
+    pcInbox = [];
+    pcOpen = false;
+  },
+  pcfill: id => {
+    const x = pcInbox.find(y => y.id === id),
+      g = x && pcGame(x.exe);
+    if (!g) return;
+    tmPre = { gid: g.id, min: +x.active || 0 };
+    act.pcdel(id);
+    pcOpen = false;
+    setTimeout(
+      () =>
+        (document.getElementById(g.role === 'principal' ? 'm-min' : 's-min') || {}).scrollIntoView?.({
+          block: 'center'
+        }),
+      60
+    );
+  },
+  pcadv: id => {
+    const x = pcInbox.find(y => y.id === id),
+      g = x && pcGame(x.exe);
+    if (!g) return;
+    advOpen = true;
+    tmPre = { gid: g.id, min: +x.active || 0, adv: true };
+    act.pcdel(id);
+    pcOpen = false;
+    setTimeout(() => (document.getElementById('v-min') || {}).scrollIntoView?.({ block: 'center' }), 60);
+  },
+  pcswap: id => {
+    const x = pcInbox.find(y => y.id === id),
+      g = x && pcGame(x.exe),
+      s = g && ST.sessions[x.day + '_' + g.id];
+    if (!s) return;
+    saveSes({ ...s, min: +x.active || 0 });
+    toast(tr('Registo atualizado'));
+    act.pcdel(id);
+  },
+  pcmake: id => {
+    const x = pcInbox.find(y => y.id === id),
+      g = x && pcGame(x.exe);
+    if (!g || ST.sessions[x.day + '_' + g.id]) return;
+    saveSes({
+      id: x.day + '_' + g.id,
+      date: x.day,
+      gameId: g.id,
+      kind: g.role,
+      min: +x.active || 0,
+      ...(g.role === 'principal' ? { prog: g.prog || '' } : {}),
+      note: '',
+      at: Date.now()
+    });
+    toast(tr('Registado: {0} · {1}', g.name, fmtD(x.day)));
+    act.pcdel(id);
+  },
+  pcassoc: id => {
+    const x = pcInbox.find(y => y.id === id),
+      g = x && ST.games[pcAssoc[id]];
+    if (!g) return toast(tr('Escolhe primeiro o jogo.'));
+    saveGame({ ...g, exe: x.exe.toLowerCase() });
+    delete pcAssoc[id];
+    pcPush();
+    toast(tr('{0} passa a ser reconhecido como {1}.', x.exe, g.name));
+  },
+  pcign: id => {
+    const x = pcInbox.find(y => y.id === id);
+    if (!x) return;
+    const exe = x.exe.toLowerCase();
+    saveCfg({ pcIgn: [...new Set([...(ST.cfg.pcIgn || []), exe])] });
+    pcInbox.filter(y => y.exe.toLowerCase() === exe).forEach(y => act.pcdel(y.id));
+    pcPush();
+  },
+  pcunign: id => {
+    saveCfg({ pcIgn: (ST.cfg.pcIgn || []).filter(x => x !== id) });
+    pcPush();
+  },
+  pcmin: id => {
+    saveCfg({ pcMin: Math.max(1, Math.min(60, (ST.cfg.pcMin || 5) + (+id || 0))) });
+    pcPush();
+  },
+  pcidle: () => {
+    saveCfg({ pcIdle: ST.cfg.pcIdle === false });
+    pcPush();
+  },
+  pcmore: () => {
+    pcMore = !pcMore;
+    pcErr = '';
+  },
+  pcunlink: id => {
+    FB.devDel(fbUser.uid, id).catch(() => {});
+    pcDevs = pcDevs.filter(d => d.id !== id);
+    toast(tr('PC desligado. A app volta a mostrar um código.'));
+  },
   hgo: id => {
     setTimeout(
       () => document.getElementById('h-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
@@ -554,6 +661,13 @@ const act = {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (!b || mode === 'loading') return;
+  if (b.dataset.a === 'pcexe') {
+    /* só preenche o campo: redesenhar apagava o resto do formulário */
+    e.preventDefault();
+    const i = document.getElementById('e-exe');
+    if (i) i.value = b.dataset.id;
+    return;
+  }
   if (b.dataset.a === 'pwshow') {
     e.preventDefault();
     const i = document.getElementById('u-pass');
@@ -574,6 +688,10 @@ document.addEventListener('submit', e => {
   const f = e.target,
     v = id => (document.getElementById(id) || {}).value || '',
     t = T();
+  if (f.id === 'f-pc') {
+    pcLink(v('pc-code'));
+    return;
+  }
   if (f.id === 'f-main') {
     const g = curGame();
     if (!g) return;
@@ -751,12 +869,15 @@ document.addEventListener('submit', e => {
         len: Math.max(1, Math.min(30, +v('e-len') || 4)),
         status: v('e-st'),
         plat: v('e-plat') || g.plat || '',
+        exe: v('e-exe').trim().toLowerCase(),
         prog: v('e-prog').trim(),
         note: v('e-note').trim(),
         order,
         ...(fin ? { done: T() } : {})
       });
       editing = null;
+      if ((g.exe || '') !== v('e-exe').trim().toLowerCase() || g.name !== (v('e-name').trim() || g.name))
+        pcPush();
       if (fin) {
         finStart(g.id);
         window.scrollTo(0, 0);
@@ -768,6 +889,10 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target;
+  if (t.classList && t.classList.contains('pcsel')) {
+    pcAssoc[t.dataset.id] = t.value;
+    return;
+  }
   if (t.id === 's-gsel') {
     sesG = t.value;
     sesMore = false;

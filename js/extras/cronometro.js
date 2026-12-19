@@ -55,6 +55,16 @@ function tmFill() {
   tmPre = null;
   const g = ST.games[p.gid];
   if (!g) return;
+  if (p.adv) {
+    const vg = document.getElementById('v-g'),
+      vm = document.getElementById('v-min');
+    if (vg && vm) {
+      vg.value = g.id;
+      vm.value = p.min;
+      vm.focus();
+    } else toast(tr('Não dá para adiantar este jogo hoje.'));
+    return;
+  }
   const x = document.getElementById('x-min');
   if (x && sesEdit) {
     x.value = (+x.value || 0) + p.min;

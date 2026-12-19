@@ -31,6 +31,7 @@ A página é HTML, CSS e JavaScript simples, sem instalar nada. Abre-se com dupl
 | `js/extras/quero-jogar.js` | Lista "Quero jogar" |
 | `js/extras/prateleira.js` | Ficha de fim de jogo e prateleira |
 | `js/extras/resumo.js` | Resumo do mês/ano |
+| `js/extras/app-pc.js` | App do PC no site: ligar pelo código, rever sessões detetadas, executável por jogo |
 | `js/acoes.js` | O que cada botão faz (`act.nome`, ligado por `data-a="nome"`), formulários e eventos |
 | `js/arranque.js` | Arranque: decide onde estão os dados e abre a página |
 
@@ -47,3 +48,17 @@ A página é HTML, CSS e JavaScript simples, sem instalar nada. Abre-se com dupl
 ## Publicar
 
 Com o GitHub Desktop: **Commit to main** e depois **Push origin**. Passados 1–2 minutos, Ctrl+F5 no site.
+
+## App do PC (pasta `pc/`)
+
+App para Windows, em Go sem bibliotecas externas, que deteta os jogos abertos e envia as sessões para
+a caixa **Detetado no PC** do site. Nada é registado sem a pessoa rever no Hoje.
+
+- `pc/main.go` (vigia, ligação, envio, menu), `pc/fire.go` (Firebase por REST), `pc/win.go` (Windows),
+  `pc/tray.go` (ícone junto ao relógio), `pc/icons/` (ícones).
+- **Gerar o .exe:** basta fazer Push com alterações em `pc/`. A tarefa `.github/workflows/app-pc.yml`
+  compila e põe `GamingToolPC.exe` nas Releases. Para uma versão nova, muda `version` em `pc/main.go`.
+- **Firebase (uma vez):** em Authentication › Sign-in method, ativa **Anónimo** (é a conta da app).
+  Em Firestore Database › Regras, cola o conteúdo de `firebase/firestore.rules` e carrega em Publicar.
+- Dados no Firestore: `pair/{código}` (ligação, 10 min), `users/{uid}/devices/{app}` (PC ligado e as
+  suas definições) e `users/{uid}/inbox/{id}` (sessões por rever).

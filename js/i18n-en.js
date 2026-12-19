@@ -1,5 +1,106 @@
 /* Gaming Tool · Traduções EN: chave = texto em português, valor = texto em inglês. Usadas por tr(). */
 const EN = {
+  'O código tem 6 algarismos.': 'The code has 6 digits.',
+  'Código não encontrado ou já usado. Vê o código na app do PC.':
+    'Code not found or already used. Check the code in the PC app.',
+  'O código expirou. A app mostra um novo daqui a pouco.':
+    'The code has expired. The app will show a new one shortly.',
+  'PC ligado: {0}': 'PC linked: {0}',
+  'Não consegui ligar. Confirma o código ou atualiza as regras do Firebase (ver Ajuda › App do PC).':
+    "Couldn't link. Check the code or update the Firebase rules (see Help › PC app).",
+  'Hoje, {0}': 'Today, {0}',
+  'Ontem, {0}': 'Yesterday, {0}',
+  'Não está na tua lista': 'Not on your list',
+  'Escolher jogo': 'Choose game',
+  'Escolher jogo…': 'Choose game…',
+  'Associar e rever': 'Link and review',
+  'Ignorar este programa sempre': 'Always ignore this program',
+  Ignorar: 'Ignore',
+  'Associar grava o executável no jogo, para a próxima vez ser reconhecido.':
+    "Linking saves the executable on the game, so it's recognised next time.",
+  'Jogo {0}': 'Game {0}',
+  'Já registado: {0}': 'Already logged: {0}',
+  'Trocar {0} por {1}': 'Replace {0} with {1}',
+  'Manter {0}': 'Keep {0}',
+  'Já está igual · remover': 'Already the same · remove',
+  'Principal · ainda sem registo hoje': 'Main · not logged today yet',
+  'Pôr {0} no registo de hoje': "Put {0} in today's log",
+  'Preenche os minutos no cartão do principal. Escreves o progresso e a nota e carregas em “Joguei hoje”.':
+    'Fills in the minutes on the main game card. You write the progress and the note and press “Played today”.',
+  'Principal da fila · não é o do bloco': "Queued main game · not this block's",
+  'Pôr {0} em “Também joguei” (adiantar)': 'Put {0} in “I also played” (play ahead)',
+  'Pôr {0} no registo do secundário': 'Put {0} in the side game log',
+  'Principal fora do bloco': 'Main game outside the block',
+  'Este jogo não pode ser registado hoje a partir daqui.': "This game can't be logged today from here.",
+  'Secundário · sem registo nesse dia': 'Side game · not logged that day',
+  'Criar registo de {0} com {1}': 'Create a log for {0} with {1}',
+  'Principal · ontem sem registo': 'Main · not logged yesterday',
+  'Criar registo de ontem com {0}': "Create yesterday's log with {0}",
+  'Conta como um dia jogado do bloco, como se o tivesses registado ontem.':
+    'Counts as a played day of the block, as if you had logged it yesterday.',
+  'Principal · dia passado': 'Main · past day',
+  'Dias passados do principal só se registam no próprio dia ou no dia seguinte.':
+    'Past days of the main game can only be logged on the day itself or the day after.',
+  'Programa desconhecido': 'Unknown program',
+  'parado {0} (não conta)': "idle {0} (doesn't count)",
+  'O PC detetou 1 sessão': 'Your PC detected 1 session',
+  'O PC detetou {0} sessões': 'Your PC detected {0} sessions',
+  Rever: 'Review',
+  'Detetado no PC': 'Detected on PC',
+  '{0} por rever': '{0} to review',
+  'Nada entra sozinho: escolhe o que fazer com cada sessão. As que ignorares não voltam a aparecer.':
+    "Nothing goes in on its own: choose what to do with each session. The ones you ignore won't come back.",
+  'ativo {0}': 'active {0}',
+  'Sessões com menos de {0} minutos não aparecem (muda nas Definições).':
+    "Sessions shorter than {0} minutes don't show up (change it in Settings).",
+  'Ignorar todas': 'Ignore all',
+  'App do PC': 'PC app',
+  'Opcional · só Windows': 'Optional · Windows only',
+  'Deteta os jogos abertos no PC e quanto tempo jogaste, para reveres no Hoje. Precisa da conta Gaming Tool: escolhe “Conta Gaming Tool” em Onde ficam os dados.':
+    'Detects the games open on your PC and how long you played, for you to review on Today. Needs the Gaming Tool account: choose “Gaming Tool account” under Where your data lives.',
+  'Código da app': 'App code',
+  'A ligar…': 'Linking…',
+  'Deteta os jogos abertos no PC e quanto tempo jogaste. Só lê a lista de programas abertos (não mexe nos jogos nem no anti-cheat). Nada é registado sem rever no Hoje.':
+    "Detects the games open on your PC and how long you played. It only reads the list of open programs (it doesn't touch games or anti-cheat). Nothing is logged without your review on Today.",
+  '<b>Descarrega e abre</b> a app (Windows 10/11). O Windows pode mostrar “O Windows protegeu o seu PC”: carrega em <i>Mais informações › Executar mesmo assim</i>.':
+    '<b>Download and open</b> the app (Windows 10/11). Windows may show “Windows protected your PC”: click <i>More info › Run anyway</i>.',
+  'A app mostra um <b>código de 6 algarismos</b> e abre este ecrã com o código já escrito.':
+    'The app shows a <b>6-digit code</b> and opens this screen with the code already filled in.',
+  'Carrega em <b>Ligar</b>.': 'Press <b>Link</b>.',
+  'Descarregar a app do PC': 'Download the PC app',
+  'A app fica ligada só à tua conta e só pode enviar sessões para rever. O código está no GitHub (gaming-tool › pasta pc).':
+    'The app is linked only to your account and can only send sessions for review. The code is on GitHub (gaming-tool › pc folder).',
+  'ligada a {0}': 'linked {0}',
+  'último contacto {0}': 'last contact {0}',
+  'ainda sem contacto': 'no contact yet',
+  'A jogar: {0} desde as {1}': 'Playing: {0} since {1}',
+  Ligada: 'Linked',
+  'Mostrar sessões a partir de': 'Show sessions from',
+  'Mais curtas são ignoradas': 'Shorter ones are ignored',
+  'Não contar tempo parado': "Don't count idle time",
+  'Sem teclado, rato ou comando durante 10 min': 'No keyboard, mouse or controller for 10 min',
+  'Programas ignorados': 'Ignored programs',
+  'Voltar a detetar': 'Detect again',
+  Nenhum: 'None',
+  'Versão mais recente': 'Latest version',
+  'Ligar outro PC': 'Link another PC',
+  'Executável no PC': 'PC executable',
+  '(para a app do PC reconhecer o jogo)': '(so the PC app recognises the game)',
+  'Abertos agora no PC:': 'Open on the PC now:',
+  'Registado: {0} · {1}': 'Logged: {0} · {1}',
+  'Escolhe primeiro o jogo.': 'Choose the game first.',
+  '{0} passa a ser reconhecido como {1}.': '{0} will now be recognised as {1}.',
+  'PC desligado. A app volta a mostrar um código.': 'PC unlinked. The app will show a code again.',
+  'Não dá para adiantar este jogo hoje.': "This game can't be played ahead today.",
+  'O que faz': 'What it does',
+  'Uma app opcional para Windows que fica junto ao relógio, vê que jogos estão abertos e conta o tempo (sem contar o tempo parado). Só lê a lista de programas abertos: não mexe nos jogos nem no anti-cheat. Precisa da conta Gaming Tool.':
+    "An optional Windows app that sits next to the clock, sees which games are open and counts the time (idle time excluded). It only reads the list of open programs: it doesn't touch games or anti-cheat. Needs the Gaming Tool account.",
+  'Ligar o PC': 'Link your PC',
+  'Em Definições › App do PC, descarrega a app e abre-a. Se o Windows mostrar “O Windows protegeu o seu PC”, carrega em <i>Mais informações › Executar mesmo assim</i>. A app mostra um código de 6 algarismos e abre o site com ele escrito: carrega em <b>Ligar</b>. Arranca sozinha com o Windows.':
+    'In Settings › PC app, download the app and open it. If Windows shows “Windows protected your PC”, click <i>More info › Run anyway</i>. The app shows a 6-digit code and opens the site with it filled in: press <b>Link</b>. It starts with Windows on its own.',
+  'Rever o que foi detetado': 'Review what was detected',
+  'Nada entra sozinho. Quando o PC deteta sessões, aparece uma faixa no Hoje: <b>Rever</b> mostra cada sessão com o dia, as horas e o tempo ativo, e tu escolhes: pôr os minutos no registo, trocar os minutos de um registo, associar um programa desconhecido a um jogo ou ignorar. O executável de cada jogo também se muda em Fila › Editar.':
+    "Nothing goes in on its own. When your PC detects sessions, a bar shows up on Today: <b>Review</b> lists each session with the day, the times and the active time, and you choose: put the minutes in the log, replace a log's minutes, link an unknown program to a game or ignore it. Each game's executable can also be changed in Queue › Edit.",
   'O ciclo principal tem no máximo {0} jogos. Termina um, põe-no em pausa ou guarda o novo em Quero jogar.':
     'The main cycle holds at most {0} games. Finish one, pause it or save the new one in Want to play.',
   'Começar · o ciclo de jogos': 'Getting started · the game cycle',
