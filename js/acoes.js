@@ -543,6 +543,15 @@ const act = {
     pcOpen = false;
     setTimeout(() => (document.getElementById('v-min') || {}).scrollIntoView?.({ block: 'center' }), 60);
   },
+  pcadd: id => {
+    const x = pcInbox.find(y => y.id === id),
+      g = x && pcGame(x.exe),
+      s = g && ST.sessions[x.day + '_' + g.id];
+    if (!s) return;
+    saveSes({ ...s, min: (+s.min || 0) + (+x.active || 0) });
+    toast(tr('Registo atualizado: {0}', fmtMin((+s.min || 0) + (+x.active || 0))));
+    act.pcdel(id);
+  },
   pcswap: id => {
     const x = pcInbox.find(y => y.id === id),
       g = x && pcGame(x.exe),

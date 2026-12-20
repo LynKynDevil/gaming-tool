@@ -1,5 +1,9 @@
 /* Gaming Tool · Traduções EN: chave = texto em português, valor = texto em inglês. Usadas por tr(). */
 const EN = {
+  'Somar: {0} + {1} = {2}': 'Add up: {0} + {1} = {2}',
+  'Somar se jogaste mais vezes nesse dia; trocar se o registo estava errado.':
+    'Add up if you played more than once that day; replace if the log was wrong.',
+  'Registo atualizado: {0}': 'Log updated: {0}',
   'O código tem 6 algarismos.': 'The code has 6 digits.',
   'Código não encontrado ou já usado. Vê o código na app do PC.':
     'Code not found or already used. Check the code in the PC app.',

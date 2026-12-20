@@ -150,11 +150,12 @@ function pcItem(x) {
       acts = B('pcdel', tr('Ignorar'));
     } else if (s) {
       state = pill(tr('Já registado: {0}', fmtMin(+s.min || 0)));
+      const was = +s.min || 0;
       acts =
-        (+s.min || 0) !== m
-          ? B('pcswap', tr('Trocar {0} por {1}', fmtMin(+s.min || 0), mm), 'pri') +
-            B('pcdel', tr('Manter {0}', fmtMin(+s.min || 0)))
-          : B('pcdel', tr('Já está igual · remover'));
+        B('pcadd', tr('Somar: {0} + {1} = {2}', fmtMin(was), mm, fmtMin(was + m)), 'pri') +
+        (was !== m ? B('pcswap', tr('Trocar {0} por {1}', fmtMin(was), mm)) : '') +
+        B('pcdel', tr('Manter {0}', fmtMin(was)));
+      note = tr('Somar se jogaste mais vezes nesse dia; trocar se o registo estava errado.');
     } else if (x.day === t) {
       if (g.role === 'principal' && cur && cur.id === g.id) {
         state = pill(tr('Principal · ainda sem registo hoje'), 'r');
