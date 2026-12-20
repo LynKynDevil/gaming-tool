@@ -21,7 +21,7 @@ import (
 )
 
 const (
-	version   = "1.0.0"
+	version   = "1.0.1"
 	apiKey    = "AIzaSyA3QmPB7nmrTUSh2PKDfyxv0_ywKF8HOIs"
 	projectID = "gaming-tool-13caa"
 	siteURL   = "https://lynkyndevil.github.io/gaming-tool/"
@@ -53,6 +53,9 @@ type session struct {
 	Last   time.Time `json:"last"`
 	Active int       `json:"active"` // segundos
 	Idle   int       `json:"idle"`
+	// Running: o programa está aberto agora. Depois de fechar, a sessão espera 3 minutos
+	// (para o caso de o jogo reabrir) mas já não aparece como "a jogar".
+	Running bool `json:"running"`
 }
 
 type pending struct {
@@ -334,7 +337,8 @@ func scan() []string {
 		}
 	}
 	for exe, s := range st.Open {
-		if running[exe] {
+		s.Running = running[exe]
+		if s.Running {
 			continue
 		}
 		if now.Sub(s.Last) > endAfter || paused {
@@ -393,7 +397,7 @@ func heartbeat(open []string) {
 	}
 	var cur *session
 	for _, s := range st.Open {
-		if cur == nil || s.Active > cur.Active {
+		if s.Running && (cur == nil || s.Active > cur.Active) {
 			cur = s
 		}
 	}
@@ -453,7 +457,7 @@ func statusLine() string {
 	till := st.PauseTill
 	var cur *session
 	for _, s := range st.Open {
-		if cur == nil || s.Active > cur.Active {
+		if s.Running && (cur == nil || s.Active > cur.Active) {
 			cur = s
 		}
 	}
