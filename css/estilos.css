@@ -2501,3 +2501,9 @@ section .card.avp,
 .card.avfila {
   border-top: 0;
 }
+.rbars .rball {
+  justify-self: start;
+  align-self: start;
+  margin-top: 6px;
+  width: auto;
+}

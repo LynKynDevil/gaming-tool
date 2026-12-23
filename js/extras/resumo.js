@@ -1,7 +1,8 @@
 /* Gaming Tool · Resumo do mês/ano, imagem e faixa do início do mês. */
 /* ---------- resumo do mês / ano ---------- */
 let rsMode = 'mes',
-  rsKey = null;
+  rsKey = null,
+  rsAll = false;
 function rsRange() {
   const t = T();
   if (rsMode === 'sempre') {
@@ -126,7 +127,8 @@ function vResumo() {
     ],
     [R.jok, tr('jokers'), tr('{0} ganhos · {1} gastos', R.jok, R.spent)]
   ];
-  const bars = R.rows.slice(0, 6);
+  const bars = rsAll ? R.rows : R.rows.slice(0, 6),
+    more = R.rows.length - 6;
   return `<section class="rsb"><div class="rsh"><div>${r.all ? '' : `<button type="button" class="ghost" data-a="rsnav" data-id="-1" aria-label="${tr(rsMode === 'mes' ? 'Mês anterior' : 'Ano anterior')}">←</button>`}<h2>${esc(r.title)}</h2>${r.all ? '' : `<button type="button" class="ghost" data-a="rsnav" data-id="1" aria-label="${tr(rsMode === 'mes' ? 'Mês seguinte' : 'Ano seguinte')}"${r.cur ? ' disabled' : ''}>→</button>`}</div>
   <div class="seg2" role="group" aria-label="${tr('Período')}">${[
     ['mes', 'Mês'],
@@ -141,7 +143,7 @@ function vResumo() {
   ${
     R.ss.length
       ? `<div class="rkp">${kp.map(([v, l, d, red]) => `<div><b${red && v ? ' class="r"' : ''}>${v}</b><span>${l}</span>${d ? `<small>${d}</small>` : ''}</div>`).join('')}</div>
-  <div class="rgrid">${bars.length ? `<div class="rbars"><span class="lb">${tr('Por jogo · dias e horas')}</span>${bars.map(x => `<div class="rbar" style="--c:${col(x.g)}"><span>${esc(x.g.name)}</span><div><i style="width:${Math.max(2, (x.m / mx) * 100)}%"></i></div><b>${tr(x.d.size === 1 ? '{0} dia' : '{0} dias', x.d.size)}${x.m ? ' · ' + kMin(x.m) : ''}</b></div>`).join('')}</div>` : '<div></div>'}
+  <div class="rgrid">${bars.length ? `<div class="rbars"><span class="lb">${tr('Por jogo · dias e horas')}</span>${bars.map(x => `<div class="rbar" style="--c:${col(x.g)}"><span>${esc(x.g.name)}</span><div><i style="width:${Math.max(2, (x.m / mx) * 100)}%"></i></div><b>${tr(x.d.size === 1 ? '{0} dia' : '{0} dias', x.d.size)}${x.m ? ' · ' + kMin(x.m) : ''}</b></div>`).join('')}${more > 0 ? `<button type="button" class="ghost small rball" data-a="rsall">${rsAll ? tr('Mostrar só os 6 primeiros') : tr('Ver todos os jogos ({0})', R.rows.length)}</button>` : ''}</div>` : '<div></div>'}
   ${top ? `<div class="rtop"><span class="k" style="display:block;font-size:14px;font-weight:600;color:var(--acc2)">${tr(rsMode === 'mes' ? 'Jogo do mês' : rsMode === 'ano' ? 'Jogo do ano' : 'O mais jogado')}</span><b>${esc(top.g.name)}</b><span>${esc(top.line)}</span></div>` : ''}</div>
   ${R.fins.length ? `<p style="margin:0">${tr('Terminados')}: <b style="color:#fff">${R.fins.map(g => esc(g.name)).join(', ')}</b></p>` : ''}
   <div style="display:flex;justify-content:flex-end"><button type="button" class="ghost" data-a="rsimg">${tr('Guardar como imagem')}</button></div>`

@@ -1,5 +1,7 @@
 /* Gaming Tool · Traduções EN: chave = texto em português, valor = texto em inglês. Usadas por tr(). */
 const EN = {
+  'Mostrar só os 6 primeiros': 'Show only the top 6',
+  'Ver todos os jogos ({0})': 'See all games ({0})',
   'Jogaste um bocado de um jogo que não é principal nem secundário? Carrega em <b>+ Registar jogo avulso</b>, por baixo dos dois cartões. Escreve o nome (sugerimos avulsos, Quero jogar e terminados), os minutos e uma nota. Conta para as estatísticas, o calendário e as sessões, nunca para os blocos, e não ocupa vagas.':
     "Played a bit of a game that's neither main nor secondary? Press <b>+ Log a one-off game</b>, below the two cards. Type the name (we suggest one-offs, Want to play and finished games), the minutes and a note. It counts for stats, the calendar and sessions, never for blocks, and doesn't take a slot.",
   'Os jogos registados como avulso ficam numa secção que abre e fecha, com a última vez e as horas. Podes passá-los a secundário ou a principal (até ao limite de 5) com o histórico todo, ou pô-los em Quero jogar.':

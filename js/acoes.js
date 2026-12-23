@@ -414,6 +414,9 @@ const act = {
   shelfall: () => {
     shelfAll = true;
   },
+  rsall: () => {
+    rsAll = !rsAll;
+  },
   rsmode: id => {
     if (rsMode !== id) {
       rsMode = id;
