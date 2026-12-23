@@ -2364,3 +2364,140 @@ aside .tbtns .tdis {
     display: none;
   }
 }
+
+/* ---------- Jogo avulso ---------- */
+.avban {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  background: #eceef0;
+  color: var(--ink);
+  border-left: 6px solid #8a8e95;
+  border-radius: 6px;
+  padding: 14px 20px;
+  margin-top: 24px;
+}
+.avban b {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 24px;
+  display: block;
+}
+.avban .mut {
+  font-size: 15px;
+}
+.card.avp {
+  background: #eceef0;
+  color: var(--ink);
+  border-left: 6px solid #8a8e95;
+  margin-top: 24px;
+}
+.avp .sec-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.avp .sec-h h2 {
+  margin: 0;
+}
+.avp .done {
+  background: #fff;
+  color: var(--ink);
+}
+.avp .done span,
+.avp .dnote {
+  color: var(--mut);
+}
+.avrow {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 110px minmax(0, 2fr);
+  gap: 12px;
+  align-items: end;
+  margin-top: 12px;
+}
+.avrow label {
+  margin-top: 0;
+}
+.avp .acts {
+  margin-top: 14px;
+}
+@media (max-width: 720px) {
+  .avrow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .avrow > div:first-child,
+  .avrow > div:last-child {
+    grid-column: 1 / -1;
+  }
+}
+.card.avfila {
+  margin-top: 28px;
+  background: #eceef0;
+  color: var(--ink);
+}
+.avh {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  width: 100%;
+}
+.avh:focus-visible {
+  outline: 2px solid #ff4d44;
+  outline-offset: 4px;
+}
+.avh h2 {
+  margin: 0;
+}
+.avg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 14px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid #c9ccd1;
+  margin-top: 8px;
+}
+.avg > div:first-child b {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px;
+  margin-right: 6px;
+}
+.avg .mut {
+  display: block;
+  font-size: 14px;
+}
+.avb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.avg form.edit {
+  grid-column: 1 / -1;
+}
+@media (max-width: 720px) {
+  .avg {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .avb {
+    justify-content: flex-start;
+  }
+}
+.pca.pcav {
+  align-items: center;
+}
+.pcavn {
+  max-width: 260px;
+  min-height: 36px;
+}
+.hgrid ~ .card.avp,
+section .card.avp,
+.card.avfila {
+  border-top: 0;
+}

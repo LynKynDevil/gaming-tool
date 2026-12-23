@@ -27,6 +27,19 @@ function addGame(name, role, len, plat) {
   if (!name) return false;
   if (role === 'secundario' && secFull()) return false;
   if (role === 'principal' && mainFull()) return false;
+  /* um jogo avulso com o mesmo nome passa a principal/secundário e fica com o histórico */
+  const av = games().find(g => g.role === 'avulso' && g.name.trim().toLowerCase() === name.toLowerCase());
+  if (av) {
+    saveGame({
+      ...av,
+      role,
+      status: 'ativo',
+      len: Math.max(1, Math.min(30, +len || av.len || 4)),
+      order: Math.max(0, ...games().map(g => g.order || 0)) + 1,
+      plat: plat || av.plat
+    });
+    return true;
+  }
   const all = games(),
     max = all.length ? Math.max(...all.map(g => g.order || 0)) : 0;
   saveGame({
@@ -616,6 +629,59 @@ const act = {
     pcDevs = pcDevs.filter(d => d.id !== id);
     toast(tr('PC desligado. A app volta a mostrar um código.'));
   },
+  /* ---- jogo avulso ---- */
+  avopen: () => {
+    avOpen = !avOpen;
+  },
+  avfila: () => {
+    avFilaOpen = !avFilaOpen;
+  },
+  tstartav: () => {
+    const g = avEnsure(
+      (document.getElementById('av-name') || {}).value,
+      (document.getElementById('av-plat') || {}).value
+    );
+    if (!g) return;
+    const n = Date.now();
+    tmDisc = false;
+    avOpen = true;
+    saveCfg({ timer: { gid: g.id, start: n, first: n, acc: 0, pausedAt: null } });
+  },
+  avrole: id => {
+    const [gid, role] = id.split('|'),
+      g = ST.games[gid];
+    if (!g) return;
+    if (role === 'secundario' && secFull()) return;
+    if (role === 'principal' && mainFull()) return;
+    saveGame({
+      ...g,
+      role,
+      status: 'ativo',
+      order: Math.max(0, ...games().map(x => x.order || 0)) + 1
+    });
+    toast(tr(role === 'principal' ? '{0} entrou no ciclo principal.' : '{0} passou a secundário.', g.name));
+  },
+  avwish: id => {
+    const g = ST.games[id];
+    if (!g) return;
+    if (!wish().some(x => x.name.trim().toLowerCase() === g.name.trim().toLowerCase()))
+      saveCfg({ wish: [...wish(), { id: uid(), name: g.name, plat: g.plat || '', note: '', added: T() }] });
+    if (Object.values(ST.sessions).some(s => s.gameId === g.id)) saveGame({ ...g, status: 'pausa' });
+    else delGame(g.id);
+    toast(tr('{0} está em Quero jogar.', g.name));
+  },
+  pcavulso: id => {
+    const x = pcInbox.find(y => y.id === id);
+    if (!x) return;
+    const i = document.querySelector(`.pcavn[data-id="${CSS.escape(id)}"]`),
+      g = avEnsure((i && i.value) || pcAvName[id] || avNameFromExe(x.exe), 'pc');
+    if (!g) return;
+    saveGame({ ...ST.games[g.id], exe: x.exe.toLowerCase() });
+    avLog(ST.games[g.id], +x.active || 0, '', x.day);
+    pcPush();
+    toast(tr('Registado: {0} (avulso) · {1}', g.name, fmtD(x.day)));
+    act.pcdel(id);
+  },
   hgo: id => {
     setTimeout(
       () => document.getElementById('h-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
@@ -723,6 +789,15 @@ document.addEventListener('submit', e => {
     saveGame({ ...g, prog, note });
     const n = blockDays(g);
     toast(tr('Registado: {0} · dia {1} de {2}', g.name, Math.min(n, blen(g)), blen(g)));
+  }
+  if (f.id === 'f-av') {
+    const g = avEnsure(v('av-name'), v('av-plat'));
+    if (!g) return;
+    const sum = avLog(g, +v('av-min') || 0, v('av-note'));
+    toast(tr(sum ? 'Somado ao registo de hoje: {0}' : 'Registado: {0} (avulso)', g.name));
+    avOpen = true;
+    render(true);
+    return;
   }
   if (f.id === 'f-sec') {
     const gid = v('s-g');
@@ -940,7 +1015,7 @@ document.addEventListener('change', async e => {
     render(true);
     return;
   }
-  if (t.id === 'a-role' || t.id === 'e-role') t.form.classList.toggle('nolen', t.value === 'secundario');
+  if (t.id === 'a-role' || t.id === 'e-role') t.form.classList.toggle('nolen', t.value !== 'principal');
 });
 /* Um desenho adiado (cronómetro, notícias, sincronização) só acontece quando sais dos campos.
    Não pode acontecer a meio de um clique: se o formulário fosse redesenhado entre o carregar e o

@@ -63,7 +63,9 @@ function vCal() {
     days.forEach((d, c) => {
       const k = ymd(d),
         out = d.getMonth() !== m,
-        secs = (byDate[k] || []).filter(x => (x.kind === 'secundario' || x.adv) && ST.games[x.gameId]),
+        secs = (byDate[k] || []).filter(
+          x => (x.kind === 'secundario' || x.kind === 'avulso' || x.adv) && ST.games[x.gameId]
+        ),
         sg = secs.length && ST.games[secs[0].gameId];
       const jkd = jkSaved().has(k),
         miss = f0 && k > f0 && k < t && !(byDate[k] || []).length && !jkd;

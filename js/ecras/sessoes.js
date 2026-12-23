@@ -73,6 +73,10 @@ function vSes() {
       gs.filter(g => g.role === 'secundario' && (g.status === 'ativo' || g.status === 'pausa')).sort(ord)
     ],
     [
+      'Avulsos',
+      gs.filter(g => g.role === 'avulso' && g.status !== 'terminado' && g.status !== 'abandonado').sort(ord)
+    ],
+    [
       'Terminados',
       gs
         .filter(g => g.status === 'terminado')

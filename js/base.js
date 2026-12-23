@@ -34,7 +34,7 @@ const esc = v =>
     c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
   );
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const col = g => PAL[((g && g.color) || 0) % PAL.length];
+const col = g => (g && g.role === 'avulso' ? '#8a8e95' : PAL[((g && g.color) || 0) % PAL.length]);
 const LK = 'gaming-tool-lang';
 let LANG = (() => {
   try {

@@ -28,10 +28,10 @@ function tmBox(where) {
       return `<div class="tstart"><button type="button" class="pri" data-a="tstart" data-id="${esc(cur.id)}">▶ ${tr('Começar a jogar')}</button></div>`;
     return '';
   }
-  const isMain = cur && t.gid === cur.id;
-  if ((where === 'main') !== !!isMain) return '';
   const g = ST.games[t.gid],
-    since = new Date(t.first || t.start).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
+    zone = cur && t.gid === cur.id ? 'main' : g && g.role === 'avulso' ? 'av' : 'side';
+  if (where !== zone) return '';
+  const since = new Date(t.first || t.start).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
   return `<div class="tpanel${t.pausedAt ? ' paused' : ''}"><div><span class="tl"><i></i>${t.pausedAt ? tr('Em pausa') : tr('A jogar desde as {0}', since)}${g && g.id !== ST.cfg.currentId ? ' · ' + esc(g.name) : ''}</span><b data-tm>${hms(tmEl(t))}</b><small>${tr('Continua a contar mesmo que feches a página ou mudes de dispositivo.')}</small></div>
   <div class="tbtns"><button type="button" class="pri" data-a="tstop">${tr('Parar e registar')}</button><button type="button" class="ghost" data-a="tpause">${tr(t.pausedAt ? 'Continuar' : 'Pausar')}</button><button type="button" class="ghost tdis" data-a="tdisc">${tr(tmDisc ? 'Confirmar: descartar' : 'Descartar')}</button></div></div>`;
 }
@@ -69,6 +69,16 @@ function tmFill() {
   if (x && sesEdit) {
     x.value = (+x.value || 0) + p.min;
     x.focus();
+    return;
+  }
+  if (g.role === 'avulso') {
+    const an = document.getElementById('av-name'),
+      am = document.getElementById('av-min');
+    if (an && am) {
+      an.value = g.name;
+      am.value = p.min;
+      am.focus();
+    }
     return;
   }
   if (g.role === 'principal') {

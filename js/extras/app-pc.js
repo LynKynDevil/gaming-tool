@@ -139,8 +139,10 @@ function pcItem(x) {
     const opts = games()
       .filter(y => y.status !== 'terminado' && y.status !== 'abandonado')
       .sort((a, b) => a.name.localeCompare(b.name));
-    acts = `<select class="pcsel" data-id="${id}" aria-label="${tr('Escolher jogo')}"><option value="">${tr('Escolher jogo…')}</option>${opts.map(y => `<option value="${esc(y.id)}"${pcAssoc[x.id] === y.id ? ' selected' : ''}>${esc(y.name)}</option>`).join('')}</select>${B('pcassoc', tr('Associar e rever'))}${B('pcign', tr('Ignorar este programa sempre'))}${B('pcdel', tr('Ignorar'))}`;
-    note = tr('Associar grava o executável no jogo, para a próxima vez ser reconhecido.');
+    acts = `<select class="pcsel" data-id="${id}" aria-label="${tr('Escolher jogo')}"><option value="">${tr('Escolher jogo…')}</option>${opts.map(y => `<option value="${esc(y.id)}"${pcAssoc[x.id] === y.id ? ' selected' : ''}>${esc(y.name)}</option>`).join('')}</select>${B('pcassoc', tr('Associar e rever'))}</div><div class="pca pcav"><input class="pcavn" data-id="${id}" value="${esc(pcAvName[x.id] ?? avNameFromExe(x.exe))}" aria-label="${tr('Nome do jogo avulso')}">${B('pcavulso', tr('Registar como avulso ({0})', mm), 'pri')}</div><div class="pca">${B('pcign', tr('Ignorar este programa sempre'))}${B('pcdel', tr('Ignorar'))}`;
+    note = tr(
+      'Associar grava o executável no jogo, para a próxima vez ser reconhecido. Avulso: um jogo fora do ciclo e dos secundários, conta só para as estatísticas.'
+    );
   } else {
     const s = ST.sessions[x.day + '_' + g.id],
       cur = curGame(),
@@ -156,6 +158,15 @@ function pcItem(x) {
         (was !== m ? B('pcswap', tr('Trocar {0} por {1}', fmtMin(was), mm)) : '') +
         B('pcdel', tr('Manter {0}', fmtMin(was)));
       note = tr('Somar se jogaste mais vezes nesse dia; trocar se o registo estava errado.');
+    } else if (g.role === 'avulso') {
+      state = pill(tr('Avulso · sem registo nesse dia'));
+      acts =
+        B(
+          'pcmake',
+          tr(x.day === t ? 'Criar registo de hoje com {1}' : 'Criar registo de {0} com {1}', fmtD(x.day), mm),
+          'pri'
+        ) + B('pcdel', tr('Ignorar'));
+      note = tr('Conta para as estatísticas, não para os blocos.');
     } else if (x.day === t) {
       if (g.role === 'principal' && cur && cur.id === g.id) {
         state = pill(tr('Principal · ainda sem registo hoje'), 'r');

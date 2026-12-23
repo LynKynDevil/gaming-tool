@@ -40,6 +40,10 @@ function vAjuda() {
           'Para quando te apetece outra coisa, como Dune Awakening ou Fortnite. Podes ter até 5 ativos e registar vários por dia. Contam só para as estatísticas, nunca para os blocos.'
         ],
         [
+          'Jogo avulso',
+          'Jogaste um bocado de um jogo que não é principal nem secundário? Carrega em <b>+ Registar jogo avulso</b>, por baixo dos dois cartões. Escreve o nome (sugerimos avulsos, Quero jogar e terminados), os minutos e uma nota. Conta para as estatísticas, o calendário e as sessões, nunca para os blocos, e não ocupa vagas.'
+        ],
+        [
           'Outras ações',
           'Por baixo do jogo principal: <b>Terminei o jogo</b> tira-o do ciclo e passa ao seguinte. <b>Passar a vez</b> salta o resto do bloco sem terminar o jogo: ele volta mais tarde.'
         ],
@@ -89,7 +93,7 @@ function vAjuda() {
         ],
         [
           'Rever o que foi detetado',
-          'Nada entra sozinho. Quando o PC deteta sessões, aparece uma faixa no Hoje: <b>Rever</b> mostra cada sessão com o dia, as horas e o tempo ativo, e tu escolhes: pôr os minutos no registo, trocar os minutos de um registo, associar um programa desconhecido a um jogo ou ignorar. O executável de cada jogo também se muda em Fila › Editar.'
+          'Nada entra sozinho. Quando o PC deteta sessões, aparece uma faixa no Hoje: <b>Rever</b> mostra cada sessão com o dia, as horas e o tempo ativo, e tu escolhes: pôr os minutos no registo, trocar os minutos de um registo, associar um programa desconhecido a um jogo, registá-lo como jogo avulso (com o nome que escolheres) ou ignorar. O executável de cada jogo também se muda em Fila › Editar.'
         ]
       ]
     ],
@@ -104,6 +108,10 @@ function vAjuda() {
         [
           'Secundários e terminados',
           'Os secundários mostram quando os jogaste pela última vez e as horas. Os terminados mostram a data, como acabaste, as horas e a nota; com mais de 3 aparece “Ver todos”.'
+        ],
+        [
+          'Avulsos',
+          'Os jogos registados como avulso ficam numa secção que abre e fecha, com a última vez e as horas. Podes passá-los a secundário ou a principal (até ao limite de 5) com o histórico todo, ou pô-los em Quero jogar.'
         ],
         [
           'Quero jogar',

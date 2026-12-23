@@ -1,5 +1,43 @@
 /* Gaming Tool · Traduções EN: chave = texto em português, valor = texto em inglês. Usadas por tr(). */
 const EN = {
+  'Jogaste um bocado de um jogo que não é principal nem secundário? Carrega em <b>+ Registar jogo avulso</b>, por baixo dos dois cartões. Escreve o nome (sugerimos avulsos, Quero jogar e terminados), os minutos e uma nota. Conta para as estatísticas, o calendário e as sessões, nunca para os blocos, e não ocupa vagas.':
+    "Played a bit of a game that's neither main nor secondary? Press <b>+ Log a one-off game</b>, below the two cards. Type the name (we suggest one-offs, Want to play and finished games), the minutes and a note. It counts for stats, the calendar and sessions, never for blocks, and doesn't take a slot.",
+  'Os jogos registados como avulso ficam numa secção que abre e fecha, com a última vez e as horas. Podes passá-los a secundário ou a principal (até ao limite de 5) com o histórico todo, ou pô-los em Quero jogar.':
+    'Games logged as one-offs sit in a section that opens and closes, with the last time played and the hours. You can make them secondary or main (up to the limit of 5) with their full history, or move them to Want to play.',
+  'Escreve o nome do jogo.': "Type the game's name.",
+  'Jogaste outra coisa?': 'Played something else?',
+  'Um jogo fora do ciclo e dos secundários. Conta para as estatísticas, não para os blocos.':
+    'A game outside the cycle and the secondaries. Counts for stats, not for blocks.',
+  'Registar jogo avulso': 'Log a one-off game',
+  avulso: 'one-off',
+  Avulso: 'One-off',
+  Avulsos: 'One-offs',
+  'Jogo avulso': 'One-off game',
+  'Conta para as estatísticas, não para os blocos. Não ocupa vagas.':
+    "Counts for stats, not for blocks. Doesn't take a slot.",
+  'Ex.: só experimentar': 'E.g. just trying it out',
+  'Passar a secundário': 'Make secondary',
+  'Passar a principal': 'Make main',
+  'Pôr em Quero jogar': 'Move to Want to play',
+  'Jogos fora do ciclo e dos secundários. Não ocupam vagas.':
+    "Games outside the cycle and the secondaries. They don't take slots.",
+  'Nome do jogo avulso': 'One-off game name',
+  'Registar como avulso ({0})': 'Log as one-off ({0})',
+  'Associar grava o executável no jogo, para a próxima vez ser reconhecido. Avulso: um jogo fora do ciclo e dos secundários, conta só para as estatísticas.':
+    "Linking saves the executable on the game so it's recognised next time. One-off: a game outside the cycle and the secondaries, it only counts for stats.",
+  'Avulso · sem registo nesse dia': 'One-off · no log that day',
+  'Conta para as estatísticas, não para os blocos.': 'Counts for stats, not for blocks.',
+  '{0} está em Quero jogar.': '{0} is in Want to play.',
+  'Registado: {0} (avulso) · {1}': 'Logged: {0} (one-off) · {1}',
+  'Registado: {0} (avulso)': 'Logged: {0} (one-off)',
+  'Somado ao registo de hoje: {0}': "Added to today's log: {0}",
+  '{0} está no ciclo principal: regista no cartão do principal ou em “Também joguei”.':
+    '{0} is in the main cycle: log it on the main card or under “Also played”.',
+  '{0} é um jogo secundário: regista no cartão do secundário.':
+    '{0} is a secondary game: log it on the secondary card.',
+  '{0} entrou no ciclo principal.': '{0} joined the main cycle.',
+  '{0} passou a secundário.': '{0} is now a secondary.',
+  'Criar registo de hoje com {1}': "Create today's log with {1}",
   'Somar: {0} + {1} = {2}': 'Add up: {0} + {1} = {2}',
   'Somar se jogaste mais vezes nesse dia; trocar se o registo estava errado.':
     'Add up if you played more than once that day; replace if the log was wrong.',
@@ -103,8 +141,8 @@ const EN = {
   'Em Definições › App do PC, descarrega a app e abre-a. Se o Windows mostrar “O Windows protegeu o seu PC”, carrega em <i>Mais informações › Executar mesmo assim</i>. A app mostra um código de 6 algarismos e abre o site com ele escrito: carrega em <b>Ligar</b>. Arranca sozinha com o Windows.':
     'In Settings › PC app, download the app and open it. If Windows shows “Windows protected your PC”, click <i>More info › Run anyway</i>. The app shows a 6-digit code and opens the site with it filled in: press <b>Link</b>. It starts with Windows on its own.',
   'Rever o que foi detetado': 'Review what was detected',
-  'Nada entra sozinho. Quando o PC deteta sessões, aparece uma faixa no Hoje: <b>Rever</b> mostra cada sessão com o dia, as horas e o tempo ativo, e tu escolhes: pôr os minutos no registo, trocar os minutos de um registo, associar um programa desconhecido a um jogo ou ignorar. O executável de cada jogo também se muda em Fila › Editar.':
-    "Nothing goes in on its own. When your PC detects sessions, a bar shows up on Today: <b>Review</b> lists each session with the day, the times and the active time, and you choose: put the minutes in the log, replace a log's minutes, link an unknown program to a game or ignore it. Each game's executable can also be changed in Queue › Edit.",
+  'Nada entra sozinho. Quando o PC deteta sessões, aparece uma faixa no Hoje: <b>Rever</b> mostra cada sessão com o dia, as horas e o tempo ativo, e tu escolhes: pôr os minutos no registo, trocar os minutos de um registo, associar um programa desconhecido a um jogo, registá-lo como jogo avulso (com o nome que escolheres) ou ignorar. O executável de cada jogo também se muda em Fila › Editar.':
+    "Nothing goes in on its own. When your PC detects sessions, a bar shows up on Today: <b>Review</b> lists each session with the day, the times and the active time, and you choose: put the minutes in the log, replace a log's minutes, link an unknown program to a game, log it as a one-off game (with the name you choose) or ignore it. Each game's executable can also be changed in Queue › Edit.",
   'O ciclo principal tem no máximo {0} jogos. Termina um, põe-no em pausa ou guarda o novo em Quero jogar.':
     'The main cycle holds at most {0} games. Finish one, pause it or save the new one in Want to play.',
   'Começar · o ciclo de jogos': 'Getting started · the game cycle',

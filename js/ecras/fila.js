@@ -39,9 +39,9 @@ const platOpts = sel =>
 const STN = { ativo: 'Ativo', pausa: 'Em pausa', terminado: 'Terminado', abandonado: 'Abandonado' };
 const stn = k => tr(STN[k]);
 function editForm(g, cur) {
-  return `<form class="edit${g.role === 'secundario' ? ' nolen' : ''}" id="f-edit" data-id="${esc(g.id)}">
+  return `<form class="edit${g.role !== 'principal' ? ' nolen' : ''}" id="f-edit" data-id="${esc(g.id)}">
     <div class="full"><label for="e-name">${tr('Nome')}</label><input id="e-name" value="${esc(g.name)}" required></div>
-    <div><label for="e-role">${tr('Tipo')}</label><select id="e-role"><option value="principal"${g.role === 'principal' ? ' selected' : ''}>${tr('Principal (ciclo)')}</option><option value="secundario"${g.role === 'secundario' ? ' selected' : ''}>${tr('Secundário')}</option></select></div>
+    <div><label for="e-role">${tr('Tipo')}</label><select id="e-role"><option value="principal"${g.role === 'principal' ? ' selected' : ''}>${tr('Principal (ciclo)')}</option><option value="secundario"${g.role === 'secundario' ? ' selected' : ''}>${tr('Secundário')}</option><option value="avulso"${g.role === 'avulso' ? ' selected' : ''}>${tr('Avulso')}</option></select></div>
     <div><label for="e-plat">${tr('Plataforma')}</label><select id="e-plat">${platOf(g.plat) ? '' : `<option value="" selected>—</option>`}${platOpts(g.plat)}</select></div>
     <div class="len"><label for="e-len">${tr('Dias por bloco')}</label><input id="e-len" type="number" min="1" max="30" value="${g.len}"></div>
     <div><label for="e-st">${tr('Estado')}</label><select id="e-st">${Object.keys(STN)
@@ -162,6 +162,7 @@ function vFila() {
   ${qs.length ? qs.map((g, i) => cycRow(g, i, cur, fc)).join('') : `<p class="mut" style="margin:0">${tr('Sem jogos principais ativos. Adiciona um acima com o tipo “Principal”.')}</p>`}
   ${loop}</div>
   ${group(tr('Secundários') + ` <span class="cnt${p.length >= MAXSEC ? ' full' : ''}">${p.length}/${MAXSEC}</span>`, p, tr('Só contam para as estatísticas. Máximo {0} ativos.', MAXSEC), 'secl')}
+  ${avFila(cur)}
   ${group(tr('Em pausa'), pa, tr('Fora do ciclo até voltares a pôr como ativo.'))}
   ${finSec(te, cur)}
   ${group(tr('Abandonados'), ab)}
