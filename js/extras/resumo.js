@@ -154,8 +154,9 @@ function rsImg() {
   const r = rsRange(),
     R = rsCalc(r.from, r.to),
     top = rsTop(R),
+    bars = R.rows.filter(y => y.m),
     W = 1200,
-    H = 675,
+    H = Math.max(675, 350 + bars.length * 52 + (top ? 140 : 40)),
     c = document.createElement('canvas');
   c.width = W;
   c.height = H;
@@ -186,8 +187,7 @@ function rsImg() {
     x.font = F(400, 22, 'b');
     x.fillText(l, X, 284);
   });
-  const bars = R.rows.filter(y => y.m).slice(0, 5),
-    mx = Math.max(1, ...bars.map(y => y.m));
+  const mx = Math.max(1, ...bars.map(y => y.m));
   bars.forEach((y, i) => {
     const Y = 350 + i * 52;
     x.fillStyle = '#d4d7db';
