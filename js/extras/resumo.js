@@ -155,13 +155,18 @@ function rsImg() {
     R = rsCalc(r.from, r.to),
     top = rsTop(R),
     bars = R.rows.filter(y => y.m),
-    W = 1200,
+    F = (w, sz, fam) => `${w} ${sz}px ${fam === 'c' ? '"Barlow Condensed"' : 'Barlow'}, sans-serif`,
+    m0 = document.createElement('canvas').getContext('2d');
+  m0.font = F(500, 22, 'b');
+  /* coluna dos nomes do tamanho do nome mais comprido: a imagem alarga em vez de cortar */
+  const nameW = Math.max(230, ...bars.map(y => Math.ceil(m0.measureText(y.g.name).width))),
+    barX = 60 + nameW + 20,
+    W = Math.max(1200, barX + 560 + 20 + 130 + 40),
     H = Math.max(675, 350 + bars.length * 52 + (top ? 140 : 40)),
     c = document.createElement('canvas');
   c.width = W;
   c.height = H;
   const x = c.getContext('2d');
-  const F = (w, sz, fam) => `${w} ${sz}px ${fam === 'c' ? '"Barlow Condensed"' : 'Barlow'}, sans-serif`;
   x.fillStyle = '#0b0b0c';
   x.fillRect(0, 0, W, H);
   x.fillStyle = '#d7090b';
@@ -192,17 +197,14 @@ function rsImg() {
     const Y = 350 + i * 52;
     x.fillStyle = '#d4d7db';
     x.font = F(500, 22, 'b');
-    let n = y.g.name;
-    while (x.measureText(n).width > 230 && n.length > 3) n = n.slice(0, -2);
-    if (n !== y.g.name) n += '…';
-    x.fillText(n, 60, Y + 16);
+    x.fillText(y.g.name, 60, Y + 16);
     x.fillStyle = '#24262a';
-    x.fillRect(310, Y, 560, 18);
+    x.fillRect(barX, Y, 560, 18);
     x.fillStyle = col(y.g);
-    x.fillRect(310, Y, Math.max(8, (y.m / mx) * 560), 18);
+    x.fillRect(barX, Y, Math.max(8, (y.m / mx) * 560), 18);
     x.fillStyle = '#fff';
     x.font = F(700, 26, 'c');
-    x.fillText(kMin(y.m), 890, Y + 18);
+    x.fillText(kMin(y.m), barX + 580, Y + 18);
   });
   if (top) {
     x.fillStyle = '#ff4d44';
