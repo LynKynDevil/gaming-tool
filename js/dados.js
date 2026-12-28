@@ -1,5 +1,6 @@
 /* Gaming Tool · Gravar e carregar: jogos, sessões, definições, pasta do PC, exportar/importar. */
-function ghLogout() {
+async function ghLogout() {
+  await flushOut();
   msg('');
   NEWS = undefined;
   try {
@@ -12,6 +13,10 @@ function ghLogout() {
   mode = 'connect';
   authView = isWeb() ? 'login' : 'gh';
   render(true);
+}
+/* antes de sair: tenta gravar o que falta (no máximo 4 s). O que não der fica guardado para a próxima entrada. */
+async function flushOut() {
+  if (pendHas()) await Promise.race([flushNow(), new Promise(r => setTimeout(r, 4000))]);
 }
 function saveGame(g) {
   ST.games[g.id] = g;
@@ -54,12 +59,15 @@ function useData(o) {
 async function writeNow() {
   wTimer = null;
   if (!dir) return;
+  const who = 'file:' + dir.name,
+    sent = dump();
   try {
     const fh = await dir.getFileHandle(FILE, { create: true }),
       wr = await fh.createWritable();
-    await wr.write(dump());
+    await wr.write(sent);
     await wr.close();
     lastMod = (await fh.getFile()).lastModified;
+    pendDone(who, JSON.parse(sent));
     msg('');
   } catch (e) {
     msg(tr('Não foi possível gravar em {0}: {1}. Volta a ligar a pasta.', FILE, (e && e.message) || e));
@@ -74,15 +82,22 @@ async function openDir(h) {
       txt = (await f.text()).trim();
     dir = h;
     lastMod = f.lastModified;
-    if (txt) useData(JSON.parse(txt));
-    else {
+    const who = 'file:' + h.name;
+    let restored = false;
+    if (txt) {
+      const server = JSON.parse(txt);
+      useData(server);
+      syncBase(who, server);
+      restored = pendTake(who, server);
+    } else {
       loadLocal();
+      syncBase(who, {});
       mode = 'file';
       await writeNow();
     }
     mode = 'file';
     setStore('file');
-    if (applyCarry()) await writeNow();
+    if (applyCarry() || restored) await writeNow();
     msg('');
     render(true);
   } catch (e) {
@@ -135,6 +150,23 @@ async function pick() {
   } catch (e) {
     if (e && e.name !== 'AbortError') msg(tr('Não foi possível usar essa pasta: {0}', e.message || e));
   }
+}
+/* cópia a importar: confirma que é mesmo uma cópia da Gaming Tool antes de tocar nos dados */
+let impPend = null;
+function readBackup(txt) {
+  const o = JSON.parse(txt);
+  const ok =
+    isObj(o) &&
+    isObj(o.games) &&
+    isObj(o.sessions) &&
+    (o.cfg === undefined || isObj(o.cfg)) &&
+    Object.entries(o.games).every(([k, g]) => isObj(g) && g.id === k && typeof g.name === 'string') &&
+    Object.entries(o.sessions).every(
+      ([k, s]) =>
+        isObj(s) && s.id === k && typeof s.gameId === 'string' && /^\d{4}-\d\d-\d\d$/.test(s.date || '')
+    );
+  if (!ok) throw new Error('backup');
+  return core(o);
 }
 function exportCopy() {
   const a = document.createElement('a');

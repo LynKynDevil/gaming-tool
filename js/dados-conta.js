@@ -223,6 +223,8 @@ function leaveFb() {
 async function fbOpen(user) {
   fbUser = user;
   mode = 'loading';
+  clearTimeout(wTimer);
+  wTimer = null;
   render(true);
   try {
     const d = await FB.get(user.uid);
@@ -233,7 +235,11 @@ async function fbOpen(user) {
       fbRev = 0;
       useData({});
     }
+    const who = 'fb:' + user.uid,
+      server = core(ST);
+    syncBase(who, server);
     let dirty = !d;
+    if (pendTake(who, server)) dirty = true;
     if (applyCarry()) dirty = true;
     if (!ST.cfg.userName) {
       const n = (PEND_NAME || (user.displayName || '').trim().split(/\s+/)[0] || '').trim();
@@ -249,7 +255,10 @@ async function fbOpen(user) {
     authOk = '';
     msg('');
     saveLocal();
-    if (dirty) await fbWrite();
+    if (dirty) {
+      pendSave();
+      await fbWrite();
+    }
     if (fbUnsub) fbUnsub();
     fbUnsub = FB.watch(user.uid, fbRemote);
     pcStart(user.uid);
@@ -275,6 +284,7 @@ function fbRemote(d) {
   if ((d.rev || 0) > fbRev && !wTimer && !fbBusy) {
     fbRev = d.rev;
     useData(JSON.parse(d.json || '{}'));
+    syncBase(whoNow(), ST);
     saveLocal();
     render(true);
   }
@@ -287,24 +297,36 @@ async function fbWrite() {
     return;
   }
   fbBusy = true;
+  const who = whoNow(),
+    sent = dump();
   try {
-    fbRev = await FB.put(fbUser.uid, fbRev, dump());
-    ST.cfg._saved = Date.now();
-    msg('');
+    const rev = await FB.put(fbUser.uid, fbRev, sent);
+    if (whoNow() === who) {
+      fbRev = rev;
+      pendDone(who, JSON.parse(sent));
+      ST.cfg._saved = Date.now();
+      msg('');
+    }
   } catch (e) {
-    if (e && e.conflict) {
+    if (whoNow() !== who) {
+      /* saiu da conta entretanto: fica guardado neste browser para a próxima entrada */
+    } else if (e && e.conflict) {
+      const server = JSON.parse(e.conflict.json || '{}');
       fbRev = e.conflict.rev || 0;
-      useData(JSON.parse(e.conflict.json || '{}'));
-      saveLocal();
-      msg(tr('Os dados mudaram noutro dispositivo. Atualizei a página; repete a última ação.'));
-      render(true);
-    } else
+      useData(merge3(SBASE, ST, server));
+      syncBase(who, server);
+      persist();
+      toast(tr('Os dados mudaram noutro dispositivo. Juntei as tuas alterações às de lá.'));
+      render();
+    } else {
       msg(
         tr(
-          'Não foi possível gravar na conta: {0} As alterações ficam neste browser até voltares a gravar.',
+          'Não foi possível gravar na conta: {0} As alterações ficam guardadas neste browser e volto a tentar sozinho.',
           fbErr(e)
         )
       );
+      retryLater(fbWrite);
+    }
   }
   fbBusy = false;
 }

@@ -6,9 +6,10 @@ addEventListener('focus', async () => {
   if (mode === 'gh' && !wTimer && !ghBusy) {
     try {
       const cur = await ghRead();
-      if (cur && cur.sha !== ghSha) {
+      if (cur && cur.sha !== ghSha && mode === 'gh' && !wTimer && !ghBusy) {
         ghSha = cur.sha;
         useData(cur.data);
+        syncBase(whoNow(), cur.data);
         saveLocal();
         render(true);
       }
@@ -19,8 +20,11 @@ addEventListener('focus', async () => {
   try {
     const f = await (await dir.getFileHandle(FILE)).getFile();
     if (f.lastModified > lastMod) {
+      const o = JSON.parse(await f.text());
+      if (wTimer) return;
       lastMod = f.lastModified;
-      useData(JSON.parse(await f.text()));
+      useData(o);
+      syncBase(whoNow(), o);
       render(true);
     }
   } catch (e) {}

@@ -100,7 +100,7 @@ function vCal() {
     .map(x => {
       const g = ST.games[x.gameId];
       const pr = x.kind === 'principal';
-      return `<div class="dcard${pr ? ' pr' : ''}"><span class="lbl">${x.adv ? tr('Adiantado · conta para o próximo bloco') : pr ? tr('Principal · dia {0} de {1}', pi ? pi.n : '?', pi && pi.len ? pi.len : g ? g.len : '?') : tr('Secundário')}${x.min ? ' · ' + fmtMin(x.min) : ''}</span><b>${esc(g ? g.name : tr('Jogo removido'))}</b>${platChip(g)}${sesEdit === x.id ? sesForm(x) : `${x.prog ? `<span>${esc(x.prog)}</span>` : ''}${x.note ? `<span class="mut">${esc(x.note)}</span>` : ''}<div class="acts" style="margin-top:6px">${editBtn(x)}</div>`}</div>`;
+      return `<div class="dcard${pr ? ' pr' : ''}"><span class="lbl">${x.adv ? tr('Adiantado · conta para o próximo bloco') : pr ? tr('Principal · dia {0} de {1}', pi ? pi.n : '?', pi && pi.len ? pi.len : g ? g.len : '?') : tr(x.kind === 'avulso' ? 'Avulso' : 'Secundário')}${x.min ? ' · ' + fmtMin(x.min) : ''}</span><b>${esc(g ? g.name : tr('Jogo removido'))}</b>${platChip(g)}${sesEdit === x.id ? sesForm(x) : `${x.prog ? `<span>${esc(x.prog)}</span>` : ''}${x.note ? `<span class="mut">${esc(x.note)}</span>` : ''}<div class="acts" style="margin-top:6px">${editBtn(x)}</div>`}</div>`;
     })
     .join('');
   if (!ss.length)
@@ -137,7 +137,7 @@ function vCal() {
     })
     .join(
       ''
-    )}<span><i class="dash"></i>${tr('Previsto se jogares todos os dias')}</span><span><i class="dot"></i>${tr('Secundário')}</span>${anyMiss ? `<span><b class="lmiss">–</b>${tr('Dia sem jogo')}</span>` : ''}</div></section>
+    )}<span><i class="dash"></i>${tr('Previsto se jogares todos os dias')}</span><span><i class="dot"></i>${tr('Secundário ou avulso')}</span>${anyMiss ? `<span><b class="lmiss">–</b>${tr('Dia sem jogo')}</span>` : ''}</div></section>
   <aside class="card cside"><div><span class="lbl" style="color:#a80000">${tr('Dia selecionado')}</span><h2>${sdl}</h2></div>${det}
   <div class="msum"><span class="lbl">${tr('Este mês')}</span><div><div><b>${mDays}</b><span>${tr('dias com jogo')}</span></div><div><b>${mBlocks}</b><span>${tr(mBlocks === 1 ? 'bloco concluído' : 'blocos concluídos')}</span></div><div><b>${mMin ? kMin(mMin) : '0'}</b><span>${tr('jogadas')}</span></div>${tg ? `<div class="top"><b>${esc(tg.name)}</b><span>${tr(cnt[top[0]] === 1 ? 'o mais jogado · {0} dia' : 'o mais jogado · {0} dias', cnt[top[0]])}${cmin[top[0]] ? ' · ' + kMin(cmin[top[0]]) : ''}</span></div>` : ''}</div></div></aside>
   </div></div></section>`;

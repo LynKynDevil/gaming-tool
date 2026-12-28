@@ -132,8 +132,9 @@ const act = {
   usefile: () => {
     pick();
   },
-  fbout: () => {
+  fbout: async () => {
     delStep = false;
+    await flushOut();
     try {
       localStorage.removeItem(KEY);
       localStorage.removeItem(GHK);
@@ -165,7 +166,11 @@ const act = {
           try {
             await FB.pcWipe(u.uid);
           } catch (e) {}
+        clearTimeout(wTimer);
+        wTimer = null;
         await FB.del(u.uid);
+        SWHO = '';
+        pendDrop('fb:' + u.uid);
         try {
           localStorage.removeItem(KEY);
         } catch (e) {}
@@ -257,6 +262,16 @@ const act = {
     pick();
   },
   export: () => exportCopy(),
+  impyes: () => {
+    if (!impPend) return;
+    useData(impPend);
+    impPend = null;
+    persist();
+    toast(tr('Cópia importada'));
+  },
+  impcancel: () => {
+    impPend = null;
+  },
   logout: () => ghLogout(),
   preset: () => {
     for (const role of ['principal', 'secundario'])
@@ -581,6 +596,13 @@ const act = {
     const x = pcInbox.find(y => y.id === id),
       g = x && pcGame(x.exe);
     if (!g || ST.sessions[x.day + '_' + g.id]) return;
+    /* ontem, no principal: se o bloco só começou hoje, passa a começar nesse dia para o registo contar */
+    const bs = ST.cfg.blockStart;
+    if (g.id === ST.cfg.currentId && bs && x.day < bs)
+      saveCfg({
+        blockStart: x.day,
+        jkLog: jkLog().map(j => (j.why === 'ext' && j.gid === g.id && j.bs === bs ? { ...j, bs: x.day } : j))
+      });
     saveSes({
       id: x.day + '_' + g.id,
       date: x.day,
@@ -989,12 +1011,15 @@ document.addEventListener('change', async e => {
   }
   if (t.id === 'imp' && t.files[0]) {
     try {
-      useData(JSON.parse(await t.files[0].text()));
-      persist();
-      toast(tr('Cópia importada'));
+      impPend = readBackup(await t.files[0].text());
+      msg('');
+      /* sem nada para substituir, importa logo; senão pede confirmação nas Definições */
+      if (!games().length && !sesList().length) act.impyes();
       render(true);
     } catch (err) {
+      impPend = null;
       msg(tr('Esse ficheiro não é uma cópia válida.'));
+      render(true);
     }
     return;
   }
@@ -1042,6 +1067,7 @@ document.addEventListener('focusout', () =>
   }, 50)
 );
 addEventListener('hashchange', () => {
+  impPend = null;
   editing = null;
   sesEdit = null;
   render(true);

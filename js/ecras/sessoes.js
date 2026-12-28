@@ -192,7 +192,7 @@ function vSes() {
     kp.push([tr(nAdv === 1 ? 'dia adiantado' : 'dias adiantados'), nAdv, 1]);
   }
   const fs = mine.map(x => x.date).sort();
-  const hero = `<div class="card shero" style="--c:${col(g)}"><div class="top"><div><span class="lbl">${tr(pr ? 'Principal' : 'Secundário')} · ${tr(stl).toLowerCase()}${plat ? ' · ' + esc(plat) : ''}</span><h2>${esc(g.name)}</h2></div><div class="per">${[
+  const hero = `<div class="card shero" style="--c:${col(g)}"><div class="top"><div><span class="lbl">${tr(pr ? 'Principal' : g.role === 'avulso' ? 'Avulso' : 'Secundário')} · ${tr(stl).toLowerCase()}${plat ? ' · ' + esc(plat) : ''}</span><h2>${esc(g.name)}</h2></div><div class="per">${[
     ['30', '30 dias'],
     ['ano', 'Este ano'],
     ['sempre', 'Sempre']

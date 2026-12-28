@@ -58,13 +58,16 @@ function vDef() {
     status = `<div class="dstat"><div><b>${tr('Ainda não ligado')}</b><span>${tr('Liga ao GitHub para guardares os teus jogos.')}</span></div><a href="#hoje">${tr('Ligar agora')}</a></div>`;
     btns = '';
   }
+  const impBox = impPend
+    ? `<div class="ddel" role="alert"><div><b>${tr('Substituir os teus dados por esta cópia?')}</b><span>${tr('A cópia tem {0} jogos e {1} sessões. Agora tens {2} jogos e {3} sessões, que deixam de existir: exporta uma cópia antes se os quiseres guardar.', Object.keys(impPend.games).length, Object.keys(impPend.sessions).length, games().length, sesList().length)}</span></div><button type="button" class="danger" data-a="impyes">${tr('Substituir')}</button><button type="button" data-a="impcancel">${tr('Cancelar')}</button></div>`
+    : '';
   const on = ST.cfg.alert !== false,
     dl = ST.cfg.defLen || 4,
     ready = mode !== 'connect';
   return `<section class="band"><div class="wrap">
   <div class="shead"><h1>${tr('Definições')}</h1><span class="mut">${tr('Ajusta a Gaming Tool ao teu jeito')}</span></div>${impBanner()}
   <div class="sgrid">
-   <section class="card dpanel"><h2>${tr(mode === 'fb' ? 'Conta' : 'Dados')}</h2>${status}${nstat}${btns ? `<p class="mut" style="margin:0">${tr('Faz uma cópia de segurança de vez em quando ou passa os dados para outra conta.')}</p><div class="dbtns">${btns}</div>` : ''}${mode === 'fb' ? `<div class="ddel"><div><b>${tr('Apagar conta e todos os dados')}</b><span>${tr('Apaga os teus jogos, sessões e a conta. Não dá para desfazer: exporta uma cópia antes.')}</span></div>${delStep ? `<button type="button" class="danger" data-a="delacc">${tr('Confirmar: apagar tudo')}</button><button type="button" data-a="delno">${tr('Cancelar')}</button>` : `<button type="button" class="danger" data-a="delacc">${tr('Apagar conta…')}</button>`}</div>` : ''}</section>
+   <section class="card dpanel"><h2>${tr(mode === 'fb' ? 'Conta' : 'Dados')}</h2>${status}${nstat}${btns ? `<p class="mut" style="margin:0">${tr('Faz uma cópia de segurança de vez em quando ou passa os dados para outra conta.')}</p><div class="dbtns">${btns}</div>${impBox}` : ''}${mode === 'fb' ? `<div class="ddel"><div><b>${tr('Apagar conta e todos os dados')}</b><span>${tr('Apaga os teus jogos, sessões e a conta. Não dá para desfazer: exporta uma cópia antes.')}</span></div>${delStep ? `<button type="button" class="danger" data-a="delacc">${tr('Confirmar: apagar tudo')}</button><button type="button" data-a="delno">${tr('Cancelar')}</button>` : `<button type="button" class="danger" data-a="delacc">${tr('Apagar conta…')}</button>`}</div>` : ''}</section>
    <section class="card ppanel"><h2>${tr('Preferências')}</h2>
     <div class="prow"><div><b>${tr('O teu nome')}</b><span>${tr('Para a saudação no ecrã Hoje')}</span></div><input id="p-name" type="text" autocomplete="given-name" value="${esc(ST.cfg.userName || '')}" placeholder="${tr('O teu nome')}" style="width:180px"${ready ? '' : ' disabled'}></div>
     <div class="prow"><div><b>${tr('Dias por bloco')}</b><span>${tr('Valor inicial para jogos novos')}</span></div><div class="stepper"><button type="button" data-a="deflen" data-id="-1" aria-label="${tr('Menos')}"${ready ? '' : ' disabled'}>−</button><output>${dl}</output><button type="button" data-a="deflen" data-id="1" aria-label="${tr('Mais')}"${ready ? '' : ' disabled'}>+</button></div></div>

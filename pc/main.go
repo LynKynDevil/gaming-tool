@@ -21,7 +21,7 @@ import (
 )
 
 const (
-	version   = "1.0.1"
+	version   = "1.0.2"
 	apiKey    = "AIzaSyA3QmPB7nmrTUSh2PKDfyxv0_ywKF8HOIs"
 	projectID = "gaming-tool-13caa"
 	siteURL   = "https://lynkyndevil.github.io/gaming-tool/"
@@ -70,6 +70,7 @@ type state struct {
 	Code      string              `json:"code"`
 	CodeAt    time.Time           `json:"codeAt"`
 	Started   bool                `json:"started"`
+	Shown     bool                `json:"shown"` // o site já abriu sozinho com um código
 	PauseTill time.Time           `json:"pauseTill"`
 	Open      map[string]*session `json:"open"`
 	Queue     []pending           `json:"queue"`
@@ -159,9 +160,15 @@ func pairStep() bool {
 		}
 		mu.Lock()
 		st.Code, st.CodeAt = code, time.Now()
+		first := !st.Shown
+		st.Shown = true
 		save()
 		mu.Unlock()
-		showCode(code)
+		// O site só abre sozinho da primeira vez. Quando o código expira, o novo aparece
+		// no ícone; para abrir o site outra vez há "Mostrar o código outra vez" no menu.
+		if first {
+			showCode(code)
+		}
 		return false
 	}
 	doc, err := fb.do("GET", "pair/"+code, nil, nil)
@@ -219,7 +226,7 @@ func refreshRemote() {
 	if err == errNotFound {
 		// O PC foi desligado no site: volta a pedir código.
 		mu.Lock()
-		st.UID = ""
+		st.UID, st.Shown = "", false
 		save()
 		mu.Unlock()
 		return
@@ -359,6 +366,16 @@ func scan() []string {
 
 // ---------- envio ----------
 
+// O Firestore recusa sessões com 1440 minutos ou mais, e uma recusa prendia todas as seguintes.
+const maxMin = 1439
+
+func capMin(n int) int {
+	if n > maxMin {
+		return maxMin
+	}
+	return n
+}
+
 func flush() {
 	mu.Lock()
 	if st.UID == "" || len(st.Queue) == 0 {
@@ -372,7 +389,7 @@ func flush() {
 	for _, p := range q {
 		_, err := fb.do("POST", "users/"+uid+"/inbox", nil, map[string]any{"fields": map[string]any{
 			"dev": sv(fb.appUID), "exe": sv(p.Exe), "name": sv(p.Name), "day": sv(p.Day),
-			"start": sv(p.Start), "end": sv(p.End), "active": iv(p.Active), "idle": iv(p.Idle), "v": sv(version),
+			"start": sv(p.Start), "end": sv(p.End), "active": iv(capMin(p.Active)), "idle": iv(p.Idle), "v": sv(version),
 		}})
 		if err != nil {
 			setErr(err)

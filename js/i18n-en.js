@@ -245,12 +245,6 @@ const EN = {
   'erro {0}': 'error {0}',
   'o token não é válido ou expirou': 'the token is invalid or has expired',
   'o token não tem permissão para este repositório': 'the token has no permission for this repository',
-  'Os dados mudaram noutro dispositivo. Atualizei a página; repete a última ação.':
-    'Your data changed on another device. The page has been refreshed; please repeat your last action.',
-  'Não foi possível gravar no GitHub (erro {0}). Tenta de novo.':
-    'Could not save to GitHub (error {0}). Please try again.',
-  'Sem ligação ao GitHub: {0}. As alterações ficam neste browser até voltares a gravar.':
-    'No connection to GitHub: {0}. Your changes stay in this browser until the next save.',
   'Não consegui ligar: {0}.': 'Could not connect: {0}.',
   'Não foi possível gravar em {0}: {1}. Volta a ligar a pasta.':
     'Could not save to {0}: {1}. Please reconnect the folder.',
@@ -649,8 +643,6 @@ const EN = {
   Esconder: 'Hide',
   'Não consegui carregar o login: {0}.': "Couldn't load sign-in: {0}.",
   'Não consegui ler o GitHub: {0}': "Couldn't read GitHub: {0}",
-  'Não foi possível gravar na conta: {0} As alterações ficam neste browser até voltares a gravar.':
-    "Couldn't save to your account: {0} Changes stay in this browser until the next save.",
   'O login ainda está a carregar. Tenta de novo daqui a um segundo.':
     'Sign-in is still loading. Try again in a second.',
   'O repositório ainda não tem dados.': 'The repository has no data yet.',
@@ -831,5 +823,14 @@ const EN = {
   '{0} jokers': '{0} jokers',
   'Dia salvo com joker': 'Day saved with a joker',
   'Sequência salva com 1 joker.': 'Streak saved with 1 joker.',
-  '{0} fica mais um dia: bloco de {1} dias.': '{0} stays one more day: {1}-day block.'
+  '{0} fica mais um dia: bloco de {1} dias.': '{0} stays one more day: {1}-day block.',
+  'Recuperei alterações que ainda não estavam gravadas.': "I recovered changes that hadn't been saved yet.",
+  'Os dados mudaram noutro dispositivo. Juntei as tuas alterações às de lá.': 'The data changed on another device. I merged your changes with it.',
+  'Não foi possível gravar na conta: {0} As alterações ficam guardadas neste browser e volto a tentar sozinho.': "Couldn't save to your account: {0} Your changes are kept in this browser and will be retried automatically.",
+  'Não foi possível gravar no GitHub (erro {0}). As alterações ficam guardadas neste browser e volto a tentar sozinho.': "Couldn't save to GitHub (error {0}). Your changes are kept in this browser and will be retried automatically.",
+  'Sem ligação ao GitHub: {0}. As alterações ficam guardadas neste browser e volto a tentar sozinho.': 'No connection to GitHub: {0}. Your changes are kept in this browser and will be retried automatically.',
+  'Substituir os teus dados por esta cópia?': 'Replace your data with this backup?',
+  'A cópia tem {0} jogos e {1} sessões. Agora tens {2} jogos e {3} sessões, que deixam de existir: exporta uma cópia antes se os quiseres guardar.': 'The backup has {0} games and {1} sessions. You now have {2} games and {3} sessions, which will be gone: export a backup first if you want to keep them.',
+  'Substituir': 'Replace',
+  'Secundário ou avulso': 'Side or one-off'
 };
