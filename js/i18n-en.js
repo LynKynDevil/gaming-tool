@@ -4,8 +4,8 @@ const EN = {
   'Ver todos os jogos ({0})': 'See all games ({0})',
   'Jogaste um bocado de um jogo que não é principal nem secundário? Carrega em <b>+ Registar jogo avulso</b>, por baixo dos dois cartões. Escreve o nome (sugerimos avulsos, Quero jogar e terminados), os minutos e uma nota. Conta para as estatísticas, o calendário e as sessões, nunca para os blocos, e não ocupa vagas.':
     "Played a bit of a game that's neither main nor secondary? Press <b>+ Log a one-off game</b>, below the two cards. Type the name (we suggest one-offs, Want to play and finished games), the minutes and a note. It counts for stats, the calendar and sessions, never for blocks, and doesn't take a slot.",
-  'Os jogos registados como avulso ficam numa secção que abre e fecha, com a última vez e as horas. Podes passá-los a secundário ou a principal (até ao limite de 5) com o histórico todo, ou pô-los em Quero jogar.':
-    'Games logged as one-offs sit in a section that opens and closes, with the last time played and the hours. You can make them secondary or main (up to the limit of 5) with their full history, or move them to Want to play.',
+  'Os jogos registados como avulso ficam numa secção que abre e fecha, com a última vez e as horas. Podes passá-los a secundário ou a principal (até ao limite de 5) com o histórico todo, ou pô-los em Quero jogar. Quando acabares um, carrega em <b>Terminei o jogo</b> (aqui ou no Hoje) para o pores na prateleira.':
+    'Games logged as one-offs sit in a section that opens and closes, with the last time played and the hours. You can make them secondary or main (up to the limit of 5) with their full history, or move them to Want to play. When you finish one, press <b>I finished the game</b> (here or in Today) to put it on the shelf.',
   'Escreve o nome do jogo.': "Type the game's name.",
   'Jogaste outra coisa?': 'Played something else?',
   'Um jogo fora do ciclo e dos secundários. Conta para as estatísticas, não para os blocos.':

@@ -46,7 +46,8 @@ function avEnsure(name, plat) {
       );
       return null;
     }
-    if (g.role === 'avulso' && g.status !== 'ativo') saveGame({ ...g, status: 'ativo' });
+    /* um terminado continua na prateleira: voltar a jogá-lo não o tira de lá */
+    if (g.role === 'avulso' && g.status !== 'ativo' && g.status !== 'terminado') saveGame({ ...g, status: 'ativo' });
     return ST.games[g.id];
   }
   const id = uid(),
@@ -83,6 +84,13 @@ function avLog(g, min, note, day) {
   return !!s;
 }
 
+/* botão "Terminei o jogo": abre a ficha de fim de jogo, como nos principais.
+   Não aparece com o cronómetro desse jogo a contar, para não se perder o tempo por registar. */
+const avFinBtn = g =>
+  g && g.role === 'avulso' && g.status === 'ativo' && !(TM() && TM().gid === g.id)
+    ? `<button type="button" class="ghost small" data-a="finish" data-id="${esc(g.id)}">${tr('Terminei o jogo')}</button>`
+    : '';
+
 /* ---------- Hoje ---------- */
 function avHoje() {
   const t = T(),
@@ -105,7 +113,7 @@ function avHoje() {
       const g = ST.games[ss.gameId];
       return sesEdit === ss.id
         ? `<p style="margin:12px 0 0"><b>${esc(g ? g.name : tr('Jogo removido'))}</b></p>` + sesForm(ss)
-        : `<div class="done"><b>✓ ${esc(g ? g.name : tr('Jogo removido'))}</b><span>${ss.min ? fmtMin(ss.min) : ''}</span>${ss.note ? `<i class="dnote">“${esc(ss.note)}”</i>` : ''}${editBtn(ss)}<button class="ghost small" data-a="undo" data-id="${esc(ss.id)}">${tr('Anular')}</button></div>`;
+        : `<div class="done"><b>✓ ${esc(g ? g.name : tr('Jogo removido'))}</b><span>${ss.min ? fmtMin(ss.min) : ''}</span>${ss.note ? `<i class="dnote">“${esc(ss.note)}”</i>` : ''}<div class="avd">${editBtn(ss)}${avFinBtn(g)}<button class="ghost small" data-a="undo" data-id="${esc(ss.id)}">${tr('Anular')}</button></div></div>`;
     })
     .join('');
   /* sugestões: avulsos, Quero jogar e terminados (sem repetir nomes) */
@@ -146,7 +154,7 @@ function avFila(cur) {
   const rows = l
     .map(g => {
       const ed = editing === g.id;
-      return `<div class="avg${ed ? ' open' : ''}" style="--c:${col(g)}"><div><b>${esc(g.name)}</b>${platChip(g)}<span class="mut">${secLine(g)}</span></div><div class="avb"><button type="button" class="ghost small" data-a="avrole" data-id="${esc(g.id)}|secundario">${tr('Passar a secundário')}</button><button type="button" class="ghost small" data-a="avrole" data-id="${esc(g.id)}|principal">${tr('Passar a principal')}</button><button type="button" class="ghost small" data-a="avwish" data-id="${esc(g.id)}">${tr('Pôr em Quero jogar')}</button><button type="button" class="ghost small" data-a="edit" data-id="${esc(g.id)}">${ed ? tr('Fechar') : tr('Editar')}</button></div>${ed ? editForm(g, cur) : ''}</div>`;
+      return `<div class="avg${ed ? ' open' : ''}" style="--c:${col(g)}"><div><b>${esc(g.name)}</b>${platChip(g)}<span class="mut">${secLine(g)}</span></div><div class="avb">${avFinBtn(g)}<button type="button" class="ghost small" data-a="avrole" data-id="${esc(g.id)}|secundario">${tr('Passar a secundário')}</button><button type="button" class="ghost small" data-a="avrole" data-id="${esc(g.id)}|principal">${tr('Passar a principal')}</button><button type="button" class="ghost small" data-a="avwish" data-id="${esc(g.id)}">${tr('Pôr em Quero jogar')}</button><button type="button" class="ghost small" data-a="edit" data-id="${esc(g.id)}">${ed ? tr('Fechar') : tr('Editar')}</button></div>${ed ? editForm(g, cur) : ''}</div>`;
     })
     .join('');
   return `<section class="card avfila"><button type="button" class="avh" data-a="avfila" aria-expanded="${avFilaOpen}"><h2>${avFilaOpen ? '▾' : '▸'} ${tr('Avulsos')} <span class="cnt">${l.length}</span></h2><span class="mut">${tr('Jogos fora do ciclo e dos secundários. Não ocupam vagas.')}</span></button>${avFilaOpen ? rows : ''}</section>`;

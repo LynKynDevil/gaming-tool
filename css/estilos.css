@@ -2410,6 +2410,12 @@ aside .tbtns .tdis {
 .avp .dnote {
   color: var(--mut);
 }
+.avp .avd {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .avrow {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 110px minmax(0, 2fr);

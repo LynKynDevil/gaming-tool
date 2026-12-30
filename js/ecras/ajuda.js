@@ -111,7 +111,7 @@ function vAjuda() {
         ],
         [
           'Avulsos',
-          'Os jogos registados como avulso ficam numa secção que abre e fecha, com a última vez e as horas. Podes passá-los a secundário ou a principal (até ao limite de 5) com o histórico todo, ou pô-los em Quero jogar.'
+          'Os jogos registados como avulso ficam numa secção que abre e fecha, com a última vez e as horas. Podes passá-los a secundário ou a principal (até ao limite de 5) com o histórico todo, ou pô-los em Quero jogar. Quando acabares um, carrega em <b>Terminei o jogo</b> (aqui ou no Hoje) para o pores na prateleira.'
         ],
         [
           'Quero jogar',
