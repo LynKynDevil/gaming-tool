@@ -55,7 +55,7 @@ App para Windows, em Go sem bibliotecas externas, que deteta os jogos abertos e 
 a caixa **Detetado no PC** do site. Nada é registado sem a pessoa rever no Hoje.
 
 - `pc/main.go` (vigia, ligação, envio, menu), `pc/fire.go` (Firebase por REST), `pc/win.go` (Windows),
-  `pc/tray.go` (ícone junto ao relógio), `pc/icons/` (ícones).
+  `pc/tray.go` (ícone junto ao relógio), `pc/log.go` (registo em `%APPDATA%\GamingToolPC\log.txt`), `pc/icons/` (ícones).
 - **Gerar o .exe:** basta fazer Push com alterações em `pc/`. A tarefa `.github/workflows/app-pc.yml`
   compila e põe `GamingToolPC.exe` nas Releases. Para uma versão nova, muda `version` em `pc/main.go`.
 - **Firebase (uma vez):** em Authentication › Sign-in method, ativa **Anónimo** (é a conta da app).

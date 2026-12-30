@@ -62,7 +62,7 @@ function vHoje() {
             : `<div class="done"><b>✓ ${tr('Jogado hoje')}</b><span>${s.min ? fmtMin(s.min) : ''}</span>${editBtn(s)}<button class="ghost small" data-a="undo" data-id="${esc(s.id)}">${tr('Anular')}</button></div>${tgo ? `<div class="acts">${tgo}</div>` : ''}`) +
           `
       ${over ? `<p>${tr('Amanhã passa para <b>{0}</b>.', esc(nx ? nx.name : cur.name))}</p>` : ''}${advBox(cur, nx, t)}${over ? jkExtBox(cur) : ''}`
-        : `${done >= L - 1 ? jkExtBox(cur) : ''}<form id="f-main" style="margin-top:16px">
+        : `${done >= L - 1 ? jkExtBox(cur) : ''}<form id="f-main" data-id="${esc(cur.id)}" style="margin-top:16px">
       <div class="frow"><div><label for="m-min">${tr('Minutos')}</label><input id="m-min" type="number" min="0" inputmode="numeric" placeholder="90"></div>
       <div><label for="m-prog">${tr('Progresso')}</label><input id="m-prog" value="${esc(cur.prog || '')}" placeholder="${tr('Capítulo 3 · 40%')}"></div></div>
       <label for="m-note">${tr('Nota de retoma (onde ficaste, o que fazer a seguir)')}</label>

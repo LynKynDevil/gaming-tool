@@ -6,6 +6,36 @@ const view = () => {
   return VIEWS.includes(h) ? h : 'hoje';
 };
 
+/* ---------- rascunhos: o que está escrito e ainda não foi registado ----------
+   Desenhar o ecrã recria os formulários. Antes disso guarda-se o que a pessoa mudou em cada campo e
+   depois volta a pôr-se. O formulário acabado de enviar (sentForm) é o único que fica limpo. */
+let sentForm = null;
+const formKey = f => f.id + '|' + (f.dataset.id || '');
+const fieldDef = i =>
+  i.matches('select') ? (([...i.options].find(o => o.defaultSelected) || i.options[0] || {}).value ?? '') : i.defaultValue;
+function draftsTake() {
+  const out = [];
+  document.querySelectorAll('#view form[id]').forEach(f => {
+    if (f === sentForm) return;
+    f.querySelectorAll('input[id],textarea[id],select[id]').forEach(i => {
+      if (i.type === 'file' || i.type === 'hidden') return;
+      if (i.type === 'checkbox') {
+        if (i.checked !== i.defaultChecked) out.push([formKey(f), i.id, i.checked]);
+      } else if (i.value !== fieldDef(i)) out.push([formKey(f), i.id, i.value]);
+    });
+  });
+  return out;
+}
+function draftsPut(list) {
+  for (const [k, id, v] of list) {
+    const i = document.getElementById(id);
+    if (!i || !i.form || formKey(i.form) !== k) continue;
+    if (i.type === 'checkbox') i.checked = v;
+    else if (!i.matches('select') || [...i.options].some(o => o.value === v)) i.value = v;
+    if (id === 'a-role' || id === 'e-role') i.form.classList.toggle('nolen', v !== 'principal');
+  }
+}
+
 function render(force) {
   const a = document.activeElement;
   if (!force && a && a.closest && a.closest('#view') && a.matches('input,textarea,select')) {
@@ -13,6 +43,13 @@ function render(force) {
     return;
   }
   pending = false;
+  const drafts = draftsTake();
+  sentForm = null;
+  draw();
+  draftsPut(drafts);
+  if (mode !== 'loading' && mode !== 'connect' && !['ajuda', 'definicoes'].includes(view())) tmFill();
+}
+function draw() {
   if (canRule()) {
     rotate(false);
     jkCheck();
@@ -90,5 +127,4 @@ function render(force) {
           : v === 'estatisticas'
             ? vStats()
             : vHoje());
-  tmFill();
 }

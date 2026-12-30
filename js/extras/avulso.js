@@ -100,11 +100,12 @@ function avHoje() {
   const sl = sesList()
     .filter(x => x.date === t && x.kind === 'avulso')
     .sort((a, b) => (a.at || 0) - (b.at || 0));
+  /* tempo do cronómetro por registar: mantém o cartão aberto até a pessoa registar ou fechar */
+  if (pre && pre.role === 'avulso') avOpen = true;
   const open =
     avOpen ||
     sl.length ||
     (tg && tg.role === 'avulso') ||
-    (pre && pre.role === 'avulso') ||
     (sesEdit && sl.some(x => x.id === sesEdit));
   if (!open)
     return `<section class="avban"><div><b>${tr('Jogaste outra coisa?')}</b><span class="mut">${tr('Um jogo fora do ciclo e dos secundários. Conta para as estatísticas, não para os blocos.')}</span></div><button type="button" class="ghost" data-a="avopen">+ ${tr('Registar jogo avulso')}</button></section>`;

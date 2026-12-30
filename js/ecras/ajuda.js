@@ -94,6 +94,10 @@ function vAjuda() {
         [
           'Rever o que foi detetado',
           'Nada entra sozinho. Quando o PC deteta sessões, aparece uma faixa no Hoje: <b>Rever</b> mostra cada sessão com o dia, as horas e o tempo ativo, e tu escolhes: pôr os minutos no registo, trocar os minutos de um registo, associar um programa desconhecido a um jogo, registá-lo como jogo avulso (com o nome que escolheres) ou ignorar. O executável de cada jogo também se muda em Fila › Editar.'
+        ],
+        [
+          'Um jogo não foi detetado?',
+          'A app reconhece os jogos com executável em Fila › Editar e os que estão em pastas de jogos (Steam, Epic, Games, Jogos…). Carrega no ícone junto ao relógio e em <b>Abrir o registo</b>: mostra os jogos detetados, as sessões ignoradas e os programas que a app viu e não reconheceu. Copia o nome do executável para Fila › Editar. O registo fica só no teu PC.'
         ]
       ]
     ],

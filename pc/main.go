@@ -21,7 +21,7 @@ import (
 )
 
 const (
-	version   = "1.0.2"
+	version   = "1.0.3"
 	apiKey    = "AIzaSyA3QmPB7nmrTUSh2PKDfyxv0_ywKF8HOIs"
 	projectID = "gaming-tool-13caa"
 	siteURL   = "https://lynkyndevil.github.io/gaming-tool/"
@@ -35,7 +35,7 @@ const (
 var gameDirs = []string{
 	`\steamapps\common\`, `\epic games\`, `\xboxgames\`, `\gog games\`, `\gog galaxy\games\`,
 	`\ubisoft game launcher\games\`, `\ea games\`, `\riot games\`, `\battle.net\`, `\rockstar games\`,
-	`\amazon games\library\`, `\games\`,
+	`\origin games\`, `\amazon games\library\`, `\games\`, `\jogos\`,
 }
 
 // Programas que nunca contam (lançadores, ajudantes, anti-cheat).
@@ -189,6 +189,7 @@ func pairStep() bool {
 	fb.do("DELETE", "pair/"+code, nil, nil)
 	mu.Lock()
 	st.UID, st.Code = uid, ""
+	logf("Ligada à conta")
 	save()
 	mu.Unlock()
 	refreshRemote()
@@ -227,6 +228,7 @@ func refreshRemote() {
 		// O PC foi desligado no site: volta a pedir código.
 		mu.Lock()
 		st.UID, st.Shown = "", false
+		logf("PC desligado no site: à espera de nova ligação")
 		save()
 		mu.Unlock()
 		return
@@ -246,6 +248,12 @@ func refreshRemote() {
 		r.Ignore[strings.ToLower(x)] = true
 	}
 	mu.Lock()
+	if !online {
+		logf("Ligação reposta")
+	}
+	if fmt.Sprint(r) != fmt.Sprint(rc) {
+		logf("Definições do site: %d executáveis associados, %d ignorados, mínimo %d min, descontar tempo parado: %t", len(r.Exes), len(r.Ignore), r.Min, r.Idle)
+	}
 	rc = r
 	online = true
 	lastErr = ""
@@ -254,6 +262,9 @@ func refreshRemote() {
 
 func setErr(err error) {
 	mu.Lock()
+	if online || lastErr != err.Error() {
+		logErr(err.Error())
+	}
 	online = false
 	lastErr = err.Error()
 	mu.Unlock()
@@ -311,12 +322,14 @@ func scan() []string {
 	paused := now.Before(st.PauseTill)
 	open := []string{}
 	running := map[string]bool{}
+	unknown := []proc{}
 	for _, p := range procs {
 		if ignored(p.exe) {
 			continue
 		}
 		name, known := rc.Exes[p.exe]
 		if !known && !gameLike(p) {
+			unknown = append(unknown, p)
 			continue
 		}
 		open = append(open, p.exe)
@@ -328,6 +341,11 @@ func scan() []string {
 		if s == nil {
 			s = &session{Exe: p.exe, Name: name, Start: now, Last: now}
 			st.Open[p.exe] = s
+			if known {
+				logf("Jogo aberto: %s (%s)", p.exe, name)
+			} else {
+				logf("Jogo aberto: %s (ainda não está na lista do site) · %s", p.exe, p.path)
+			}
 		}
 		step := int(now.Sub(s.Last).Seconds())
 		if step <= 0 || step > 120 { // PC suspenso ou primeira volta
@@ -343,13 +361,18 @@ func scan() []string {
 			s.Name = name
 		}
 	}
+	noteOthers(unknown, now)
 	for exe, s := range st.Open {
 		s.Running = running[exe]
 		if s.Running {
 			continue
 		}
 		if now.Sub(s.Last) > endAfter || paused {
-			if s.Active >= rc.Min*60 {
+			sum := fmt.Sprintf("%s · %s às %s · ativo %s · parado %s", s.Exe, s.Start.Format("15:04"), s.Last.Format("15:04"), fmtMin(s.Active), fmtMin(s.Idle))
+			if s.Active < rc.Min*60 {
+				logf("Sessão ignorada (menos de %d min ativos): %s", rc.Min, sum)
+			} else {
+				logf("Sessão terminada: %s", sum)
 				st.Queue = append(st.Queue, pending{
 					Exe: s.Exe, Name: s.Name, Day: s.Start.Format("2006-01-02"),
 					Start: s.Start.Format("15:04"), End: s.Last.Format("15:04"),
@@ -396,6 +419,7 @@ func flush() {
 			break
 		}
 		sent++
+		logf("Enviada para rever no site: %s · %s · %d min", p.Exe, p.Day, capMin(p.Active))
 	}
 	mu.Lock()
 	st.Queue = st.Queue[sent:]
@@ -505,6 +529,7 @@ const (
 	cmPause
 	cmAuto
 	cmCode
+	cmLog
 	cmQuit
 )
 
@@ -513,7 +538,7 @@ func menu() []menuItem {
 	paused := time.Now().Before(st.PauseTill)
 	paired := st.UID != ""
 	mu.Unlock()
-	items := []menuItem{{ID: cmStatus, Label: statusLine(), Flags: mfGrayed}, {Flags: mfSeparator}, {ID: cmSite, Label: "Abrir o site"}}
+	items := []menuItem{{ID: cmStatus, Label: statusLine(), Flags: mfGrayed}, {Flags: mfSeparator}, {ID: cmSite, Label: "Abrir o site"}, {ID: cmLog, Label: "Abrir o registo"}}
 	if !paired {
 		items = append(items, menuItem{ID: cmCode, Label: "Mostrar o código outra vez"})
 	} else if paused {
@@ -533,12 +558,16 @@ func command(id int) {
 	switch id {
 	case cmSite:
 		openURL(siteURL + "#hoje")
+	case cmLog:
+		openURL(logPath())
 	case cmPause:
 		mu.Lock()
 		if time.Now().Before(st.PauseTill) {
 			st.PauseTill = time.Time{}
+			logf("Pausa terminada")
 		} else {
 			st.PauseTill = time.Now().Add(time.Hour)
+			logf("Em pausa durante 1 hora")
 		}
 		save()
 		mu.Unlock()
@@ -553,6 +582,7 @@ func command(id int) {
 			showCode(code)
 		}
 	case cmQuit:
+		logf("App fechada pelo menu")
 		mu.Lock()
 		save()
 		mu.Unlock()
@@ -568,6 +598,7 @@ func main() {
 		return
 	}
 	load()
+	logf("App iniciada · versão %s · ligada à conta: %t", version, st.UID != "")
 	if !st.Started {
 		setAutostart(true)
 		st.Started = true

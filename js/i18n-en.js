@@ -832,5 +832,8 @@ const EN = {
   'Substituir os teus dados por esta cópia?': 'Replace your data with this backup?',
   'A cópia tem {0} jogos e {1} sessões. Agora tens {2} jogos e {3} sessões, que deixam de existir: exporta uma cópia antes se os quiseres guardar.': 'The backup has {0} games and {1} sessions. You now have {2} games and {3} sessions, which will be gone: export a backup first if you want to keep them.',
   'Substituir': 'Replace',
-  'Secundário ou avulso': 'Side or one-off'
+  'Secundário ou avulso': 'Side or one-off',
+  'Um jogo não foi detetado?': "A game wasn't detected?",
+  'A app reconhece os jogos com executável em Fila › Editar e os que estão em pastas de jogos (Steam, Epic, Games, Jogos…). Carrega no ícone junto ao relógio e em <b>Abrir o registo</b>: mostra os jogos detetados, as sessões ignoradas e os programas que a app viu e não reconheceu. Copia o nome do executável para Fila › Editar. O registo fica só no teu PC.':
+    'The app recognises games with an executable set in Queue › Edit and those in game folders (Steam, Epic, Games, Jogos…). Click the icon next to the clock and then <b>Abrir o registo</b> (open the log): it shows detected games, ignored sessions and programs the app saw but did not recognise. Copy the executable name into Queue › Edit. The log stays on your PC only.'
 };

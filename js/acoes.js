@@ -670,6 +670,7 @@ const act = {
     const n = Date.now();
     tmDisc = false;
     avOpen = true;
+    sentForm = document.getElementById('f-av');
     saveCfg({ timer: { gid: g.id, start: n, first: n, acc: 0, pausedAt: null } });
   },
   avrole: id => {
@@ -783,6 +784,16 @@ document.addEventListener('click', e => {
   render(true);
 });
 document.addEventListener('submit', e => {
+  /* este formulário fica limpo depois de registado; os outros mantêm o que lá está escrito.
+     Se o registo for recusado (não chega a redesenhar), o texto também fica. */
+  sentForm = e.target;
+  try {
+    onSubmit(e);
+  } finally {
+    sentForm = null;
+  }
+});
+function onSubmit(e) {
   e.preventDefault();
   if (mode === 'loading') return;
   const f = e.target,
@@ -916,6 +927,7 @@ document.addEventListener('submit', e => {
   }
   if (f.id === 'f-add') {
     if (addGame(v('a-name'), v('a-role'), v('a-len'), v('a-plat'))) fAddOpen = false;
+    else sentForm = null;
   }
   if (f.id === 'f-wish') {
     const n = v('w-name').trim();
@@ -995,7 +1007,7 @@ document.addEventListener('submit', e => {
   }
   if (document.activeElement) document.activeElement.blur();
   render(true);
-});
+}
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.classList && t.classList.contains('pcsel')) {
