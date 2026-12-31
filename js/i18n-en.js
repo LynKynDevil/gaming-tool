@@ -835,5 +835,11 @@ const EN = {
   'Secundário ou avulso': 'Side or one-off',
   'Um jogo não foi detetado?': "A game wasn't detected?",
   'A app reconhece os jogos com executável em Fila › Editar e os que estão em pastas de jogos (Steam, Epic, Games, Jogos…). Carrega no ícone junto ao relógio e em <b>Abrir o registo</b>: mostra os jogos detetados, as sessões ignoradas e os programas que a app viu e não reconheceu. Copia o nome do executável para Fila › Editar. O registo fica só no teu PC.':
-    'The app recognises games with an executable set in Queue › Edit and those in game folders (Steam, Epic, Games, Jogos…). Click the icon next to the clock and then <b>Abrir o registo</b> (open the log): it shows detected games, ignored sessions and programs the app saw but did not recognise. Copy the executable name into Queue › Edit. The log stays on your PC only.'
+    'The app recognises games with an executable set in Queue › Edit and those in game folders (Steam, Epic, Games, Jogos…). Click the icon next to the clock and then <b>Abrir o registo</b> (open the log): it shows detected games, ignored sessions and programs the app saw but did not recognise. Copy the executable name into Queue › Edit. The log stays on your PC only.',
+  'Versões': 'Versions',
+  'Site': 'Site',
+  'atualizada': 'up to date',
+  'há uma versão nova: {0}': 'new version available: {0}',
+  'Descarregar': 'Download',
+  'Nenhum PC ligado. Versão mais recente: {0}.': 'No PC linked. Latest version: {0}.'
 };

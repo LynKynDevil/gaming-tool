@@ -1,6 +1,14 @@
 /* Gaming Tool · App do PC: ligar o PC à conta com um código, rever as sessões detetadas
    (nada entra sozinho) e o executável de cada jogo. Só funciona com a conta Gaming Tool. */
 const PC_DL = 'https://github.com/lynkyndevil/gaming-tool/releases/latest/download/GamingToolPC.exe';
+/* última versão da app: igual a "version" em pc/main.go */
+const PC_VER = '1.0.3';
+const verOld = v => {
+  const a = String(v || '0').split('.'),
+    b = PC_VER.split('.');
+  for (let i = 0; i < 3; i++) if ((+a[i] || 0) !== (+b[i] || 0)) return (+a[i] || 0) < (+b[i] || 0);
+  return false;
+};
 let pcDevs = [],
   pcInbox = [],
   pcOpen = false,
@@ -260,6 +268,19 @@ function pcCard() {
   <div class="prow"><div><b>${tr('Não contar tempo parado')}</b><span>${tr('Sem teclado, rato ou comando durante 10 min')}</span></div><button type="button" class="sw" role="switch" aria-checked="${ST.cfg.pcIdle !== false}" aria-label="${tr('Não contar tempo parado')}" data-a="pcidle"><i></i></button></div>
   <div class="prow"><div><b>${tr('Programas ignorados')}</b><span>${ign.length ? ign.map(x => `<span class="pcig">${esc(x)} <button type="button" data-a="pcunign" data-id="${esc(x)}" aria-label="${tr('Voltar a detetar')}">✕</button></span>`).join(' ') : tr('Nenhum')}</span></div></div>
   <div class="acts"><a class="pcbtn" href="${PC_DL}" rel="noopener">⬇ ${tr('Versão mais recente')}</a><button type="button" class="ghost" data-a="pcmore">${tr('Ligar outro PC')}</button></div></section>`;
+}
+
+/* ---------- Ajuda › Versões ---------- */
+function verCards() {
+  const app = pcOn() && pcDevs.length
+    ? pcDevs
+        .map(
+          d =>
+            `<p><b>${esc(d.name || 'PC')}</b>: ${d.version ? esc(d.version) : tr('ainda sem contacto')}${d.version ? ' · ' + (verOld(d.version) ? `<b>${tr('há uma versão nova: {0}', PC_VER)}</b> · <a href="${PC_DL}" rel="noopener">${tr('Descarregar')}</a>` : tr('atualizada')) : ''}</p>`
+        )
+        .join('')
+    : `<p>${tr('Nenhum PC ligado. Versão mais recente: {0}.', PC_VER)}</p>`;
+  return `<div class="card"><h3>${tr('Site')}</h3><p>${SITE_VER}</p></div><div class="card"><h3>${tr('App do PC')}</h3>${app}</div>`;
 }
 
 /* ---------- Fila › Editar: executável do jogo ---------- */

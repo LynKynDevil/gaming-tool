@@ -182,12 +182,13 @@ function vAjuda() {
   ];
   return `<section class="band"><div class="wrap">
   <div class="shead"><h1>${tr('Ajuda')}</h1><span class="mut">${tr('Como funciona a Gaming Tool')}</span></div>
-  <nav class="hidx" aria-label="${tr('Índice da ajuda')}">${groups.map(([id, t]) => `<button type="button" data-a="hgo" data-id="${id}">${tr(t.split(' · ')[0])}</button>`).join('')}</nav>
+  <nav class="hidx" aria-label="${tr('Índice da ajuda')}">${groups.map(([id, t]) => `<button type="button" data-a="hgo" data-id="${id}">${tr(t.split(' · ')[0])}</button>`).join('')}<button type="button" data-a="hgo" data-id="versoes">${tr('Versões')}</button></nav>
   ${groups
     .map(
       ([id, t, cards, extra]) =>
         `<section class="hgrp" id="h-${id}"><h2>${tr(t)}${id === 'jokers' ? ' ' + JK : ''}</h2>${extra || ''}<div class="hcards">${cards.map(([ct, d]) => `<div class="card"><h3>${tr(ct)}</h3><p>${tr(d)}</p></div>`).join('')}</div></section>`
     )
     .join('')}
+  <section class="hgrp" id="h-versoes"><h2>${tr('Versões')}</h2><div class="hcards">${verCards()}</div></section>
   </div></section>`;
 }

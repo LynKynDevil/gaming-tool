@@ -47,6 +47,7 @@ A página é HTML, CSS e JavaScript simples, sem instalar nada. Abre-se com dupl
 
 ## Publicar
 
+Antes de publicar, muda `SITE_VER` em `js/base.js` para a data do dia (aparece na Ajuda › Versões).
 Com o GitHub Desktop: **Commit to main** e depois **Push origin**. Passados 1–2 minutos, Ctrl+F5 no site.
 
 ## App do PC (pasta `pc/`)
@@ -57,7 +58,7 @@ a caixa **Detetado no PC** do site. Nada é registado sem a pessoa rever no Hoje
 - `pc/main.go` (vigia, ligação, envio, menu), `pc/fire.go` (Firebase por REST), `pc/win.go` (Windows),
   `pc/tray.go` (ícone junto ao relógio), `pc/log.go` (registo em `%APPDATA%\GamingToolPC\log.txt`), `pc/icons/` (ícones).
 - **Gerar o .exe:** basta fazer Push com alterações em `pc/`. A tarefa `.github/workflows/app-pc.yml`
-  compila e põe `GamingToolPC.exe` nas Releases. Para uma versão nova, muda `version` em `pc/main.go`.
+  compila e põe `GamingToolPC.exe` nas Releases. Para uma versão nova, muda `version` em `pc/main.go` e `PC_VER` em `js/extras/app-pc.js` (tem de ser igual).
 - **Firebase (uma vez):** em Authentication › Sign-in method, ativa **Anónimo** (é a conta da app).
   Em Firestore Database › Regras, cola o conteúdo de `firebase/firestore.rules` e carrega em Publicar.
 - Dados no Firestore: `pair/{código}` (ligação, 10 min), `users/{uid}/devices/{app}` (PC ligado e as
