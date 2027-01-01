@@ -103,6 +103,18 @@ function newsAl(g) {
   for (const x of g.aliases || []) al.add(nrm(x));
   return [...al].filter(a => a.trim().length >= 3);
 }
+/* há nomes de jogos que também são frases comuns: “Will AI and Quantum Break Bitcoin?” não é sobre o jogo.
+   Um título que fale de criptomoedas, encriptação ou computação quântica só passa se também falar de jogos. */
+const NEWS_GAME =
+  / (games?|gamers?|gaming|gameplay|jogos?|jogadores|videojogos?|videogames?|xbox|playstation|ps[345]|steam|nintendo|remaster|remake|dlc|trailer|sequel|sequela) /;
+const NEWS_GSRC = /gam(e|ing)|jogo| ign |kotaku|polygon|xbox|playstation|nintendo|vgc|destructoid/;
+const NEWS_OFF =
+  / (bitcoins?|btc|crypto|cripto|cryptocurrenc(y|ies)|criptomoedas?|ethereum|blockchain|encryption|encriptacao|cryptograph(y|ic)|criptografia|qubits?|quantum comput(er|ers|ing)|computacao quantica|computador(es)? quanticos?) /;
+function newsOk(g, title, source) {
+  let t = nrm(title).replace(/ game changer /g, ' ');
+  for (const a of newsAl(g)) t = t.split(a).join(' ');
+  return !NEWS_OFF.test(t) || NEWS_GAME.test(t) || NEWS_GSRC.test(nrm(source));
+}
 const wkOn = () => !!NEWS_WK && mode === 'fb' && !gh;
 async function wkNews(force) {
   if (!wkOn() || !newsN() || wkBusy) return;
@@ -144,7 +156,7 @@ async function wkNews(force) {
             pub = tx('pubDate');
           if (src && t.endsWith(' - ' + src)) t = t.slice(0, -src.length - 3);
           const ts = pub ? Math.floor(Date.parse(pub) / 1000) || 0 : 0;
-          if (t && link.startsWith('https://') && al.some(a => nrm(t).includes(a)))
+          if (t && link.startsWith('https://') && al.some(a => nrm(t).includes(a)) && newsOk(g, t, src))
             items.push({ title: t, source: src, link, ts });
         }
         items.sort((a, b) => b.ts - a.ts);
@@ -184,7 +196,7 @@ function newsRail() {
   const groups = list
     .map(([g, t]) => {
       const e = NEWS.games && NEWS.games[g.id];
-      const all = e ? (e[LANG] || e.en || []).filter(x => /^https:\/\//.test(x.link)).slice(0, newsN()) : [];
+      const all = e ? (e[LANG] || e.en || []).filter(x => /^https:\/\//.test(x.link) && newsOk(g, x.title, x.source)).slice(0, newsN()) : [];
       if (!all.length) return '';
       const open = newsOpen.has(g.id),
         it = open ? all : all.slice(0, 1),

@@ -1,6 +1,6 @@
 /* Gaming Tool · Base: cores, estado ST, datas, língua (tr), mensagens, gravação local e persist(). */
 /* versão do site (data da publicação): mudar sempre que se publica. Aparece na Ajuda › Versões. */
-const SITE_VER = '2026.12.31';
+const SITE_VER = '2027.01.01';
 const PAL = ['#ff5a36', '#14a3a3', '#f0a500', '#e0457b', '#2d9cdb', '#8e6cf0', '#7cb518', '#c0712f'];
 const KEY = 'gaming-tool-v1';
 const ST = { games: {}, sessions: {}, cfg: {} };
