@@ -21,7 +21,7 @@ import (
 )
 
 const (
-	version   = "1.0.3"
+	version   = "1.0.4"
 	apiKey    = "AIzaSyA3QmPB7nmrTUSh2PKDfyxv0_ywKF8HOIs"
 	projectID = "gaming-tool-13caa"
 	siteURL   = "https://lynkyndevil.github.io/gaming-tool/"
@@ -56,6 +56,63 @@ type session struct {
 	// Running: o programa está aberto agora. Depois de fechar, a sessão espera 3 minutos
 	// (para o caso de o jogo reabrir) mas já não aparece como "a jogar".
 	Running bool `json:"running"`
+	// Parts: o mesmo tempo repartido por dia, para as sessões que passam da meia-noite.
+	Parts []part `json:"parts,omitempty"`
+}
+
+type part struct {
+	Day    string `json:"day"`
+	Start  string `json:"start"`
+	End    string `json:"end"`
+	Active int    `json:"active"` // segundos
+	Idle   int    `json:"idle"`
+}
+
+const dayFmt, hourFmt = "2006-01-02", "15:04"
+
+// add conta mais um passo (segundos) da sessão no dia em que aconteceu.
+func (s *session) add(now time.Time, active, idle int) {
+	if len(s.Parts) == 0 {
+		// sessão nova, ou começada numa versão anterior da app (traz o tempo já contado)
+		s.Parts = []part{{Day: s.Start.Format(dayFmt), Start: s.Start.Format(hourFmt), End: s.Last.Format(hourFmt), Active: s.Active, Idle: s.Idle}}
+	}
+	day := now.Format(dayFmt)
+	if p := &s.Parts[len(s.Parts)-1]; p.Day != day {
+		s.Parts = append(s.Parts, part{Day: day, Start: now.Format(hourFmt)})
+	}
+	p := &s.Parts[len(s.Parts)-1]
+	p.Active += active
+	p.Idle += idle
+	p.End = now.Format(hourFmt)
+	s.Active += active
+	s.Idle += idle
+}
+
+// days devolve as partes a enviar. Um bocado com menos de min segundos ativos junta-se
+// ao dia do lado: não se perde tempo nem fica um dia com um ou dois minutos.
+func (s *session) days(min int) []part {
+	l := append([]part(nil), s.Parts...)
+	for len(l) > 1 {
+		i := 0
+		for i < len(l) && l[i].Active >= min {
+			i++
+		}
+		if i == len(l) {
+			break
+		}
+		if i == 0 {
+			l[1].Start = l[0].Start
+			l[1].Active += l[0].Active
+			l[1].Idle += l[0].Idle
+			l = l[1:]
+			continue
+		}
+		l[i-1].End = l[i].End
+		l[i-1].Active += l[i].Active
+		l[i-1].Idle += l[i].Idle
+		l = append(l[:i], l[i+1:]...)
+	}
+	return l
 }
 
 type pending struct {
@@ -352,9 +409,9 @@ func scan() []string {
 			step = int(tick.Seconds())
 		}
 		if rc.Idle && idle {
-			s.Idle += step
+			s.add(now, 0, step)
 		} else {
-			s.Active += step
+			s.add(now, step, 0)
 		}
 		s.Last = now
 		if name != "" {
@@ -373,11 +430,16 @@ func scan() []string {
 				logf("Sessão ignorada (menos de %d min ativos): %s", rc.Min, sum)
 			} else {
 				logf("Sessão terminada: %s", sum)
-				st.Queue = append(st.Queue, pending{
-					Exe: s.Exe, Name: s.Name, Day: s.Start.Format("2006-01-02"),
-					Start: s.Start.Format("15:04"), End: s.Last.Format("15:04"),
-					Active: s.Active / 60, Idle: s.Idle / 60,
-				})
+				l := s.days(rc.Min * 60)
+				if len(l) > 1 {
+					logf("Passou da meia-noite: dividida por %d dias", len(l))
+				}
+				for _, p := range l {
+					st.Queue = append(st.Queue, pending{
+						Exe: s.Exe, Name: s.Name, Day: p.Day, Start: p.Start, End: p.End,
+						Active: p.Active / 60, Idle: p.Idle / 60,
+					})
+				}
 			}
 			delete(st.Open, exe)
 		}

@@ -2,7 +2,7 @@
    (nada entra sozinho) e o executável de cada jogo. Só funciona com a conta Gaming Tool. */
 const PC_DL = 'https://github.com/lynkyndevil/gaming-tool/releases/latest/download/GamingToolPC.exe';
 /* última versão da app: igual a "version" em pc/main.go */
-const PC_VER = '1.0.3';
+const PC_VER = '1.0.4';
 const verOld = v => {
   const a = String(v || '0').split('.'),
     b = PC_VER.split('.');

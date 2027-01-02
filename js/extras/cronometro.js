@@ -4,6 +4,44 @@ let tmPre = null,
   tmDisc = false;
 const TM = () => ST.cfg.timer || null;
 const tmEl = t => (t ? (t.acc || 0) + (t.pausedAt ? 0 : Math.max(0, Date.now() - t.start)) : 0);
+/* tempo por dia: {dia: ms}. Uma sessão que passa da meia-noite fica repartida pelos dois dias.
+   t.days guarda o que já foi contado até à última pausa. */
+function tmDays(t, end) {
+  const d = { ...(t.days || {}) },
+    add = (k, v) => (d[k] = (d[k] || 0) + v),
+    had = Object.values(d).reduce((a, v) => a + v, 0);
+  if ((t.acc || 0) > had) add(ymd(new Date(t.first || t.start)), t.acc - had);
+  if (!t.pausedAt)
+    for (let a = t.start; a < end;) {
+      const k = ymd(new Date(a)),
+        e = Math.min(end, pd(addD(k, 1)).getTime());
+      add(k, e - a);
+      a = e;
+    }
+  return d;
+}
+/* minutos por dia, [[dia, min]…]; um bocado com menos de 5 min junta-se ao dia do lado, sem perder tempo */
+function tmParts(t, end) {
+  let sum = 0,
+    done = 0;
+  const l = Object.entries(tmDays(t, end))
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([k, v]) => {
+      sum += v;
+      const m = Math.round(sum / 60000) - done;
+      done += m;
+      return [k, m];
+    });
+  while (l.length > 1) {
+    const i = l.findIndex(x => x[1] < 5);
+    if (i < 0) break;
+    l[i ? i - 1 : 1][1] += l[i][1];
+    l.splice(i, 1);
+  }
+  if (!l.length) l.push([T(), 1]);
+  if (l.length === 1) l[0][1] = Math.max(1, l[0][1]);
+  return l;
+}
 const hms = ms => {
   const x = Math.floor(ms / 1000);
   return Math.floor(x / 3600) + ':' + pad(Math.floor((x % 3600) / 60)) + ':' + pad(x % 60);

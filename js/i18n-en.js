@@ -143,16 +143,16 @@ const EN = {
   'Em Definições › App do PC, descarrega a app e abre-a. Se o Windows mostrar “O Windows protegeu o seu PC”, carrega em <i>Mais informações › Executar mesmo assim</i>. A app mostra um código de 6 algarismos e abre o site com ele escrito: carrega em <b>Ligar</b>. Arranca sozinha com o Windows.':
     'In Settings › PC app, download the app and open it. If Windows shows “Windows protected your PC”, click <i>More info › Run anyway</i>. The app shows a 6-digit code and opens the site with it filled in: press <b>Link</b>. It starts with Windows on its own.',
   'Rever o que foi detetado': 'Review what was detected',
-  'Nada entra sozinho. Quando o PC deteta sessões, aparece uma faixa no Hoje: <b>Rever</b> mostra cada sessão com o dia, as horas e o tempo ativo, e tu escolhes: pôr os minutos no registo, trocar os minutos de um registo, associar um programa desconhecido a um jogo, registá-lo como jogo avulso (com o nome que escolheres) ou ignorar. O executável de cada jogo também se muda em Fila › Editar.':
-    "Nothing goes in on its own. When your PC detects sessions, a bar shows up on Today: <b>Review</b> lists each session with the day, the times and the active time, and you choose: put the minutes in the log, replace a log's minutes, link an unknown program to a game, log it as a one-off game (with the name you choose) or ignore it. Each game's executable can also be changed in Queue › Edit.",
+  'Nada entra sozinho. Quando o PC deteta sessões, aparece uma faixa no Hoje: <b>Rever</b> mostra cada sessão com o dia, as horas e o tempo ativo, e tu escolhes: pôr os minutos no registo, trocar os minutos de um registo, associar um programa desconhecido a um jogo, registá-lo como jogo avulso (com o nome que escolheres) ou ignorar. O executável de cada jogo também se muda em Fila › Editar. Uma sessão que passe da meia-noite aparece dividida, uma parte por dia.':
+    "Nothing goes in on its own. When your PC detects sessions, a bar shows up on Today: <b>Review</b> lists each session with the day, the times and the active time, and you choose: put the minutes in the log, replace a log's minutes, link an unknown program to a game, log it as a one-off game (with the name you choose) or ignore it. Each game's executable can also be changed in Queue › Edit. A session that runs past midnight shows up split, one part per day.",
   'O ciclo principal tem no máximo {0} jogos. Termina um, põe-no em pausa ou guarda o novo em Quero jogar.':
     'The main cycle holds at most {0} games. Finish one, pause it or save the new one in Want to play.',
   'Começar · o ciclo de jogos': 'Getting started · the game cycle',
   Começar: 'Getting started',
   'Mostra o jogo principal do bloco, o dia em que estás e onde ficaste. Carrega em <b>Joguei hoje</b> no fim de cada sessão: regista os minutos, o progresso (ex.: “Missão 5 · 38%”) e uma nota de retoma. Se te enganares, usa <b>Editar registo</b> ou <b>Anular</b>.':
     "Shows the block's main game, the day you're on and where you left off. Press <b>Played today</b> after each session: log the minutes, your progress (e.g. “Mission 5 · 38%”) and a note for next time. If you make a mistake, use <b>Edit log</b> or <b>Undo</b>.",
-  '<b>▶ Começar a jogar</b> está ao lado do “Joguei hoje”, no jogo principal e no secundário. O tempo continua a contar mesmo que feches a página ou mudes de dispositivo, e aparece no topo de todos os ecrãs. <b>Parar e registar</b> preenche os minutos; o tempo em pausa não conta.':
-    "<b>▶ Start playing</b> sits next to “Played today”, for the main game and the side game. The time keeps counting even if you close the page or switch devices, and shows at the top of every screen. <b>Stop and log</b> fills in the minutes; paused time doesn't count.",
+  '<b>▶ Começar a jogar</b> está ao lado do “Joguei hoje”, no jogo principal e no secundário. O tempo continua a contar mesmo que feches a página ou mudes de dispositivo, e aparece no topo de todos os ecrãs. <b>Parar e registar</b> preenche os minutos; o tempo em pausa não conta. Se passar da meia-noite, o tempo reparte-se pelos dois dias: o de ontem fica logo registado e confirmas o de hoje.':
+    "<b>▶ Start playing</b> sits next to “Played today”, for the main game and the side game. The time keeps counting even if you close the page or switch devices, and shows at the top of every screen. <b>Stop and log</b> fills in the minutes; paused time doesn't count. If it runs past midnight, the time is split between the two days: yesterday's part is logged right away and you confirm today's.",
   'Para quando te apetece outra coisa, como Dune Awakening ou Fortnite. Podes ter até 5 ativos e registar vários por dia. Contam só para as estatísticas, nunca para os blocos.':
     'For when you feel like something else, like Dune Awakening or Fortnite. You can have up to 5 active and log several a day. They only count for statistics, never for blocks.',
   'Por baixo do jogo principal: <b>Terminei o jogo</b> tira-o do ciclo e passa ao seguinte. <b>Passar a vez</b> salta o resto do bloco sem terminar o jogo: ele volta mais tarde.':
@@ -841,5 +841,6 @@ const EN = {
   'atualizada': 'up to date',
   'há uma versão nova: {0}': 'new version available: {0}',
   'Descarregar': 'Download',
-  'Nenhum PC ligado. Versão mais recente: {0}.': 'No PC linked. Latest version: {0}.'
+  'Nenhum PC ligado. Versão mais recente: {0}.': 'No PC linked. Latest version: {0}.',
+  'Passou da meia-noite. Já registado: {0}. Confirma os {1} min de hoje.': "It went past midnight. Already logged: {0}. Confirm today's {1} min."
 };

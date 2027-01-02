@@ -33,7 +33,7 @@ function vAjuda() {
         ],
         [
           'Cronómetro',
-          '<b>▶ Começar a jogar</b> está ao lado do “Joguei hoje”, no jogo principal e no secundário. O tempo continua a contar mesmo que feches a página ou mudes de dispositivo, e aparece no topo de todos os ecrãs. <b>Parar e registar</b> preenche os minutos; o tempo em pausa não conta.'
+          '<b>▶ Começar a jogar</b> está ao lado do “Joguei hoje”, no jogo principal e no secundário. O tempo continua a contar mesmo que feches a página ou mudes de dispositivo, e aparece no topo de todos os ecrãs. <b>Parar e registar</b> preenche os minutos; o tempo em pausa não conta. Se passar da meia-noite, o tempo reparte-se pelos dois dias: o de ontem fica logo registado e confirmas o de hoje.'
         ],
         [
           'Jogo secundário',
@@ -93,7 +93,7 @@ function vAjuda() {
         ],
         [
           'Rever o que foi detetado',
-          'Nada entra sozinho. Quando o PC deteta sessões, aparece uma faixa no Hoje: <b>Rever</b> mostra cada sessão com o dia, as horas e o tempo ativo, e tu escolhes: pôr os minutos no registo, trocar os minutos de um registo, associar um programa desconhecido a um jogo, registá-lo como jogo avulso (com o nome que escolheres) ou ignorar. O executável de cada jogo também se muda em Fila › Editar.'
+          'Nada entra sozinho. Quando o PC deteta sessões, aparece uma faixa no Hoje: <b>Rever</b> mostra cada sessão com o dia, as horas e o tempo ativo, e tu escolhes: pôr os minutos no registo, trocar os minutos de um registo, associar um programa desconhecido a um jogo, registá-lo como jogo avulso (com o nome que escolheres) ou ignorar. O executável de cada jogo também se muda em Fila › Editar. Uma sessão que passe da meia-noite aparece dividida, uma parte por dia.'
         ],
         [
           'Um jogo não foi detetado?',

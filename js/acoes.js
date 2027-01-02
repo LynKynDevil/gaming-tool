@@ -58,6 +58,32 @@ function addGame(name, role, len, plat) {
   });
   return true;
 }
+/* regista minutos num dia (soma se já houver registo nesse dia) */
+function logDay(g, day, min) {
+  const id = day + '_' + g.id,
+    s = ST.sessions[id];
+  if (s) {
+    saveSes({ ...s, min: (+s.min || 0) + min });
+    return;
+  }
+  /* ontem, no principal: se o bloco só começou hoje, passa a começar nesse dia para o registo contar */
+  const bs = ST.cfg.blockStart;
+  if (g.id === ST.cfg.currentId && bs && day < bs)
+    saveCfg({
+      blockStart: day,
+      jkLog: jkLog().map(j => (j.why === 'ext' && j.gid === g.id && j.bs === bs ? { ...j, bs: day } : j))
+    });
+  saveSes({
+    id,
+    date: day,
+    gameId: g.id,
+    kind: g.role,
+    min,
+    ...(g.role === 'principal' ? { prog: g.prog || '' } : {}),
+    note: '',
+    at: Date.now()
+  });
+}
 function moveQ(id, dir) {
   const cur = curGame(),
     q = queue().filter(g => !cur || g.id !== cur.id),
@@ -331,7 +357,7 @@ const act = {
     saveCfg({
       timer: t.pausedAt
         ? { ...t, start: n, pausedAt: null }
-        : { ...t, acc: (t.acc || 0) + Math.max(0, n - t.start), pausedAt: n }
+        : { ...t, days: tmDays(t, n), acc: (t.acc || 0) + Math.max(0, n - t.start), pausedAt: n }
     });
   },
   tdisc: () => {
@@ -345,16 +371,36 @@ const act = {
   tstop: () => {
     const t = TM();
     if (!t) return;
-    const min = Math.max(1, Math.round(tmEl(t) / 60000)),
-      g = ST.games[t.gid];
+    const g = ST.games[t.gid],
+      parts = tmParts(t, Date.now());
     tmDisc = false;
     saveCfg({ timer: null });
     if (!g) return;
+    /* último dia do bloco: hoje o principal já seria outro, por isso fica tudo no dia em que começou */
+    const d0 = parts[0][0];
+    if (
+      parts.length > 1 &&
+      g.id === ST.cfg.currentId &&
+      blockDays(g) + (ST.sessions[d0 + '_' + g.id] ? 0 : 1) >= blen(g)
+    )
+      parts.splice(0, parts.length, [d0, parts.reduce((a, x) => a + x[1], 0)]);
+    const past = parts.filter(x => x[0] < T()),
+      min = (parts.find(x => x[0] === T()) || [])[1] || 0,
+      ptxt = past.map(([k, m]) => fmtD(k) + ', ' + fmtMin(m).trim()).join(' · ');
+    past.forEach(([k, m]) => logDay(g, k, m));
+    if (!min) {
+      toast(tr('Registado: {0} · {1}', g.name, ptxt));
+      return;
+    }
     const ex = ST.sessions[T() + '_' + g.id];
     if (ex && !ex.adv) sesEdit = ex.id;
     tmPre = { gid: g.id, min };
     if (location.hash !== '#hoje') location.hash = '#hoje';
-    toast(tr('{0} min de {1}. Confirma o registo.', min, g.name));
+    toast(
+      past.length
+        ? tr('Passou da meia-noite. Já registado: {0}. Confirma os {1} min de hoje.', ptxt, min)
+        : tr('{0} min de {1}. Confirma o registo.', min, g.name)
+    );
   },
   jksave: id => {
     if (jokers() < 1 || jkSaved().has(id)) return;
@@ -596,23 +642,7 @@ const act = {
     const x = pcInbox.find(y => y.id === id),
       g = x && pcGame(x.exe);
     if (!g || ST.sessions[x.day + '_' + g.id]) return;
-    /* ontem, no principal: se o bloco só começou hoje, passa a começar nesse dia para o registo contar */
-    const bs = ST.cfg.blockStart;
-    if (g.id === ST.cfg.currentId && bs && x.day < bs)
-      saveCfg({
-        blockStart: x.day,
-        jkLog: jkLog().map(j => (j.why === 'ext' && j.gid === g.id && j.bs === bs ? { ...j, bs: x.day } : j))
-      });
-    saveSes({
-      id: x.day + '_' + g.id,
-      date: x.day,
-      gameId: g.id,
-      kind: g.role,
-      min: +x.active || 0,
-      ...(g.role === 'principal' ? { prog: g.prog || '' } : {}),
-      note: '',
-      at: Date.now()
-    });
+    logDay(g, x.day, +x.active || 0);
     toast(tr('Registado: {0} · {1}', g.name, fmtD(x.day)));
     act.pcdel(id);
   },
